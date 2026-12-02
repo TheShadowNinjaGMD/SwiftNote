@@ -1,10 +1,14 @@
 #!/bin/bash
 # Builds SwiftNote.app and packages it as a styled DMG (create-dmg) and a .zip (ditto, used by Homebrew).
-# Needs: Xcode, and create-dmg  ->  brew install create-dmg
+# Needs: Xcode and Node 20+ (the npm create-dmg package runs through npx). For the old Homebrew script: DMG_TOOL=brew, brew install create-dmg.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-command -v create-dmg >/dev/null || { echo "create-dmg not found. Install it with: brew install create-dmg"; exit 1; }
+if [ "${DMG_TOOL:-npm}" = "brew" ]; then
+  command -v create-dmg >/dev/null || { echo "create-dmg not found. Install it with: brew install create-dmg"; exit 1; }
+else
+  command -v npx >/dev/null || { echo "npx not found. Install Node 20+ (brew install node), or use DMG_TOOL=brew."; exit 1; }
+fi
 
 OUT="$PWD/dist"; rm -rf "$OUT" build; mkdir -p "$OUT"
 
@@ -24,25 +28,36 @@ STAGE="$(mktemp -d)"
 cp -R "$APP" "$STAGE/"
 
 echo "▶︎ Creating DMG…"
-set +e
-create-dmg \
-  --volname "SwiftNote" \
-  --volicon "dmg/VolumeIcon.icns" \
-  --background "dmg/Background.tiff" \
-  --window-pos 200 120 \
-  --window-size 660 400 \
-  --icon-size 110 \
-  --icon "SwiftNote.app" 165 200 \
-  --hide-extension "SwiftNote.app" \
-  --app-drop-link 495 200 \
-  --no-internet-enable \
-  "$OUT/SwiftNote.dmg" \
-  "$STAGE"
-STATUS=$?
-set -e
+# Default: the npm create-dmg package (npm i -g create-dmg, or run through npx). It lays the window out itself.
+# DMG_TOOL=brew uses the Homebrew create-dmg script with the custom background in dmg/ instead.
+if [ "${DMG_TOOL:-npm}" = "brew" ]; then
+  set +e
+  create-dmg \
+    --volname "SwiftNote" \
+    --volicon "dmg/VolumeIcon.icns" \
+    --background "dmg/Background.tiff" \
+    --window-pos 200 120 \
+    --window-size 660 400 \
+    --icon-size 110 \
+    --icon "SwiftNote.app" 165 200 \
+    --hide-extension "SwiftNote.app" \
+    --app-drop-link 495 200 \
+    --no-internet-enable \
+    "$OUT/SwiftNote.dmg" \
+    "$STAGE"
+  STATUS=$?
+  set -e
+  # The Homebrew script exits 2 when it only skipped code-signing; the DMG is still fine.
+  if [ $STATUS -ne 0 ] && [ $STATUS -ne 2 ]; then echo "create-dmg failed ($STATUS)"; rm -rf "$STAGE"; exit $STATUS; fi
+else
+  # Signs the DMG only when DMG_SIGN=1 (needs a Developer ID certificate). Otherwise it is left unsigned.
+  SIGN_FLAG="--no-code-sign"; [ "${DMG_SIGN:-0}" = "1" ] && SIGN_FLAG=""
+  # --no-version-in-filename keeps the name SwiftNote.dmg, which release.sh renames to include the version.
+  # The package refuses to run in a folder with a license.txt/.rtf only if it wants to add an agreement; ours is LICENSE, so none is added.
+  npx --yes create-dmg@8 --overwrite --no-version-in-filename $SIGN_FLAG "$STAGE/SwiftNote.app" "$OUT"
+fi
 rm -rf "$STAGE"
-# create-dmg exits 2 when it only skipped code-signing; the DMG is still fine.
-if [ $STATUS -ne 0 ] && [ $STATUS -ne 2 ]; then echo "create-dmg failed ($STATUS)"; exit $STATUS; fi
+[ -f "$OUT/SwiftNote.dmg" ] || { echo "DMG not found at $OUT/SwiftNote.dmg"; exit 1; }
 
 echo "▶︎ Creating ZIP…"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$OUT/SwiftNote.zip"

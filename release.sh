@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build, sign and publish a SwiftNote release that Sparkle can update to.
 # Usage: ./release.sh 1.1.1        (the version number; also sets the build number)
-# Needs: ./setup-sparkle.sh run once, create-dmg, gh (GitHub CLI, logged in).
+# Needs: ./setup-sparkle.sh run once, Node 20+ (for the npm create-dmg package), gh (GitHub CLI, logged in).
 set -euo pipefail
 cd "$(dirname "$0")"
 

@@ -11,9 +11,10 @@ Xcode 26 gives native Liquid Glass; older SDKs fall back to frosted glass. Minim
 
 ## Make the DMG and ZIP
 ```bash
-brew install create-dmg
+brew install node   # Node 20+; build.sh runs the npm create-dmg package through npx
 ./build.sh          # → dist/SwiftNote.dmg and dist/SwiftNote.zip (Homebrew uses the zip)
 ```
+The DMG is made with the [create-dmg npm package](https://www.npmjs.com/package/create-dmg), which lays the window out itself and leaves it unsigned unless you run `DMG_SIGN=1 ./build.sh` with a Developer ID certificate. To use the older Homebrew script and its custom background in `dmg/` instead: `brew install create-dmg` and `DMG_TOOL=brew ./build.sh`.
 
 ## Auto-updates (Sparkle)
 The app has **Check for Updates…** (app menu, menu bar icon, Settings → About & updates). To switch on real updates:
