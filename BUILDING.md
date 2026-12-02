@@ -63,3 +63,9 @@ python3 tools/check-site.py          # SEO, structured data, sitemap, llms.txt, 
 ./tools/test-install.sh              # the curl installer against a fake release server
 ./tools/test-more-projects.sh        # the "More projects" tool against a fake GitHub
 ```
+
+## Date picker, date chip and dictation formatting
+- `CalendarPicker.swift` holds `MonthGrid` (calendar maths), `CalendarGrid` and `DateTimeField`.
+- `DateSniffer.swift` finds upcoming dates with `NSDataDetector`; `EditorEventBar` shows the chip (Settings ▸ Calendar ▸ Suggest adding a date I write).
+- `TranscriptFormatter.swift` runs in `TranscriptCleaner.finalise` and, optionally, an Apple Intelligence pass in `DictationManager`.
+- `python3 tools/test-logic.py` checks a Python mirror of the pure logic. It cannot compile Swift, so keep it in step with those files.

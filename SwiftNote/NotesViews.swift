@@ -13,6 +13,7 @@ import UniformTypeIdentifiers
 struct CalendarEventSheet: View {
     let initialTitle: String
     let notes: String
+    var initialStart: Date? = nil
     var onSaved: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
@@ -60,11 +61,11 @@ struct CalendarEventSheet: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Starts").font(.caption).foregroundStyle(.secondary)
-                    DatePicker("", selection: $start).labelsHidden()
+                    DateTimeField(date: startBinding)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Ends").font(.caption).foregroundStyle(.secondary)
-                    DatePicker("", selection: $end, in: start...).labelsHidden()
+                    DateTimeField(date: $end, minimum: start)
                 }
             }
             if !ek.calendars.isEmpty {
@@ -93,7 +94,7 @@ struct CalendarEventSheet: View {
         .frame(width: 380)
         .onAppear {
             title = initialTitle
-            start = Date().addingTimeInterval(3600)
+            start = initialStart ?? Date().addingTimeInterval(3600)
             end = start.addingTimeInterval(Double(max(5, settings.eventMinutes)) * 60)
             calendarID = settings.defaultCalendarID
             ek.refreshStatus()
@@ -109,7 +110,8 @@ struct CalendarEventSheet: View {
         Task { @MainActor in
             let draft = await SmartCalendar.draft(from: source, defaultMinutes: settings.eventMinutes)
             reading = false
-            if !draft.title.isEmpty { title = draft.title }
+            // Don't overwrite a title the person has already changed.
+            if !draft.title.isEmpty, title.trimmed().isEmpty || title == initialTitle { title = draft.title }
             if let found = draft.start {
                 start = found
                 end = draft.end ?? found.addingTimeInterval(Double(max(5, settings.eventMinutes)) * 60)
@@ -121,6 +123,15 @@ struct CalendarEventSheet: View {
                 filledNote = draft.start == nil ? nil : "Date found in your note."
             }
         }
+    }
+
+    /// Moving the start keeps the event's length, so the end follows.
+    private var startBinding: Binding<Date> {
+        Binding(get: { start }, set: { new in
+            let shift = new.timeIntervalSince(start)
+            start = new
+            end = end.addingTimeInterval(shift)
+        })
     }
 
     private var accessBanner: some View {
@@ -155,6 +166,7 @@ struct CalendarEventSheet: View {
 struct ReminderSheet: View {
     let initialTitle: String
     let notes: String
+    var initialDue: Date? = nil
     var onSaved: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
@@ -190,7 +202,7 @@ struct ReminderSheet: View {
             }
             Toggle("Due date", isOn: $hasDate.animation())
             if hasDate {
-                DatePicker("", selection: $due).labelsHidden()
+                DateTimeField(date: $due)
             }
             if !ek.reminderLists.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
@@ -218,7 +230,7 @@ struct ReminderSheet: View {
         .frame(width: 380)
         .onAppear {
             title = initialTitle
-            due = Date().addingTimeInterval(Double(max(1, settings.reminderOffsetMinutes)) * 60)
+            due = initialDue ?? Date().addingTimeInterval(Double(max(1, settings.reminderOffsetMinutes)) * 60)
             listID = settings.defaultReminderListID
             ek.refreshStatus()
         }
@@ -244,28 +256,73 @@ struct EditorEventBar: View {
     let noteText: String
     var editor: EditorController? = nil
     @ObservedObject private var settings = AppSettings.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showCalendar = false
     @State private var showReminder = false
+    @State private var found: FoundDate?
+    @State private var sheetStart: Date?
 
     private var firstLine: String {
         String((noteText.split(separator: "\n").first.map(String.init) ?? "").prefix(60))
     }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "calendar.badge.plus").font(.system(size: 11)).foregroundStyle(.secondary)
-            Text("Add to").font(.caption2).foregroundStyle(.secondary)
-            Button { showCalendar = true } label: { Label("Calendar", systemImage: "calendar") }
-                .buttonStyle(SoftButtonStyle(tint: .blue))
-            Button { showReminder = true } label: { Label("Reminder", systemImage: "bell.fill") }
-                .buttonStyle(SoftButtonStyle(tint: .orange))
-            if let editor, settings.assistEnabled { AssistMenu(editor: editor) }
-            Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 6) {
+            if settings.suggestDates, let found { dateChip(found) }
+            HStack(spacing: 8) {
+                Image(systemName: "calendar.badge.plus").font(.system(size: 11)).foregroundStyle(.secondary)
+                Text("Add to").font(.caption2).foregroundStyle(.secondary)
+                Button { sheetStart = nil; showCalendar = true } label: { Label("Calendar", systemImage: "calendar") }
+                    .buttonStyle(SoftButtonStyle(tint: .blue))
+                Button { sheetStart = nil; showReminder = true } label: { Label("Reminder", systemImage: "bell.fill") }
+                    .buttonStyle(SoftButtonStyle(tint: .orange))
+                if let editor, settings.assistEnabled { AssistMenu(editor: editor) }
+                Spacer(minLength: 0)
+            }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .sheet(isPresented: $showCalendar) { CalendarEventSheet(initialTitle: firstLine, notes: noteText) }
-        .sheet(isPresented: $showReminder) { ReminderSheet(initialTitle: firstLine, notes: noteText) }
+        .task(id: noteText) { await sniff() }
+        .sheet(isPresented: $showCalendar) { CalendarEventSheet(initialTitle: firstLine, notes: noteText, initialStart: sheetStart) }
+        .sheet(isPresented: $showReminder) { ReminderSheet(initialTitle: firstLine, notes: noteText, initialDue: sheetStart) }
+    }
+
+    /// Looks for a date half a second after typing stops.
+    private func sniff() async {
+        guard settings.suggestDates else { found = nil; return }
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        guard !Task.isCancelled else { return }
+        let result = DateSniffer.find(in: noteText)
+        guard result != found else { return }
+        if settings.animationsEnabled && !reduceMotion {
+            withAnimation(.easeOut(duration: 0.18)) { found = result }
+        } else {
+            found = result
+        }
+    }
+
+    private func dateChip(_ item: FoundDate) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "sparkle.magnifyingglass").font(.system(size: 11)).foregroundStyle(.green)
+            Text("Found “\(item.matchedText)”").font(.caption).lineLimit(1).truncationMode(.tail)
+            Menu {
+                Button { sheetStart = item.date; showCalendar = true } label: {
+                    Label("Add \(DateSniffer.label(for: item)) to Calendar", systemImage: "calendar.badge.plus")
+                }
+                Button { sheetStart = item.date; showReminder = true } label: {
+                    Label("Remind me \(DateSniffer.label(for: item))", systemImage: "bell.badge")
+                }
+            } label: {
+                Label("Add", systemImage: "plus")
+            }
+            .menuStyle(.button)
+            .menuIndicator(.hidden)
+            .buttonStyle(SoftButtonStyle(tint: .green))
+            .fixedSize()
+            Spacer(minLength: 0)
+        }
+        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .leading)))
+        .accessibilityElement(children: .combine)
     }
 }
 

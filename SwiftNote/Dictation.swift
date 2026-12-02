@@ -716,6 +716,7 @@ enum TranscriptCleaner {
         core = replaceCS("\\bi\\b(?!\\.\\w)", in: core, with: "I")
         core = tidySpacing(core.replacingOccurrences(of: "\n ", with: "\n"), smart: true)
         if s.autoCapitalise { core = capitalise(core, first: shouldCapitalise(after: base)) }
+        if s.formatDictation { core = TranscriptFormatter.format(core) }
 
         // End a real sentence with a full stop. Short fragments and list items are left alone.
         if s.endPunctuation, let last = core.last, last.isLetter || last.isNumber {
@@ -900,6 +901,22 @@ final class DictationManager: ObservableObject {
             if fixed != dictated { setText(sessionBase + fixed) }
         }
         sessionTranscript = TranscriptCleaner.finalise(sessionTranscript, after: "")
+        polishWithAppleIntelligence()
+    }
+
+    /// Optional last step: the on-device model fixes punctuation and paragraphs. Skipped if the note changes meanwhile.
+    private func polishWithAppleIntelligence() {
+        guard settings.formatDictation, settings.aiFormatDictation, AppleIntelligence.isAvailable else { return }
+        let base = sessionBase
+        let read = getText, write = setText
+        let current = read()
+        guard current.hasPrefix(base), current.count > base.count else { return }
+        let dictated = String(current.dropFirst(base.count))
+        Task { @MainActor in
+            guard let polished = await TranscriptFormatter.aiPolish(dictated), polished != dictated else { return }
+            guard read() == current else { return }
+            write(base + polished)
+        }
     }
 
     private func finishSession() {

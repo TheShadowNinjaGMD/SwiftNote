@@ -49,6 +49,8 @@
 - **Dictation:** use Apple speech recognition or local whisper.cpp models.
 - **Desktop stickies:** pin any note to your desktop, then move and resize it.
 - **Reminders and Calendar:** turn a note into a reminder or event. With Apple Intelligence, **Fill from note** reads the date, time and place from text like "dentist next Tue 3pm".
+- **Dates in your notes:** write "lunch with Sam on Friday at 1pm" and a chip under the editor offers to add it to Calendar or Reminders. Pick dates with a month-grid calendar instead of typing.
+- **Tidier dictation:** when you stop, SwiftNote formats times (3 PM), percentages, days, acronyms, spoken lists ("number one … number two …") and paragraph breaks. Apple Intelligence can then polish punctuation on your Mac, and its result is only kept if your words are unchanged.
 - **Writing help:** the ✨ Assist menu fixes spelling and grammar, or improves, shortens, expands and summarises your note on your Mac.
 - **Smart dictation clean-up:** removes filler words and repeats, fixes "I", adds punctuation and tidies the text when you stop.
 - **Spotlight, Shortcuts and Siri:** find sticky notes in Spotlight, and add to or read your quick note from Shortcuts.

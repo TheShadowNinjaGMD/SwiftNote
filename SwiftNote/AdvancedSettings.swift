@@ -201,6 +201,15 @@ private struct GeneralPage: View {
 private struct AppearancePage: View {
     @ObservedObject var s = AppSettings.shared
     @State private var hex = ""
+    private static let presets = ["#4A90E2", "#7C5CFF", "#FF5C8A", "#FF9F1C", "#2EC4B6", "#34C759", "#8E8E93"]
+
+    private func applyHex() {
+        var value = hex.trimmingCharacters(in: .whitespaces)
+        if !value.hasPrefix("#") { value = "#" + value }
+        if value.count == 7, value.dropFirst().allSatisfy({ $0.isHexDigit }) { s.accentHex = value.uppercased() }
+        else { ToastCenter.shared.show("Use a 6-digit hex like #4A90E2") }
+    }
+
     var body: some View {
         SettingsGroup(title: "Theme", symbol: "circle.lefthalf.filled") {
             ToggleRow(title: "Sync with system", detail: "Follow macOS light / dark mode automatically.", isOn: s.binding(\.appearanceSync))
@@ -213,10 +222,23 @@ private struct AppearancePage: View {
                 Text("Accent colour")
                 ColorPicker("", selection: Binding(get: { s.accentColor }, set: { s.accentHex = $0.toHex() })).labelsHidden()
                 TextField("#RRGGBB", text: $hex).textFieldStyle(.roundedBorder).frame(width: 100)
-                    .onSubmit { if hex.count == 7 { s.accentHex = hex.uppercased() } }
+                    .onSubmit { applyHex() }
+            }
+            HStack(spacing: 8) {
+                Text("Presets")
+                ForEach(Self.presets, id: \.self) { preset in
+                    Button { s.accentHex = preset } label: {
+                        Circle().fill(Color(hex: preset) ?? .blue).frame(width: 18, height: 18)
+                            .overlay(Circle().strokeBorder(.white.opacity(s.accentHex == preset ? 0.9 : 0), lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Accent \(preset)")
+                }
+                CustomAccentButton(size: 18)
             }
         }
         .onAppear { hex = s.accentHex }
+        .onChange(of: s.accentHex) { _, value in hex = value }
         SettingsGroup(title: "Background", symbol: "square.stack.3d.up") {
             Picker("Style", selection: s.binding(\.backgroundStyle)) {
                 ForEach(BackgroundStyle.allCases) { Text($0.title).tag($0) }
@@ -225,6 +247,7 @@ private struct AppearancePage: View {
                 Text("Uses Apple's native Liquid Glass on macOS 26 or later. Older systems fall back to frosted glass.")
                     .font(.caption).foregroundStyle(.secondary)
                 ToggleRow(title: "Glass controls", detail: "Buttons and badges use glass too.", isOn: s.binding(\.glassControls))
+                ToggleRow(title: "Clear glass", detail: "A more see-through Liquid Glass.", isOn: s.binding(\.liquidClear))
             }
             if s.backgroundStyle == .frosted {
                 Picker("Material", selection: s.binding(\.frostedMaterial)) {
@@ -265,6 +288,10 @@ private struct EditorPage: View {
             Picker("Font style", selection: s.binding(\.editorFontDesign)) {
                 ForEach(EditorFontDesign.allCases) { Text($0.title).tag($0.rawValue) }
             }
+            ToggleRow(title: "Bold", isOn: s.binding(\.editorBold))
+            ToggleRow(title: "Italic", isOn: s.binding(\.editorItalic))
+            ToggleRow(title: "Underline", isOn: s.binding(\.editorUnderline))
+            ToggleRow(title: "Strikethrough", isOn: s.binding(\.editorStrike))
         }
         SettingsGroup(title: "Writing aids", symbol: "text.badge.checkmark") {
             ToggleRow(title: "Live Markdown rendering", detail: "Shows **bold**, *italic*, <u>underline</u>, ~~strike~~, headings, `code`, quotes and lists as you type. The markers stay visible but dimmed.", isOn: s.binding(\.liveMarkdown))
@@ -343,6 +370,16 @@ private struct DictationPage: View {
             ToggleRow(title: "Smart fixing (Apple speech and Whisper)", isOn: s.binding(\.smartFixing))
             if s.smartFixing {
                 ToggleRow(title: "Tidy up when dictation finishes", isOn: s.binding(\.finishPass))
+                ToggleRow(title: "Format when dictation finishes",
+                          detail: "Times like 3 PM, percentages, days, acronyms, spoken lists (“number one …”) and paragraph breaks.",
+                          isOn: s.binding(\.formatDictation))
+                if s.formatDictation {
+                    ToggleRow(title: "Polish with Apple Intelligence",
+                              detail: AppleIntelligence.isAvailable
+                                  ? "Fixes punctuation and paragraphs on this Mac. Your words are never changed."
+                                  : "Needs Apple Intelligence on macOS 26. \(AppleIntelligence.unavailableReason)",
+                              isOn: s.binding(\.aiFormatDictation))
+                }
                 ToggleRow(title: "End sentences with a full stop", isOn: s.binding(\.endPunctuation))
                 ToggleRow(title: "Remove accidental repeats (“the the”)", isOn: s.binding(\.dedupeRepeats))
                 TextRow(title: "Custom words", detail: "Comma-separated names or jargon. Biases Apple speech, is sent to Whisper as a prompt, and fixes spelling and capitalisation.", text: s.binding(\.appleHints))
@@ -510,6 +547,7 @@ private struct BackupPage: View {
             ToggleRow(title: "Mirror to the Desktop", detail: "If iCloud Drive “Desktop & Documents” is on, this folder syncs to iCloud automatically.", isOn: s.binding(\.desktopMirrorEnabled))
             TextRow(title: "Folder name", text: s.binding(\.desktopFolderName))
             Text("The Desktop folder holds the same notes as Application Support/SwiftNote: Quick Note.md, a Notes folder with one .md per sticky note, your Saves, and notes.json.").font(.caption).foregroundStyle(.secondary)
+            ToggleRow(title: "Write a file for each sticky note", isOn: s.binding(\.desktopMirrorIndividualNotes))
             ToggleRow(title: "Keep timestamped history copies", isOn: s.binding(\.desktopKeepHistory))
             HStack {
                 Button("Create folder") { _ = backup.createDesktopFolder() }
@@ -572,6 +610,9 @@ private struct CalendarPage: View {
             IntStepperRow(title: "Event length", value: s.binding(\.eventMinutes), range: 5...480, unit: " min")
             IntStepperRow(title: "Alert before", value: s.binding(\.eventAlertMinutes), range: 0...1440, unit: " min")
             ToggleRow(title: "Fill in events from the note automatically", isOn: s.binding(\.smartCalendar))
+            ToggleRow(title: "Suggest adding a date I write to Calendar",
+                      detail: "A chip appears under the editor when a note mentions an upcoming date or time.",
+                      isOn: s.binding(\.suggestDates))
         }
         SettingsGroup(title: "Search and automation", symbol: "magnifyingglass") {
             ToggleRow(title: "Show sticky notes in Spotlight search",
@@ -621,6 +662,7 @@ private struct DataPage: View {
                 Button("Import Settings…") { importSettings() }
             }
             Button("Reset all settings", role: .destructive) { confirmReset = true }
+            Button("Export Markdown…") { exportMarkdown() }
             Button("Run welcome tour again") { Windows.onboarding.show() }
         }
         SettingsGroup(title: "Danger zone", symbol: "exclamationmark.triangle") {
@@ -652,6 +694,14 @@ private struct DataPage: View {
               let data = NoteManager.shared.exportJSONData(includeSettings: true) else { return }
         try? data.write(to: url, options: .atomic)
         ToastCenter.shared.show("Exported")
+    }
+
+    private func exportMarkdown() {
+        guard let url = Panels.save(title: "Export Markdown", name: "SwiftNote-\(FileStore.timestamp()).md",
+                                    types: [UTType(filenameExtension: "md") ?? .plainText]) else { return }
+        do { try NoteManager.shared.markdownExport().write(to: url, atomically: true, encoding: .utf8)
+            ToastCenter.shared.show("Exported Markdown") }
+        catch { ToastCenter.shared.show("Export failed: \(error.localizedDescription)") }
     }
 
     private func importSettings() {

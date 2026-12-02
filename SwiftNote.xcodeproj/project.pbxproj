@@ -28,6 +28,9 @@
 		B20000000000000000000012 /* SwiftNoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* SwiftNoteApp.swift */; };
 		B20000000000000000000013 /* UIParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* UIParts.swift */; };
 		B20000000000000000000014 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* Updates.swift */; };
+		B2000000000000000000001B /* TranscriptFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001B /* TranscriptFormatter.swift */; };
+		B2000000000000000000001A /* DateSniffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001A /* DateSniffer.swift */; };
+		B20000000000000000000019 /* CalendarPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000019 /* CalendarPicker.swift */; };
 		B20000000000000000000018 /* AtollBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000018 /* AtollBridge.swift */; };
 		B20000000000000000000017 /* Integrations.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000017 /* Integrations.swift */; };
 		B20000000000000000000016 /* SharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* SharedSnapshot.swift */; };
@@ -60,6 +63,9 @@
 		B10000000000000000000012 /* SwiftNoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftNoteApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* UIParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIParts.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+		B1000000000000000000001B /* TranscriptFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFormatter.swift; sourceTree = "<group>"; };
+		B1000000000000000000001A /* DateSniffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateSniffer.swift; sourceTree = "<group>"; };
+		B10000000000000000000019 /* CalendarPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarPicker.swift; sourceTree = "<group>"; };
 		B10000000000000000000018 /* AtollBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtollBridge.swift; sourceTree = "<group>"; };
 		B10000000000000000000017 /* Integrations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Integrations.swift; sourceTree = "<group>"; };
 		B10000000000000000000016 /* SharedSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedSnapshot.swift; sourceTree = "<group>"; };
@@ -109,6 +115,9 @@
 				B10000000000000000000012 /* SwiftNoteApp.swift */,
 				B10000000000000000000013 /* UIParts.swift */,
 				B10000000000000000000014 /* Updates.swift */,
+				B1000000000000000000001B /* TranscriptFormatter.swift */,
+				B1000000000000000000001A /* DateSniffer.swift */,
+				B10000000000000000000019 /* CalendarPicker.swift */,
 				B10000000000000000000018 /* AtollBridge.swift */,
 				B10000000000000000000017 /* Integrations.swift */,
 				B10000000000000000000016 /* SharedSnapshot.swift */,
@@ -227,6 +236,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				B20000000000000000000014 /* Updates.swift in Sources */,
+				B2000000000000000000001B /* TranscriptFormatter.swift in Sources */,
+				B2000000000000000000001A /* DateSniffer.swift in Sources */,
+				B20000000000000000000019 /* CalendarPicker.swift in Sources */,
 				B20000000000000000000018 /* AtollBridge.swift in Sources */,
 				B20000000000000000000017 /* Integrations.swift in Sources */,
 				B20000000000000000000016 /* SharedSnapshot.swift in Sources */,

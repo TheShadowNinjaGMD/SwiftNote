@@ -224,6 +224,9 @@ final class AppSettings: ObservableObject {
     var defaultReminderListID: String { get { get("defaultReminderListID", "") } set { put("defaultReminderListID", newValue) } }
 
     // MARK: Apple Intelligence
+    var suggestDates: Bool { get { get("suggestDates", true) } set { put("suggestDates", newValue) } }
+    var formatDictation: Bool { get { get("formatDictation", true) } set { put("formatDictation", newValue) } }
+    var aiFormatDictation: Bool { get { get("aiFormatDictation", true) } set { put("aiFormatDictation", newValue) } }
     var smartCalendar: Bool { get { get("smartCalendar", true) } set { put("smartCalendar", newValue) } }
     var assistEnabled: Bool { get { get("assistEnabled", true) } set { put("assistEnabled", newValue) } }
 
