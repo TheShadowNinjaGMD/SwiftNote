@@ -14,12 +14,12 @@ cask "swiftnote" do
 
   # SwiftNote updates itself with Sparkle.
   auto_updates true
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "SwiftNote.app"
 
   # SwiftNote isn't notarised yet, so macOS would otherwise refuse to open it the first time.
-  postflight do
+  postflight_steps do
     system_command "/usr/bin/xattr",
                    args: ["-dr", "com.apple.quarantine", "#{appdir}/SwiftNote.app"],
                    sudo: false
