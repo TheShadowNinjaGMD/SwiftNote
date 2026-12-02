@@ -175,3 +175,6 @@ We value your privacy. SwiftNote **does not collect, track, or transmit any user
 > **Independent open-source project.** SwiftNote is a free, community-built app provided as is, without warranty. Please keep your own backups of important notes.
 
 All product names, logos and brands are the property of their respective owners.
+## License
+
+MIT. See [LICENSE](LICENSE).
