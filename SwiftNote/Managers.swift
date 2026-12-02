@@ -125,7 +125,7 @@ final class EventKitManager: ObservableObject {
         refreshStatus()
     }
 
-    func addCalendarEvent(title: String, notes: String, startDate: Date, endDate: Date, calendarID: String?) async -> Bool {
+    func addCalendarEvent(title: String, notes: String, startDate: Date, endDate: Date, calendarID: String?, location: String = "") async -> Bool {
         if calendarAuthStatus != .fullAccess { await requestCalendarAccess() }
         guard calendarAuthStatus == .fullAccess else {
             ToastCenter.shared.show("❌ Calendar access is off — enable it in System Settings → Privacy")
@@ -134,6 +134,7 @@ final class EventKitManager: ObservableObject {
         let event = EKEvent(eventStore: store)
         event.title = title
         event.notes = notes
+        if !location.isEmpty { event.location = location }
         event.startDate = startDate
         event.endDate = endDate
         event.calendar = calendarID.flatMap { store.calendar(withIdentifier: $0) } ?? store.defaultCalendarForNewEvents

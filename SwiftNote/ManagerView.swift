@@ -105,7 +105,7 @@ struct ManagerWriteView: View {
             }
             NoteTextEditor(text: $notes.noteText, controller: editor, listensForFocus: false)
                 .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(settings.cardOpacity)))
-            EditorEventBar(noteText: notes.noteText)
+            EditorEventBar(noteText: notes.noteText, editor: editor)
             HStack {
                 Button { _ = notes.saveQuickNote() } label: { Label("Save as .md", systemImage: "square.and.arrow.down") }
                     .buttonStyle(SoftButtonStyle(tint: .green))
@@ -240,7 +240,7 @@ private struct NoteDetail: View {
                 DictationControls(getText: { notes.note(note.id)?.text ?? "" }, setText: { notes.updateNote(note.id, text: $0) })
                 Text("\(note.wordCount) words").font(.caption).foregroundStyle(.secondary)
             }
-            EditorEventBar(noteText: note.text)
+            EditorEventBar(noteText: note.text, editor: editor)
         }
         .padding(20)
         .id(note.id)

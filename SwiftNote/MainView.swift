@@ -117,7 +117,7 @@ struct MainNoteView: View {
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(settings.cardOpacity)))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
 
-            EditorEventBar(noteText: notes.noteText)
+            EditorEventBar(noteText: notes.noteText, editor: editor)
             footer
         }
         .padding(12)

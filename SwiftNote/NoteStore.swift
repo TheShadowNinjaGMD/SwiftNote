@@ -92,6 +92,8 @@ final class NoteManager: ObservableObject {
         do {
             try data.write(to: AppPaths.stateFile, options: .atomic)
             lastSavedTime = Date()
+            Integrations.publish()
+            Integrations.reindexSpotlight()
         } catch {
             ToastCenter.shared.show("❌ Couldn't write notes: \(error.localizedDescription)")
         }

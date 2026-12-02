@@ -571,6 +571,25 @@ private struct CalendarPage: View {
             }
             IntStepperRow(title: "Event length", value: s.binding(\.eventMinutes), range: 5...480, unit: " min")
             IntStepperRow(title: "Alert before", value: s.binding(\.eventAlertMinutes), range: 0...1440, unit: " min")
+            ToggleRow(title: "Fill in events from the note automatically", isOn: s.binding(\.smartCalendar))
+        }
+        SettingsGroup(title: "Search and automation", symbol: "magnifyingglass") {
+            ToggleRow(title: "Show sticky notes in Spotlight search",
+                      detail: "Titles and the start of each note are indexed on this Mac only.",
+                      isOn: s.binding(\.spotlightIndexing))
+            ToggleRow(title: "Show a Dictating activity in Atoll",
+                      detail: AtollBridge.isCompiledIn ? "Allow SwiftNote in Atoll ▸ Settings ▸ Extensions."
+                                                       : "Needs the AtollExtensionKit package. See BUILDING.md.",
+                      isOn: s.binding(\.atollEnabled))
+            Text("Shortcuts and Siri can add to your quick note, make sticky notes and read the quick note.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        SettingsGroup(title: "Writing help", symbol: "sparkles") {
+            ToggleRow(title: "Show the ✨ Assist menu in the editor", isOn: s.binding(\.assistEnabled))
+            Text(AppleIntelligence.isAvailable
+                 ? "Apple Intelligence is ready. Rewrites and event reading run on this Mac."
+                 : "Spelling fixes use the macOS spell checker. \(AppleIntelligence.unavailableReason)")
+                .font(.caption).foregroundStyle(.secondary)
         }
         SettingsGroup(title: "Reminders", symbol: "checklist") {
             Picker("Default list", selection: s.binding(\.defaultReminderListID)) {

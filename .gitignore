@@ -6,3 +6,7 @@ build.log
 .sparkle/
 xcuserdata/
 *.xcuserstate
+
+# Optional widget build output
+Widgets/build/
+SwiftNoteWidgets.xcodeproj/

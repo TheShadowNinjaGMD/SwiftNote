@@ -23,7 +23,10 @@ struct CalendarEventSheet: View {
     @State private var start = Date()
     @State private var end = Date().addingTimeInterval(3600)
     @State private var calendarID = ""
+    @State private var location = ""
     @State private var saving = false
+    @State private var reading = false
+    @State private var filledNote: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -31,6 +34,15 @@ struct CalendarEventSheet: View {
                 Image(systemName: "calendar.badge.plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(.blue)
                 Text("New Calendar Event").font(.system(size: 15, weight: .semibold))
                 Spacer()
+                Button { fillFromNote() } label: {
+                    Label(reading ? "Reading…" : "Fill from note", systemImage: "sparkles")
+                }
+                .buttonStyle(SoftButtonStyle(tint: .purple))
+                .disabled(reading)
+                .help("Read the date, time and place from your note")
+            }
+            if let filledNote {
+                Text(filledNote).font(.caption).foregroundStyle(.secondary)
             }
 
             if ek.calendarAuthStatus != .fullAccess {
@@ -40,6 +52,10 @@ struct CalendarEventSheet: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Title").font(.caption).foregroundStyle(.secondary)
                 TextField("Event title", text: $title).textFieldStyle(.roundedBorder)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Location").font(.caption).foregroundStyle(.secondary)
+                TextField("Optional", text: $location).textFieldStyle(.roundedBorder)
             }
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -81,6 +97,29 @@ struct CalendarEventSheet: View {
             end = start.addingTimeInterval(Double(max(5, settings.eventMinutes)) * 60)
             calendarID = settings.defaultCalendarID
             ek.refreshStatus()
+            if settings.smartCalendar { fillFromNote() }
+        }
+    }
+
+    /// Reads the note for a date, time and place. Uses Apple Intelligence when available, the system date detector otherwise.
+    private func fillFromNote() {
+        let source = notes.trimmed().isEmpty ? initialTitle : notes
+        guard !source.trimmed().isEmpty, !reading else { return }
+        reading = true
+        Task { @MainActor in
+            let draft = await SmartCalendar.draft(from: source, defaultMinutes: settings.eventMinutes)
+            reading = false
+            if !draft.title.isEmpty { title = draft.title }
+            if let found = draft.start {
+                start = found
+                end = draft.end ?? found.addingTimeInterval(Double(max(5, settings.eventMinutes)) * 60)
+            }
+            if !draft.location.isEmpty { location = draft.location }
+            if draft.usedAppleIntelligence {
+                filledNote = draft.start == nil ? "Apple Intelligence found no date in this note." : "Filled in on this Mac with Apple Intelligence."
+            } else {
+                filledNote = draft.start == nil ? nil : "Date found in your note."
+            }
         }
     }
 
@@ -100,7 +139,8 @@ struct CalendarEventSheet: View {
         saving = true
         Task {
             let ok = await ek.addCalendarEvent(title: title.trimmed(), notes: notes, startDate: start, endDate: end,
-                                               calendarID: calendarID.isEmpty ? nil : calendarID)
+                                               calendarID: calendarID.isEmpty ? nil : calendarID,
+                                               location: location.trimmed())
             saving = false
             if ok {
                 SoundManager.shared.play(.calendar)
@@ -202,6 +242,8 @@ struct ReminderSheet: View {
 // MARK: - "Add to Calendar / Reminder" bar for the quick note
 struct EditorEventBar: View {
     let noteText: String
+    var editor: EditorController? = nil
+    @ObservedObject private var settings = AppSettings.shared
     @State private var showCalendar = false
     @State private var showReminder = false
 
@@ -217,6 +259,7 @@ struct EditorEventBar: View {
                 .buttonStyle(SoftButtonStyle(tint: .blue))
             Button { showReminder = true } label: { Label("Reminder", systemImage: "bell.fill") }
                 .buttonStyle(SoftButtonStyle(tint: .orange))
+            if let editor, settings.assistEnabled { AssistMenu(editor: editor) }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)

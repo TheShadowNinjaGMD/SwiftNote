@@ -3,12 +3,193 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SwiftNote — A calmer place to think.</title>
-<meta name="description" content="SwiftNote is a free, open-source quick-note app that lives in your Mac's menu bar. Live Markdown, dictation, sticky notes on your desktop, and backups you control.">
-<meta property="og:title" content="SwiftNote — A calmer place to think.">
-<meta property="og:description" content="A fast, native menu bar notes app for macOS with live Markdown, dictation, sticky notes and Liquid Glass.">
-<meta property="og:image" content="swiftnote-logo.png">
-<meta name="theme-color" content="#f5f5f7">
+<title>SwiftNote: free menu bar notes app for Mac with Markdown, dictation and sticky notes</title>
+<meta name="description" content="SwiftNote is a free, open-source quick-note app for Mac that lives in your menu bar. Live Markdown, voice dictation, desktop sticky notes, on-device Apple Intelligence writing help and local backups. No account, no tracking.">
+<meta name="keywords" content="SwiftNote, menu bar notes app, Mac notes app, markdown notes macOS, sticky notes Mac, voice dictation, Whisper, Apple Intelligence, open source, Homebrew cask">
+<meta name="author" content="Anay Patro">
+<meta name="application-name" content="SwiftNote">
+<meta name="apple-mobile-web-app-title" content="SwiftNote">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+<link rel="canonical" href="https://theshadowninjagmd.github.io/SwiftNote/">
+<!-- Search engine verification: paste your codes below, then uncomment (Google already verifies via google57055d4c480268cc.html).
+<meta name="google-site-verification" content="YOUR_GOOGLE_CODE">
+<meta name="msvalidate.01" content="YOUR_BING_CODE">
+<meta name="yandex-verification" content="YOUR_YANDEX_CODE">
+-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SwiftNote">
+<meta property="og:url" content="https://theshadowninjagmd.github.io/SwiftNote/">
+<meta property="og:title" content="SwiftNote: a calmer place to think">
+<meta property="og:description" content="A free, open-source menu bar notes app for Mac with live Markdown, dictation, sticky notes and on-device Apple Intelligence.">
+<meta property="og:image" content="https://theshadowninjagmd.github.io/SwiftNote/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SwiftNote logo beside the words A calmer place to think">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SwiftNote: a calmer place to think">
+<meta name="twitter:description" content="Free, open-source menu bar notes for Mac. Live Markdown, dictation, sticky notes, Apple Intelligence.">
+<meta name="twitter:image" content="https://theshadowninjagmd.github.io/SwiftNote/og-image.png">
+<meta name="twitter:image:alt" content="SwiftNote logo beside the words A calmer place to think">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="site.webmanifest">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml">
+<link rel="alternate" type="text/plain" title="SwiftNote for AI assistants (llms.txt)" href="llms.txt">
+<link rel="alternate" type="application/rss+xml" title="SwiftNote releases" href="https://github.com/TheShadowNinjaGMD/SwiftNote/releases.atom">
+<link rel="author" href="humans.txt">
+<link rel="preload" as="image" href="swiftnote-logo.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://theshadowninjagmd.github.io/SwiftNote/#website",
+      "url": "https://theshadowninjagmd.github.io/SwiftNote/",
+      "name": "SwiftNote",
+      "description": "SwiftNote is a free, open-source quick-note app for Mac that lives in your menu bar. Live Markdown, voice dictation, desktop sticky notes, on-device Apple Intelligence writing help and local backups. No account, no tracking.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://theshadowninjagmd.github.io/SwiftNote/#author"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://theshadowninjagmd.github.io/SwiftNote/#author",
+      "name": "Anay Patro",
+      "url": "https://github.com/TheShadowNinjaGMD",
+      "sameAs": [
+        "https://github.com/TheShadowNinjaGMD"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://theshadowninjagmd.github.io/SwiftNote/#app",
+      "name": "SwiftNote",
+      "alternateName": [
+        "SwiftNote for Mac",
+        "SwiftNote menu bar notes"
+      ],
+      "description": "SwiftNote is a free, open-source quick-note app for Mac that lives in your menu bar. Live Markdown, voice dictation, desktop sticky notes, on-device Apple Intelligence writing help and local backups. No account, no tracking.",
+      "url": "https://theshadowninjagmd.github.io/SwiftNote/",
+      "applicationCategory": "ProductivityApplication",
+      "applicationSubCategory": "Note-taking",
+      "operatingSystem": "macOS 14 or later",
+      "softwareVersion": "1.2.2",
+      "releaseNotes": "https://github.com/TheShadowNinjaGMD/SwiftNote/releases",
+      "downloadUrl": "https://github.com/TheShadowNinjaGMD/SwiftNote/releases/latest",
+      "installUrl": "https://github.com/TheShadowNinjaGMD/SwiftNote/releases/latest",
+      "softwareHelp": {
+        "@type": "CreativeWork",
+        "url": "https://github.com/TheShadowNinjaGMD/SwiftNote#readme"
+      },
+      "image": "https://theshadowninjagmd.github.io/SwiftNote/og-image.png",
+      "screenshot": "https://theshadowninjagmd.github.io/SwiftNote/screenshot.png",
+      "featureList": [
+        "Menu bar quick note with a global shortcut",
+        "Live Markdown editing",
+        "Voice dictation with Apple Speech or local Whisper",
+        "Desktop sticky notes",
+        "Add notes to Calendar and Reminders",
+        "Apple Intelligence writing help on device (macOS 26)",
+        "Spelling and grammar fixer",
+        "Liquid Glass design with custom accent colours",
+        "Automatic backups",
+        "Automatic updates with Sparkle",
+        "Widgets and Control Center controls",
+        "Spotlight, Shortcuts and Siri actions"
+      ],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      },
+      "author": {
+        "@id": "https://theshadowninjagmd.github.io/SwiftNote/#author"
+      },
+      "sameAs": [
+        "https://github.com/TheShadowNinjaGMD/SwiftNote"
+      ],
+      "codeRepository": "https://github.com/TheShadowNinjaGMD/SwiftNote",
+      "keywords": "menu bar notes app, Mac note taking, markdown notes macOS, sticky notes Mac, voice dictation notes, Whisper dictation, Apple Intelligence notes, open source notes app, Homebrew cask"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://theshadowninjagmd.github.io/SwiftNote/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is SwiftNote?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "SwiftNote is a free, open-source quick-note app for macOS. It lives in the menu bar, so one click or a global shortcut opens a note from any app. It supports live Markdown, voice dictation, sticky notes you can pin to the desktop, and adding notes to Calendar and Reminders."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is SwiftNote free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. SwiftNote is free with no account, no subscription and no ads. The source code is public on GitHub."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I install SwiftNote?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With Homebrew, run: brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote. With curl, run: curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash. Or download the .dmg or .zip from the latest GitHub release and drag SwiftNote into Applications."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Macs does SwiftNote support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "SwiftNote needs macOS 14 Sonoma or later and runs natively on Apple silicon and Intel Macs. The Liquid Glass look needs macOS 26, and Apple Intelligence features need macOS 26 on a Mac that supports them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does SwiftNote work offline, and what does it do with my notes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "SwiftNote works fully offline. Notes are plain files stored on your Mac, with an automatic mirror in a folder on your Desktop. It has no analytics and no account. It only goes online to check for app updates and, if you choose, to download a Whisper dictation model."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does macOS warn me when I open SwiftNote?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "SwiftNote is not notarised by Apple yet. Right-click the app and choose Open the first time, or allow it under System Settings, Privacy and Security. Installing with Homebrew or the curl installer clears the quarantine flag for you."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does SwiftNote use Apple Intelligence?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On macOS 26 with Apple Intelligence turned on, SwiftNote can fill in a calendar event from a note, fix spelling and grammar, and rewrite text. All of it runs on your Mac. Without Apple Intelligence, spelling fixes use the macOS spell checker and dates are found with the system date detector."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does dictation work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can dictate with Apple's built-in speech recognition or with local Whisper models through whisper.cpp. SwiftNote cleans up filler words and punctuation, fixes common mistakes, and tidies the text when you stop."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <script>try{var t=localStorage.getItem("sn-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="swiftnote-logo.png" type="image/png">
 <link rel="icon" href="swiftnote-logo.svg" type="image/svg+xml">
@@ -304,6 +485,34 @@
     .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}
   }
   @media (prefers-contrast:more){:root{--line:rgba(0,0,0,.45)}}
+
+  /* ---------- install, GitHub buttons, FAQ ---------- */
+  .install{display:grid;gap:10px;max-width:640px;margin:26px auto 0;text-align:left}
+  .install .row{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+  .install .row small{flex:none;min-width:76px;color:var(--ink-3);font-size:12px}
+  .install code{font:13px var(--mono);overflow-x:auto;white-space:nowrap;scrollbar-width:none;flex:1;min-width:0}
+  .install .row{min-width:0}
+  @media (max-width:560px){.install .row small{display:none}.install .row{padding-left:14px}}
+  .install code::-webkit-scrollbar{display:none}
+  .install .btn{padding:8px 16px;font-size:13px;flex:none}
+  @media (hover:hover){.install .row:hover{border-color:color-mix(in srgb,var(--blue) 50%,var(--line))}}
+  .ghbar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+  .ghbar a{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:980px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:13.5px;text-decoration:none;transition:transform .2s var(--ease-out),border-color .2s}
+  .ghbar a b{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .ghbar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  @media (hover:hover){.ghbar a:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--blue) 50%,var(--line))}}
+  .ghbar a:active{transform:scale(.97)}
+  .faq{max-width:720px;margin:0 auto;padding:0 24px}
+  .faq h2{text-align:center;margin-bottom:28px}
+  .faq details{border-top:1px solid var(--line)}
+  .faq details:last-child{border-bottom:1px solid var(--line)}
+  .faq summary{cursor:pointer;list-style:none;padding:18px 0;font-size:17px;font-weight:600;display:flex;justify-content:space-between;gap:16px;align-items:center}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font-weight:400;font-size:22px;color:var(--ink-3);transition:transform .25s var(--ease-out)}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq details p{margin:0 0 18px;color:var(--ink-2);line-height:1.6;font-size:16px}
+  .faq code{font:13px var(--mono);background:var(--field);padding:2px 6px;border-radius:6px;word-break:break-all}
+  @media (hover:hover){.faq summary:hover{color:var(--blue)}}
 </style>
 </head>
 <body>
@@ -311,7 +520,7 @@
 <header class="nav">
   <div class="nav-in glass">
     <a class="brand" href="#top"><img src="swiftnote-logo.png" alt="" width="24" height="24" onerror="this.onerror=null;this.src='swiftnote-logo.svg'">SwiftNote</a>
-    <nav class="links" aria-label="Sections"><a href="#features">Features</a><a href="#desktop">Stickies</a><a href="#dictation">Dictation</a><a href="#look">Look</a></nav>
+    <nav class="links" aria-label="Sections"><a href="#features">Features</a><a href="#desktop">Stickies</a><a href="#dictation">Dictation</a><a href="#look">Look</a><a href="#faq">FAQ</a></nav>
     <button type="button" class="btn plain gh" id="theme" aria-label="Switch to dark mode"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></svg></button>
     <a class="btn plain gh" href="https://github.com/TheShadowNinjaGMD/SwiftNote" aria-label="View on GitHub"><svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
     <a class="btn primary" href="https://github.com/TheShadowNinjaGMD/SwiftNote/releases/latest">Download for Mac</a>
@@ -446,6 +655,20 @@
   </div>
 </section>
 
+<section id="faq" class="block">
+<div class="faq">
+  <h2>Questions</h2>
+  <details><summary>What is SwiftNote?</summary><p>SwiftNote is a free, open-source quick-note app for macOS. It lives in the menu bar, so one click or a global shortcut opens a note from any app. It supports live Markdown, voice dictation, sticky notes you can pin to the desktop, and adding notes to Calendar and Reminders.</p></details>
+  <details><summary>Is SwiftNote free?</summary><p>Yes. SwiftNote is free with no account, no subscription and no ads. The source code is public on GitHub.</p></details>
+  <details><summary>How do I install SwiftNote?</summary><p>With Homebrew, run: <code>brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote</code>. With curl, run: <code>curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash</code>. Or download the .dmg or .zip from the latest GitHub release and drag SwiftNote into Applications.</p></details>
+  <details><summary>Which Macs does SwiftNote support?</summary><p>SwiftNote needs macOS 14 Sonoma or later and runs natively on Apple silicon and Intel Macs. The Liquid Glass look needs macOS 26, and Apple Intelligence features need macOS 26 on a Mac that supports them.</p></details>
+  <details><summary>Does SwiftNote work offline, and what does it do with my notes?</summary><p>SwiftNote works fully offline. Notes are plain files stored on your Mac, with an automatic mirror in a folder on your Desktop. It has no analytics and no account. It only goes online to check for app updates and, if you choose, to download a Whisper dictation model.</p></details>
+  <details><summary>Why does macOS warn me when I open SwiftNote?</summary><p>SwiftNote is not notarised by Apple yet. Right-click the app and choose Open the first time, or allow it under System Settings, Privacy and Security. Installing with Homebrew or the curl installer clears the quarantine flag for you.</p></details>
+  <details><summary>Does SwiftNote use Apple Intelligence?</summary><p>On macOS 26 with Apple Intelligence turned on, SwiftNote can fill in a calendar event from a note, fix spelling and grammar, and rewrite text. All of it runs on your Mac. Without Apple Intelligence, spelling fixes use the macOS spell checker and dates are found with the system date detector.</p></details>
+  <details><summary>How does dictation work?</summary><p>You can dictate with Apple&#x27;s built-in speech recognition or with local Whisper models through whisper.cpp. SwiftNote cleans up filler words and punctuation, fixes common mistakes, and tidies the text when you stop.</p></details>
+</div>
+</section>
+
 <section id="download" class="cta">
   <div class="wrap">
     <div class="cta-card">
@@ -455,12 +678,16 @@
         <a class="btn primary" href="https://github.com/TheShadowNinjaGMD/SwiftNote/releases/latest">Download SwiftNote 1.2.2</a>
         <a class="btn glass" href="https://github.com/TheShadowNinjaGMD/SwiftNote" style="display:inline-flex"><svg class="gh-mark" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a>
       </div>
-      <div class="brew">
-        <code id="brewcmd">brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote</code>
-        <button type="button" id="brewcopy" class="btn plain" aria-label="Copy the Homebrew command">Copy</button>
+      <div class="install">
+        <div class="row"><small>Homebrew</small><code id="brewcmd">brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote</code><button type="button" class="btn plain" data-copy="#brewcmd" aria-label="Copy the Homebrew command">Copy</button></div>
+        <div class="row"><small>curl</small><code id="curlcmd">curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash</code><button type="button" class="btn plain" data-copy="#curlcmd" aria-label="Copy the curl command">Copy</button></div>
       </div>
-      <p class="req" style="margin-top:12px">Prefer Homebrew? Paste that into Terminal.</p>
-      <p class="req">Requires macOS 14 or later · Liquid Glass needs macOS 26 · Updates itself with Sparkle<br>Not notarised yet: right-click the app and choose Open the first time.</p>
+      <div class="ghbar" aria-label="Support SwiftNote on GitHub">
+        <a href="https://github.com/TheShadowNinjaGMD/SwiftNote" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.48 3.5a.56.56 0 0 1 1.04 0l2.13 5.11 5.52.44c.5.04.7.66.32.99l-4.2 3.6 1.28 5.38a.56.56 0 0 1-.84.61L12 16.76l-4.73 2.87a.56.56 0 0 1-.84-.61l1.28-5.38-4.2-3.6a.56.56 0 0 1 .32-.99l5.52-.44z"/></svg>Star<b data-gh="stargazers_count"></b></a>
+        <a href="https://github.com/TheShadowNinjaGMD/SwiftNote/subscription" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.04 12.32a1 1 0 0 1 0-.64C3.42 7.51 7.36 4.5 12 4.5s8.57 3.01 9.96 7.18c.07.21.07.43 0 .64C20.58 16.49 16.64 19.5 12 19.5s-8.57-3.01-9.96-7.18z"/><circle cx="12" cy="12" r="3"/></svg>Watch<b data-gh="subscribers_count"></b></a>
+        <a href="https://github.com/TheShadowNinjaGMD/SwiftNote/fork" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 12v5"/></svg>Fork<b data-gh="forks_count"></b></a>
+      </div>
+      <p class="req">Requires macOS 14 or later · Liquid Glass and Apple Intelligence need macOS 26 · Updates itself with Sparkle<br>Not notarised yet: Homebrew and curl clear the warning for you. Otherwise right-click the app and choose Open the first time.</p>
     </div>
   </div>
 </section>
@@ -478,14 +705,21 @@
   const $ = s => document.querySelector(s);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- copy the Homebrew command ---------- */
-  const copyBtn = $('#brewcopy');
-  copyBtn.addEventListener('click', async () => {
-    const text = $('#brewcmd').textContent;
-    try { await navigator.clipboard.writeText(text); }
-    catch (e) { const r = document.createRange(); r.selectNodeContents($('#brewcmd')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
-    copyBtn.textContent = 'Copied'; setTimeout(() => copyBtn.textContent = 'Copy', 1600);
-  });
+  /* ---------- copy buttons ---------- */
+  document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
+    const target = $(btn.dataset.copy); if (!target) return;
+    try { await navigator.clipboard.writeText(target.textContent); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(target); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+    btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy', 1600);
+  }));
+
+  /* ---------- live GitHub counts (silent if offline or rate-limited) ---------- */
+  fetch('https://api.github.com/repos/TheShadowNinjaGMD/SwiftNote', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => document.querySelectorAll('[data-gh]').forEach(el => {
+      const n = d[el.dataset.gh]; if (typeof n === 'number') el.textContent = n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(n);
+    }))
+    .catch(() => {});
 
   /* ---------- light / dark ---------- */
   const root = document.documentElement, themeBtn = $('#theme'), meta = document.querySelector('meta[name="theme-color"]');

@@ -31,6 +31,10 @@ mv dist/SwiftNote.dmg "$DMG"
 ZIP="dist/SwiftNote-$VERSION.zip"
 mv dist/SwiftNote.zip "$ZIP"
 
+echo "▶︎ Updating the website for $VERSION"
+./stamp-site.sh "$VERSION"
+( cd dist && shasum -a 256 "SwiftNote-$VERSION.zip" > "SwiftNote-$VERSION.zip.sha256" )
+
 echo "▶︎ Generating the appcast"
 STAGE="$(mktemp -d)"
 cp "$DMG" "$STAGE/"
@@ -43,7 +47,7 @@ echo "▶︎ Publishing the GitHub release $TAG"
 git add -A
 git commit -q -m "Release $VERSION" || true
 git push -q
-gh release create "$TAG" "$DMG" "$ZIP" --title "SwiftNote $VERSION" --generate-notes
+gh release create "$TAG" "$DMG" "$ZIP" "$ZIP.sha256" --title "SwiftNote $VERSION" --generate-notes
 
 echo "▶︎ Updating the Homebrew tap"
 SHA="$(shasum -a 256 "$ZIP" | awk '{print $1}')"

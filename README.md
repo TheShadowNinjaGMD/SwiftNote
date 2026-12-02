@@ -16,6 +16,14 @@
   <a href="https://github.com/TheShadowNinjaGMD/SwiftNote/issues">🐞 <strong>Report an Issue</strong></a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/TheShadowNinjaGMD/SwiftNote/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/TheShadowNinjaGMD/SwiftNote?style=flat-square"></a>
+  <a href="https://github.com/TheShadowNinjaGMD/SwiftNote/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/TheShadowNinjaGMD/SwiftNote?style=flat-square"></a>
+  <a href="https://github.com/TheShadowNinjaGMD/SwiftNote/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/TheShadowNinjaGMD/SwiftNote/total?style=flat-square"></a>
+  <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-blue?style=flat-square">
+  <img alt="Swift" src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-orange?style=flat-square">
+</p>
+
 ---
 
 > [!NOTE]
@@ -26,8 +34,10 @@
 - [Features](#-features)
 - [Requirements](#-requirements)
 - [Installation](#-installation)
+- [Automation](#-automation)
 - [Your data](#-your-data)
 - [Building from source](#-building-from-source)
+- [Support the project](#-support-the-project)
 - [Issues and feedback](#-issues-and-feedback)
 - [Privacy](#privacy)
 - [Disclaimer](#-disclaimer)
@@ -38,7 +48,11 @@
 - **Live Markdown:** bold, italics, underline, headings and lists render as you type.
 - **Dictation:** use Apple speech recognition or local whisper.cpp models.
 - **Desktop stickies:** pin any note to your desktop, then move and resize it.
-- **Reminders and Calendar:** turn a note into a reminder or event.
+- **Reminders and Calendar:** turn a note into a reminder or event. With Apple Intelligence, **Fill from note** reads the date, time and place from text like "dentist next Tue 3pm".
+- **Writing help:** the ✨ Assist menu fixes spelling and grammar, or improves, shortens, expands and summarises your note on your Mac.
+- **Smart dictation clean-up:** removes filler words and repeats, fixes "I", adds punctuation and tidies the text when you stop.
+- **Spotlight, Shortcuts and Siri:** find sticky notes in Spotlight, and add to or read your quick note from Shortcuts.
+- **Widgets and Control Center** (opt-in build) and a **Dictating activity in [Atoll](https://github.com/Ebullioscopic/Atoll)**.
 - **Liquid Glass design:** adjustable glass opacity, custom accent colours and an optional accent tint.
 - **Custom keybinds:** change every shortcut, or turn global keybinds off.
 - **Backups:** notes autosave and are mirrored to a Desktop folder.
@@ -47,6 +61,7 @@
 ## 💻 Requirements
 
 - macOS 14 (Sonoma) or later
+- macOS 26 for the Liquid Glass look and Apple Intelligence features (everything else works without them)
 
 ## 📦 Installation
 
@@ -87,7 +102,22 @@ brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote
 > [!TIP]
 > The cask removes the macOS quarantine flag after install, since SwiftNote isn't notarised yet. If macOS shows an "unidentified developer" warning after a Homebrew install, follow the manual steps below to approve the app.
 
-### 🖱️ Option 2: Manual
+### ⌨️ Option 2: curl
+
+Downloads the latest release, checks its checksum, installs it into Applications and removes the macOS quarantine flag. [Read the script](install.sh) first if you like.
+
+```sh
+curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash
+```
+
+Install a specific version or uninstall (your notes are kept):
+
+```sh
+curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash -s -- --version 1.2.2
+curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash -s -- --uninstall
+```
+
+### 🖱️ Option 3: Manual
 
 1. Download `SwiftNote-<version>.dmg` or `SwiftNote-<version>.zip` from the [latest release](https://github.com/TheShadowNinjaGMD/SwiftNote/releases/latest) page.
 2. Open the `.dmg` and drag **SwiftNote** into **Applications**, or unzip the `.zip` and move **SwiftNote.app** there.
@@ -95,6 +125,17 @@ brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote
    1. Go to **System Settings > Privacy & Security** and scroll down.
    2. Click **Open Anyway** next to SwiftNote.
    3. Open the app again and confirm.
+
+## 🔗 Automation
+
+| What | How |
+| --- | --- |
+| Open a new note | `open swiftnote://new` |
+| Start dictating | `open swiftnote://dictate` |
+| Open the manager | `open swiftnote://manager` |
+| Shortcuts and Siri | **Add to Quick Note**, **New Sticky Note**, **Read Quick Note** |
+
+AI assistants and search engines can read [`llms.txt`](https://theshadowninjagmd.github.io/SwiftNote/llms.txt) for a plain-text summary of the app.
 
 ## 🗂️ Your data
 
@@ -108,6 +149,15 @@ Notes are plain files stored on your Mac:
 ## 🛠️ Building from source
 
 Want to build it yourself? See [BUILDING.md](BUILDING.md).
+
+## ⭐ Support the project
+
+SwiftNote is free and made by one person. If it helps you:
+
+- ⭐ [**Star the repo**](https://github.com/TheShadowNinjaGMD/SwiftNote) so other Mac users can find it.
+- 👀 [**Watch**](https://github.com/TheShadowNinjaGMD/SwiftNote/subscription) ▸ *Custom* ▸ *Releases* to hear about new versions.
+- 🍴 [**Fork**](https://github.com/TheShadowNinjaGMD/SwiftNote/fork) it to make it yours, and send a pull request if you improve it ([how to contribute](CONTRIBUTING.md)).
+- 💬 Tell a friend, or share it in [Discussions](https://github.com/TheShadowNinjaGMD/SwiftNote/discussions).
 
 ## 💬 Issues and feedback
 

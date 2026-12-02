@@ -223,6 +223,14 @@ final class AppSettings: ObservableObject {
     var defaultCalendarID: String { get { get("defaultCalendarID", "") } set { put("defaultCalendarID", newValue) } }
     var defaultReminderListID: String { get { get("defaultReminderListID", "") } set { put("defaultReminderListID", newValue) } }
 
+    // MARK: Apple Intelligence
+    var smartCalendar: Bool { get { get("smartCalendar", true) } set { put("smartCalendar", newValue) } }
+    var assistEnabled: Bool { get { get("assistEnabled", true) } set { put("assistEnabled", newValue) } }
+
+    // MARK: Integrations
+    var atollEnabled: Bool { get { get("atollEnabled", true) } set { put("atollEnabled", newValue) } }
+    var spotlightIndexing: Bool { get { get("spotlightIndexing", true) } set { put("spotlightIndexing", newValue) } }
+
     // MARK: Export / import / reset
     private static let ignoredPrefixes = ["NS", "Apple", "AK", "com.", "PK", "SU", "INNext", "MSV", "TSM", "WebKit", "AddingEmoji", "Settings"]
     private static let transientKeys: Set<String> = ["onboardingCompleted", "lastBackupTime"]

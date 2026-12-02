@@ -1,0 +1,11 @@
+/* TEAM */
+Developer: Anay Patro
+Site: https://github.com/TheShadowNinjaGMD
+
+/* THANKS */
+Sparkle (updates), whisper.cpp (local dictation), Apple (SwiftUI, AppKit, FoundationModels)
+
+/* SITE */
+Last update: 2026/12/01
+Standards: HTML5, CSS3, schema.org JSON-LD
+Software: hand-written, no frameworks, no trackers

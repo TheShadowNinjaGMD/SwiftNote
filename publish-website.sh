@@ -1,17 +1,16 @@
 #!/bin/bash
 # Uploads the SwiftNote website to GitHub Pages: https://<you>.github.io/SwiftNote/
-# Usage: ./publish-website.sh [path-to-website-folder]   (run it from inside 2-App)
-#   Works from either 1-Website or 2-App; finds index.html + swiftnote-logo.png itself.
+# Usage: ./publish-website.sh [folder-with-a-different-index.html]   (run it from the repo folder)
+#   Publishes docs/ after checking it with tools/check-site.py.
 # Needs the repo to exist already (run ./publish.sh once first).
 # Note: swiftnote.base44.app is hosted by Base44 and is updated inside Base44, not from here.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-# Website folder: the argument, else this script's folder if it holds index.html, else ../1-Website
-if [ -n "${1:-}" ]; then SITE="$1"
-elif [ -f "$HERE/index.html" ]; then SITE="$HERE"
-else SITE="$HERE/../1-Website"; fi
-SITE="$(cd "$SITE" && pwd)"
+# docs/ is the source of truth for the website now (SEO files, llms.txt, installer and all).
+# Pass a folder only if you want to copy a different index.html and logos into docs/ first.
+SITE="${1:-}"
+[ -z "$SITE" ] || SITE="$(cd "$SITE" && pwd)"
 
 # Repo folder: the folder you ran this from if it's a git repo, else the 2-App folder next to the website
 if git -C "$PWD" rev-parse --show-toplevel >/dev/null 2>&1; then cd "$(git -C "$PWD" rev-parse --show-toplevel)"
@@ -21,14 +20,18 @@ else echo "Can't find the git repo. cd into 2-App and run ./publish.sh first, th
 
 say() { printf "\n▶︎ %s\n" "$*"; }
 
-[ -f "$SITE/index.html" ] || { echo "No index.html in $SITE"; exit 1; }
 command -v gh >/dev/null || { echo "Install the GitHub CLI first: brew install gh"; exit 1; }
 gh auth status >/dev/null 2>&1 || gh auth login --web --git-protocol https
 
-say "Copying the website into docs/"
 mkdir -p docs
-cp "$SITE/index.html" "$SITE/swiftnote-logo.png" docs/; for f in swiftnote-logo.svg original.html; do [ -f "$SITE/$f" ] && cp "$SITE/$f" docs/; done
-touch docs/.nojekyll           # serve files as-is (keeps appcast.xml untouched)
+if [ -n "$SITE" ]; then
+  say "Copying $SITE into docs/"
+  [ -f "$SITE/index.html" ] || { echo "No index.html in $SITE"; exit 1; }
+  cp "$SITE/index.html" docs/; for f in swiftnote-logo.png swiftnote-logo.svg original.html; do [ -f "$SITE/$f" ] && cp "$SITE/$f" docs/; done
+fi
+cp install.sh docs/install.sh 2>/dev/null || true   # keep the curl installer in step with the repo copy
+touch docs/.nojekyll           # serve files as-is (keeps appcast.xml and .well-known untouched)
+python3 tools/check-site.py || { echo "Fix the problems above, then run this again."; exit 1; }
 
 say "Committing and pushing"
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"

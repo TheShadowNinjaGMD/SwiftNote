@@ -415,6 +415,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         installLocalKeybinds()
         UpdateManager.shared.start()
         UsageTracker.shared.start()
+        Integrations.start()
+        AtollBridge.shared.start()
 
         if !s.onboardingCompleted {
             Windows.onboarding.show()
@@ -429,6 +431,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls { Integrations.handle(url) }
+    }
+
+    func application(_ application: NSApplication, continue userActivity: NSUserActivity,
+                     restorationHandler: @escaping ([NSUserActivity]) -> Void) -> Bool {
+        Integrations.handle(activity: userActivity)
+    }
 
     func applicationWillTerminate(_ notification: Notification) {
         NoteManager.shared.writeNow()

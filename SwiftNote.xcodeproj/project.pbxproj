@@ -28,6 +28,10 @@
 		B20000000000000000000012 /* SwiftNoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* SwiftNoteApp.swift */; };
 		B20000000000000000000013 /* UIParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* UIParts.swift */; };
 		B20000000000000000000014 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* Updates.swift */; };
+		B20000000000000000000018 /* AtollBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000018 /* AtollBridge.swift */; };
+		B20000000000000000000017 /* Integrations.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000017 /* Integrations.swift */; };
+		B20000000000000000000016 /* SharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* SharedSnapshot.swift */; };
+		B20000000000000000000015 /* AI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* AI.swift */; };
 		C10000000000000000000001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* Sparkle */; };
 /* End PBXBuildFile section */
 
@@ -56,6 +60,10 @@
 		B10000000000000000000012 /* SwiftNoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftNoteApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* UIParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIParts.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+		B10000000000000000000018 /* AtollBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtollBridge.swift; sourceTree = "<group>"; };
+		B10000000000000000000017 /* Integrations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Integrations.swift; sourceTree = "<group>"; };
+		B10000000000000000000016 /* SharedSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedSnapshot.swift; sourceTree = "<group>"; };
+		B10000000000000000000015 /* AI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AI.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -101,6 +109,10 @@
 				B10000000000000000000012 /* SwiftNoteApp.swift */,
 				B10000000000000000000013 /* UIParts.swift */,
 				B10000000000000000000014 /* Updates.swift */,
+				B10000000000000000000018 /* AtollBridge.swift */,
+				B10000000000000000000017 /* Integrations.swift */,
+				B10000000000000000000016 /* SharedSnapshot.swift */,
+				B10000000000000000000015 /* AI.swift */,
 				A1B2C3D4E5F600000000000C /* Assets.xcassets */,
 				A1B2C3D4E5F600000000000A /* Info.plist */,
 				A1B2C3D4E5F600000000000B /* SwiftNote.entitlements */,
@@ -215,6 +227,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				B20000000000000000000014 /* Updates.swift in Sources */,
+				B20000000000000000000018 /* AtollBridge.swift in Sources */,
+				B20000000000000000000017 /* Integrations.swift in Sources */,
+				B20000000000000000000016 /* SharedSnapshot.swift in Sources */,
+				B20000000000000000000015 /* AI.swift in Sources */,
 				B20000000000000000000001 /* AdvancedSettings.swift in Sources */,
 				B20000000000000000000002 /* AppController.swift in Sources */,
 				B20000000000000000000003 /* Dictation.swift in Sources */,
