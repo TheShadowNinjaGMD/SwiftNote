@@ -70,6 +70,3 @@ python3 tools/check-site.py          # SEO, structured data, sitemap, llms.txt, 
 - `DateSniffer.swift` finds upcoming dates with `NSDataDetector`; `EditorEventBar` shows the chip (Settings ▸ Calendar ▸ Suggest adding a date I write).
 - `TranscriptFormatter.swift` runs in `TranscriptCleaner.finalise` and, optionally, an Apple Intelligence pass in `DictationManager`.
 - `python3 tools/test-logic.py` checks a Python mirror of the pure logic. It cannot compile Swift, so keep it in step with those files.
-
-## One command
-`./all.sh 1.3.3` pushes the code, builds the DMG and ZIP, publishes the GitHub release, updates the Homebrew tap and the site, sets the repo description and topics, creates the root site, and tells IndexNow about the pages. Add `--team <TEAM_ID>` to also generate the widgets project, `--skip-release` to skip the build, or `--no-extras` to skip the repo settings, root site and IndexNow steps.
