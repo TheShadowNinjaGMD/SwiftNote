@@ -118,11 +118,7 @@ struct AddToQuickNoteIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        let manager = NoteManager.shared
-        let line = text.trimmed()
-        guard !line.isEmpty else { return .result() }
-        manager.noteText = manager.noteText.trimmed().isEmpty ? line : manager.noteText + "\n" + line
-        manager.writeNow()
+        NoteManager.shared.appendLine(text)
         return .result()
     }
 }

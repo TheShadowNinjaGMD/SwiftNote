@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use SwiftNote, please cite it like this."
 title: "SwiftNote"
 type: software
+version: 1.3.3
 abstract: "A free, open-source quick-note app for macOS that lives in the menu bar, with live Markdown, dictation, sticky notes and on-device Apple Intelligence."
 authors:
   - family-names: Patro
@@ -19,5 +20,5 @@ keywords:
   - dictation
   - whisper
   - apple-intelligence
-date-released: 2026-11-25
+date-released: 2026-12-03
 license: MIT

@@ -8,10 +8,9 @@ import AtollExtensionKit
 //  SwiftNote — shows a "Dictating" live activity in Atoll (the notch / Dynamic Island app for Mac).
 //
 //  Apple's ActivityKit doesn't run natively on the Mac, so SwiftNote talks to Atoll through its AtollExtensionKit.
-//  To switch it on: in Xcode choose File ▸ Add Package Dependencies…, paste
-//      https://github.com/ebullioscopic/AtollExtensionKit
-//  and add the AtollExtensionKit library to the SwiftNote target. Then, in Atoll ▸ Settings ▸ Extensions, allow SwiftNote.
-//  Until the package is added this file compiles to a harmless no-op.
+//  The AtollExtensionKit package (https://github.com/ebullioscopic/AtollExtensionKit) is part of the Xcode project.
+//  In Atoll ▸ Settings ▸ Extensions, allow SwiftNote. If Atoll isn't installed, nothing happens.
+//  The #if canImport guards keep this file compiling if the package is ever removed.
 //
 
 @MainActor
@@ -31,6 +30,8 @@ final class AtollBridge: ObservableObject {
 
     /// True once Atoll has approved SwiftNote.
     @Published private(set) var approved = false
+    /// True when the Atoll app is installed on this Mac.
+    @Published private(set) var installed = false
 
     private var bag = Set<AnyCancellable>()
     private let activityID = "swiftnote.dictation"
@@ -38,6 +39,12 @@ final class AtollBridge: ObservableObject {
     /// Call once at launch. Follows the dictation state and mirrors it to Atoll.
     func start() {
         guard Self.isCompiledIn else { return }
+        #if canImport(AtollExtensionKit)
+        AtollClient.shared.onAuthorizationChange { [weak self] allowed in
+            Task { @MainActor in self?.approved = allowed }
+        }
+        #endif
+        refresh()
         // Ask Atoll for permission up front, so SwiftNote already shows in Atoll ▸ Settings ▸ Extensions.
         if AppSettings.shared.atollEnabled { Task { _ = await requestAccess() } }
         DictationManager.shared.$isRecording
@@ -47,6 +54,15 @@ final class AtollBridge: ObservableObject {
                 recording ? self.present() : self.dismiss()
             }
             .store(in: &bag)
+    }
+
+    /// Reads Atoll's install and approval state without showing any prompt.
+    func refresh() {
+        #if canImport(AtollExtensionKit)
+        installed = AtollClient.shared.isAtollInstalled
+        guard installed else { approved = false; return }
+        Task { @MainActor in approved = (try? await AtollClient.shared.checkAuthorization()) ?? false }
+        #endif
     }
 
     /// Asks Atoll to let SwiftNote show live activities. Safe to call again; returns false when Atoll isn't running or hasn't approved yet.
@@ -80,7 +96,7 @@ final class AtollBridge: ObservableObject {
                     priority: .normal,
                     title: "Dictating",
                     subtitle: "SwiftNote · \(engine)",
-                    leadingIcon: .symbol(name: "mic.fill", color: .red),
+                    leadingIcon: .symbol(name: "mic.fill", size: 16, weight: .semibold),
                     trailingContent: .none,
                     centerTextStyle: .inheritUser,
                     accentColor: .red,

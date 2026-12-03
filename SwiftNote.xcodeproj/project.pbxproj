@@ -28,6 +28,7 @@
 		B20000000000000000000012 /* SwiftNoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* SwiftNoteApp.swift */; };
 		B20000000000000000000013 /* UIParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* UIParts.swift */; };
 		B20000000000000000000014 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* Updates.swift */; };
+		B2000000000000000000001C /* Accessibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001C /* Accessibility.swift */; };
 		B2000000000000000000001B /* TranscriptFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001B /* TranscriptFormatter.swift */; };
 		B2000000000000000000001A /* DateSniffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001A /* DateSniffer.swift */; };
 		B20000000000000000000019 /* CalendarPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000019 /* CalendarPicker.swift */; };
@@ -36,6 +37,7 @@
 		B20000000000000000000016 /* SharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* SharedSnapshot.swift */; };
 		B20000000000000000000015 /* AI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* AI.swift */; };
 		C10000000000000000000001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* Sparkle */; };
+		C10000000000000000000009 /* AtollExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000008 /* AtollExtensionKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -63,6 +65,7 @@
 		B10000000000000000000012 /* SwiftNoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftNoteApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* UIParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIParts.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+		B1000000000000000000001C /* Accessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Accessibility.swift; sourceTree = "<group>"; };
 		B1000000000000000000001B /* TranscriptFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFormatter.swift; sourceTree = "<group>"; };
 		B1000000000000000000001A /* DateSniffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateSniffer.swift; sourceTree = "<group>"; };
 		B10000000000000000000019 /* CalendarPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarPicker.swift; sourceTree = "<group>"; };
@@ -78,6 +81,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C10000000000000000000001 /* Sparkle in Frameworks */,
+				C10000000000000000000009 /* AtollExtensionKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -115,6 +119,7 @@
 				B10000000000000000000012 /* SwiftNoteApp.swift */,
 				B10000000000000000000013 /* UIParts.swift */,
 				B10000000000000000000014 /* Updates.swift */,
+				B1000000000000000000001C /* Accessibility.swift */,
 				B1000000000000000000001B /* TranscriptFormatter.swift */,
 				B1000000000000000000001A /* DateSniffer.swift */,
 				B10000000000000000000019 /* CalendarPicker.swift */,
@@ -156,6 +161,7 @@
 			name = SwiftNote;
 			packageProductDependencies = (
 				C10000000000000000000003 /* Sparkle */,
+				C10000000000000000000008 /* AtollExtensionKit */,
 			);
 			productName = SwiftNote;
 			productReference = A1B2C3D4E5F600000000000D /* SwiftNote.app */;
@@ -187,6 +193,7 @@
 			mainGroup = A1B2C3D4E5F6000000000002;
 			packageReferences = (
 				C10000000000000000000005 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */,
 			);
 			productRefGroup = A1B2C3D4E5F6000000000004 /* Products */;
 			projectDirPath = "";
@@ -236,6 +243,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B20000000000000000000014 /* Updates.swift in Sources */,
+				B2000000000000000000001C /* Accessibility.swift in Sources */,
 				B2000000000000000000001B /* TranscriptFormatter.swift in Sources */,
 				B2000000000000000000001A /* DateSniffer.swift in Sources */,
 				B20000000000000000000019 /* CalendarPicker.swift in Sources */,
@@ -317,7 +325,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202612030920;
+				CURRENT_PROJECT_VERSION = 202612031800;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SwiftNote/Info.plist;
@@ -325,7 +333,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.2;
+				MARKETING_VERSION = 1.3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -343,7 +351,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202612030920;
+				CURRENT_PROJECT_VERSION = 202612031800;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SwiftNote/Info.plist;
@@ -351,7 +359,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.2;
+				MARKETING_VERSION = 1.3.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -392,6 +400,14 @@
 				minimumVersion = 2.6.0;
 			};
 		};
+		C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ebullioscopic/AtollExtensionKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -399,6 +415,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C10000000000000000000005 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		C10000000000000000000008 /* AtollExtensionKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */;
+			productName = AtollExtensionKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -257,7 +257,7 @@ enum Windows {
         }
     }
     static let onboarding = WindowHolder {
-        makeGlassWindow(title: "Welcome to SwiftNote", size: NSSize(width: 640, height: 620), minSize: NSSize(width: 640, height: 620)) {
+        makeGlassWindow(title: "Welcome to SwiftNote", size: NSSize(width: 940, height: 640), minSize: NSSize(width: 860, height: 600)) {
             OnboardingView()
         }
     }
@@ -554,6 +554,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NoteManager.shared.saveQuickNote()
         case .openManager:
             Windows.manager.show()
+        case .captureSelection:
+            SelectionCapture.run()
         }
     }
 

@@ -427,7 +427,7 @@ struct CustomShortcut: Codable, Equatable {
 }
 
 enum HotkeyAction: String, CaseIterable, Identifiable {
-    case startDictation, stopDictation, togglePanel, saveNote, openManager
+    case startDictation, stopDictation, togglePanel, saveNote, openManager, captureSelection
     var id: String { rawValue }
 
     var hotkeyID: UInt32 {
@@ -437,6 +437,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .togglePanel:    return 3
         case .saveNote:       return 4
         case .openManager:    return 5
+        case .captureSelection: return 6
         }
     }
 
@@ -447,6 +448,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .togglePanel:    return "Show / hide SwiftNote"
         case .saveNote:       return "Save note as .md"
         case .openManager:    return "Open Manager"
+        case .captureSelection: return "Capture selected text"
         }
     }
 
@@ -457,6 +459,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .togglePanel:    return "Opens or closes the menu bar window."
         case .saveNote:       return "Writes the quick note to Application Support/SwiftNote/Saves."
         case .openManager:    return "Opens the Manager window (history, big editor, save manager)."
+        case .captureSelection: return "Copies the text selected in any app into your quick note. Needs the Accessibility permission."
         }
     }
 
@@ -467,6 +470,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .togglePanel:    return "rectangle.and.pencil.and.ellipsis"
         case .saveNote:       return "square.and.arrow.down"
         case .openManager:    return "macwindow"
+        case .captureSelection: return "text.viewfinder"
         }
     }
 
@@ -478,6 +482,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .togglePanel:    return CustomShortcut(keyCode: UInt32(kVK_ANSI_N), carbonModifiers: ca, display: "N")
         case .saveNote:       return CustomShortcut(keyCode: UInt32(kVK_ANSI_W), carbonModifiers: ca, display: "W")
         case .openManager:    return CustomShortcut(keyCode: UInt32(kVK_ANSI_M), carbonModifiers: ca, display: "M")
+        case .captureSelection: return CustomShortcut(keyCode: UInt32(kVK_ANSI_C), carbonModifiers: ca, display: "C")
         }
     }
 }

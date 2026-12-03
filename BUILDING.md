@@ -40,7 +40,8 @@ Users install with `brew tap TheShadowNinjaGMD/swiftnote && brew install --cask 
 ## Apple Intelligence, widgets and Atoll
 
 - **Apple Intelligence** (`SwiftNote/AI.swift`): uses FoundationModels behind `#if canImport(FoundationModels)` and `#available(macOS 26.0, *)`. Build with Xcode 26 or later. On older systems, or when Apple Intelligence is off, spelling fixes use `NSSpellChecker` and dates come from `NSDataDetector`.
-- **Atoll live activity** (`AtollBridge.swift`): in Xcode choose File ▸ Add Package Dependencies…, paste `https://github.com/ebullioscopic/AtollExtensionKit`, and add the `AtollExtensionKit` library to the SwiftNote target. Without it the file compiles to a no-op. In Atoll ▸ Settings ▸ Extensions, allow SwiftNote.
+- **Atoll live activity** (`AtollBridge.swift`): `AtollExtensionKit` 1.0.0 is already a Swift package dependency of the SwiftNote target, so Xcode fetches it on the first build. In Atoll ▸ Settings ▸ Extensions, allow SwiftNote (the onboarding's Widgets & Atoll page can ask for you).
+- **Accessibility** (`Accessibility.swift`): needed only for the Capture selected text shortcut. It uses `AXIsProcessTrusted` and shows a drag-in helper beside System Settings.
 - **Widgets and Control Center controls** (`Widgets/`): an opt-in build. Install XcodeGen (`brew install xcodegen`), then run `./add-widgets.sh <YOUR_TEAM_ID>` and open `SwiftNoteWidgets.xcodeproj`. It needs an Apple Developer team (a free Personal Team is enough to run it on your own Mac) because widgets can only read the app's data through an App Group. `./release.sh` keeps building the normal project without widgets.
 - **Adding a Swift file:** this project's file list is edited by hand. Run `python3 tools/add-swift-file.py SwiftNote/MyFile.swift`.
 

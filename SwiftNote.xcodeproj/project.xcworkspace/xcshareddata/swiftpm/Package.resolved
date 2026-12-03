@@ -1,15 +1,24 @@
 {
-  "originHash" : "e721da7f9826abdffcb6185e886155efa2514bd6234475f1afa893e29eb258d6",
-  "pins" : [
+  "originHash": "e721da7f9826abdffcb6185e886155efa2514bd6234475f1afa893e29eb258d6",
+  "pins": [
     {
-      "identity" : "sparkle",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/sparkle-project/Sparkle",
-      "state" : {
-        "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
-        "version" : "2.10.1"
+      "identity": "atollextensionkit",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/ebullioscopic/AtollExtensionKit",
+      "state": {
+        "revision": "f3d91321930bd54bfc20a07c862ac33bbf0fde73",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "identity": "sparkle",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/sparkle-project/Sparkle",
+      "state": {
+        "revision": "ab7d71291238df6e0492143b120c9b696a35f603",
+        "version": "2.10.1"
       }
     }
   ],
-  "version" : 3
+  "version": 3
 }
