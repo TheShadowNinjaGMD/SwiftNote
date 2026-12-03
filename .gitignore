@@ -10,3 +10,4 @@ xcuserdata/
 # Optional widget build output
 Widgets/build/
 SwiftNoteWidgets.xcodeproj/
+.team-id

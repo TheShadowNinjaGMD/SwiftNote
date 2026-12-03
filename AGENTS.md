@@ -15,7 +15,7 @@ SwiftNote is a macOS menu bar notes app written in Swift (SwiftUI + AppKit). Sou
 - Build: `xcodebuild -project SwiftNote.xcodeproj -scheme SwiftNote -configuration Release build` (needs macOS and a recent Xcode; it cannot be built on Linux).
 - Website and SEO checks (run anywhere with Python 3): `python3 tools/check-site.py`
 - Installer test (no network, no install): `./tools/test-install.sh`
-- Shell scripts: `bash -n <script>`.
+- Shell scripts: `bash -n <script>`. Signing lookup: `./tools/test-signing.sh`.
 
 ## Conventions
 - Swift 5 language mode, deployment target macOS 14. Wrap anything newer in `#available` or `#if canImport(...)` (see `AI.swift`).

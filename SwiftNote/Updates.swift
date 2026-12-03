@@ -5,6 +5,7 @@
 
 import SwiftUI
 import AppKit
+import UserNotifications
 #if canImport(Sparkle)
 import Sparkle
 #endif
@@ -26,6 +27,33 @@ final class UpdateManager: ObservableObject {
 
     @Published private(set) var canCheck = true
     @Published private(set) var isConfigured = false
+    /// Set when a scheduled check found a newer version. Shown in the menu, in Settings and as a notification.
+    @Published private(set) var availableVersion: String?
+
+    private let notifier = UpdateNotifier()
+    private static let noticeID = "swiftnote.update"
+
+    /// A scheduled check found an update. Sparkle won't pop a window over whatever you're doing, so remind gently instead.
+    func noteUpdateFound(_ version: String, windowShown: Bool) {
+        availableVersion = version
+        NSApp.dockTile.badgeLabel = "1"
+        guard !windowShown else { return }
+        let center = UNUserNotificationCenter.current()
+        center.delegate = notifier
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+            guard granted else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "SwiftNote \(version) is available"
+            content.body = "Click to see what's new and install it."
+            center.add(UNNotificationRequest(identifier: Self.noticeID, content: content, trigger: nil))
+        }
+    }
+
+    func clearUpdateNotice() {
+        availableVersion = nil
+        NSApp.dockTile.badgeLabel = nil
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.noticeID])
+    }
 
     var versionString: String {
         let info = Bundle.main.infoDictionary
@@ -36,9 +64,10 @@ final class UpdateManager: ObservableObject {
 
     #if canImport(Sparkle)
     private let controller: SPUStandardUpdaterController
+    private let reminders = UpdateReminders()
 
     private init() {
-        controller = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
+        controller = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: reminders)
         let key = (Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String)?.trimmingCharacters(in: .whitespaces) ?? ""
         isConfigured = !key.isEmpty && !key.hasPrefix("REPLACE")
         if isConfigured {
@@ -69,6 +98,47 @@ final class UpdateManager: ObservableObject {
     /// Called once at launch so Sparkle starts its schedule.
     func start() { _ = canCheck }
 }
+
+// MARK: - Gentle reminders
+/// Clicking the notification opens the normal update window.
+final class UpdateNotifier: NSObject, UNUserNotificationCenterDelegate {
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        await MainActor.run { UpdateManager.shared.checkForUpdates() }
+    }
+}
+
+#if canImport(Sparkle)
+/// SwiftNote lives in the menu bar, so Sparkle's own window could appear unseen. This follows Sparkle's
+/// "gentle reminders" guidance: show the window at once only when you're already using the app,
+/// otherwise add a notification, a Dock badge and a menu item until you look at it.
+@MainActor
+final class UpdateReminders: NSObject, SPUStandardUserDriverDelegate {
+    nonisolated var supportsGentleScheduledUpdateReminders: Bool { true }
+
+    func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool {
+        immediateFocus
+    }
+
+    func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
+        if handleShowingUpdate { NSApp.activate(ignoringOtherApps: true) }
+        if !state.userInitiated {
+            UpdateManager.shared.noteUpdateFound(update.displayVersionString, windowShown: handleShowingUpdate)
+        }
+    }
+
+    func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) {
+        UpdateManager.shared.clearUpdateNotice()
+    }
+
+    func standardUserDriverWillFinishUpdateSession() {
+        UpdateManager.shared.clearUpdateNotice()
+    }
+}
+#endif
 
 // MARK: - GitHub mark
 struct GitHubMark: View {
@@ -107,6 +177,15 @@ struct AboutUpdatesCard: View {
                     Text(updates.versionString).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
+            }
+            if let version = updates.availableVersion {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(.green)
+                    Text("SwiftNote \(version) is available").font(.callout.weight(.medium))
+                    Spacer()
+                    Button("View update") { updates.checkForUpdates() }
+                        .buttonStyle(SoftButtonStyle(tint: .green))
+                }
             }
             if updates.isConfigured {
                 Toggle("Check for updates automatically", isOn: Binding(

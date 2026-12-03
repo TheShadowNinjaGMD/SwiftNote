@@ -3,6 +3,8 @@
 # Needs: Xcode and Node 20+ (the npm create-dmg package runs through npx). For the old Homebrew script: DMG_TOOL=brew, brew install create-dmg.
 set -euo pipefail
 cd "$(dirname "$0")"
+source ./signing.sh
+resolve_team
 
 if [ "${DMG_TOOL:-npm}" = "brew" ]; then
   command -v create-dmg >/dev/null || { echo "create-dmg not found. Install it with: brew install create-dmg"; exit 1; }
@@ -12,9 +14,19 @@ fi
 
 OUT="$PWD/dist"; rm -rf "$OUT" build; mkdir -p "$OUT"
 
+# Sign with your Apple Development identity when there is one (free Apple IDs work), otherwise ad hoc.
+if [ -n "$TEAM" ]; then
+  echo "▶︎ Signing with Apple Development (team $TEAM)"
+  SIGN=(DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" CODE_SIGNING_ALLOWED=YES -allowProvisioningUpdates)
+else
+  echo "⚠︎ No Apple Development certificate found, so this build is signed ad hoc."
+  echo "  Fix: Xcode ▸ Settings ▸ Accounts ▸ add your Apple ID ▸ Manage Certificates ▸ + ▸ Apple Development."
+  SIGN=(CODE_SIGN_IDENTITY="-" CODE_SIGNING_ALLOWED=YES)
+fi
+
 echo "▶︎ Building Release app…"
 if ! xcodebuild -project SwiftNote.xcodeproj -scheme SwiftNote -configuration Release \
-  -derivedDataPath build CODE_SIGN_IDENTITY="-" CODE_SIGNING_ALLOWED=YES build > build.log 2>&1; then
+  -derivedDataPath build "${SIGN[@]}" build > build.log 2>&1; then
   echo "✖︎ Build failed. Errors:"
   grep -E "error:|\*\* BUILD FAILED" build.log | sort -u | head -n 30
   echo "(full log: $PWD/build.log)"
@@ -23,6 +35,13 @@ fi
 
 APP="build/Build/Products/Release/SwiftNote.app"
 [ -d "$APP" ] || { echo "Build failed: $APP missing"; exit 1; }
+
+echo "▶︎ Checking the signature"
+codesign --verify --deep --strict "$APP" || { echo "✖︎ The app's signature is broken (see above)."; exit 1; }
+codesign -dv --verbose=2 "$APP" 2>&1 | grep -E "^(Authority|TeamIdentifier|Signature)" | sed 's/^/  /'
+if [ -n "$TEAM" ] && codesign -dv "$APP" 2>&1 | grep -q "Signature=adhoc"; then
+  echo "✖︎ Expected an Apple Development signature but the app is ad hoc. See build.log."; exit 1
+fi
 
 STAGE="$(mktemp -d)"
 cp -R "$APP" "$STAGE/"

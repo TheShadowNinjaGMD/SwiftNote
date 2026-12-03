@@ -5,7 +5,8 @@
 #
 # Usage: ./all.sh <version> [options]        e.g.  ./all.sh 1.3.3
 #   --skip-release     code + website only, no build, release or tap
-#   --team <TEAM_ID>   also generate SwiftNoteWidgets.xcodeproj (or set TEAM_ID in the environment)
+#   --team <TEAM_ID>   sign with this team and generate SwiftNoteWidgets.xcodeproj. Found automatically from your
+#                      Apple Development certificate if left out (a free Apple ID's Personal Team works).
 #   --no-extras        skip steps 5, 6 and 8 (repo settings, root site, IndexNow)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -25,6 +26,11 @@ done
 [ -n "$VERSION" ] || { echo "Usage: ./all.sh <version> [--skip-release] [--team <TEAM_ID>] [--no-extras]   e.g. ./all.sh 1.3.3"; exit 1; }
 
 chmod +x *.sh tools/*.sh 2>/dev/null || true
+source ./signing.sh
+[ -n "$TEAM" ] && export TEAM_ID="$TEAM"
+resolve_team
+if [ -n "$TEAM" ]; then export TEAM_ID="$TEAM"; echo "Signing with Apple Development team $TEAM"
+else echo "⚠︎ No Apple Development certificate found: the build will be ad hoc signed (see ./build.sh for the fix)."; fi
 say() { printf "\n━━━ %s ━━━\n" "$*"; }
 # Nice-to-have steps: a failure is reported but doesn't undo the release.
 optional() { "$@" || echo "⚠︎ '$*' didn't finish. The release itself is fine; run it again on its own later."; }
@@ -66,7 +72,7 @@ if [ -n "$TEAM" ]; then
   say "7/8 Widgets project (team $TEAM)"
   optional ./add-widgets.sh "$TEAM"
 else
-  say "7/8 Widgets skipped (add --team <TEAM_ID> to generate SwiftNoteWidgets.xcodeproj)"
+  say "7/8 Widgets skipped (no team found; pass --team <TEAM_ID>)"
 fi
 
 if [ "$EXTRAS" -eq 1 ]; then

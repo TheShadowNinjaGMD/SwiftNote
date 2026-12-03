@@ -3,7 +3,7 @@
 #
 # Needs: an Apple Developer team (free "Personal Team" works for running on your own Mac),
 #        XcodeGen  ->  brew install xcodegen
-# Usage: ./add-widgets.sh <TEAM_ID>        e.g. ./add-widgets.sh AB12CDE345
+# Usage: ./add-widgets.sh [TEAM_ID]        e.g. ./add-widgets.sh AB12CDE345   (found automatically from your Apple Development certificate if left out)
 #        (find your Team ID in Xcode ▸ Settings ▸ Accounts, or developer.apple.com ▸ Membership)
 #
 # It writes SwiftNoteWidgets.xcodeproj next to the normal project and leaves SwiftNote.xcodeproj untouched,
@@ -11,8 +11,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-TEAM_ID="${1:-${TEAM_ID:-}}"
-[ -n "$TEAM_ID" ] || { echo "Usage: ./add-widgets.sh <TEAM_ID>   (Xcode ▸ Settings ▸ Accounts shows it)"; exit 1; }
+source ./signing.sh
+[ -n "${1:-}" ] && TEAM_ID="$1"
+resolve_team
+TEAM_ID="$TEAM"
+[ -n "$TEAM_ID" ] || { echo "Usage: ./add-widgets.sh [TEAM_ID]   (no Apple Development certificate found; Xcode ▸ Settings ▸ Accounts shows the ID)"; exit 1; }
 command -v xcodegen >/dev/null || { echo "XcodeGen not found. Install it with: brew install xcodegen"; exit 1; }
 [ -x /usr/libexec/PlistBuddy ] || { echo "This script needs macOS (PlistBuddy)."; exit 1; }
 

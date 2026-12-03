@@ -90,6 +90,10 @@ final class PanelController: NSObject, NSWindowDelegate {
             item.target = self
             menu.addItem(item)
         }
+        if let version = UpdateManager.shared.availableVersion {
+            add("Update available: \(version)…", #selector(menuUpdates))
+            menu.addItem(.separator())
+        }
         add("Show SwiftNote", #selector(menuShow))
         add("Open Manager", #selector(menuManager))
         add("Advanced Settings…", #selector(menuSettings))
