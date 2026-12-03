@@ -1,6 +1,6 @@
 # SwiftNote: full reference
 
-SwiftNote is a free, open-source quick-note app for macOS that lives in the menu bar. Version 1.3.2. Source: https://github.com/TheShadowNinjaGMD/SwiftNote. Website: https://theshadowninjagmd.github.io/SwiftNote/. Author: Anay Patro.
+SwiftNote is a free, open-source quick-note app for macOS that lives in the menu bar. Version 1.3.3. Source: https://github.com/TheShadowNinjaGMD/SwiftNote. Website: https://theshadowninjagmd.github.io/SwiftNote/. Author: Anay Patro.
 
 ## In one paragraph
 Click the menu bar icon (or press a global shortcut) to open a note from any app. Write in live Markdown, dictate with your voice, pin sticky notes to the desktop, send a note to Calendar or Reminders, and get on-device writing help from Apple Intelligence. Notes are plain files on your Mac. There is no account and no analytics.
@@ -21,7 +21,7 @@ Click the menu bar icon (or press a global shortcut) to open a note from any app
 
 ## Install
 - Homebrew: `brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote` (or `brew tap TheShadowNinjaGMD/swiftnote` then `brew install --cask swiftnote`)
-- curl: `curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash` (options: `--version 1.3.2`, `--uninstall`, `--no-open`)
+- curl: `curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash` (options: `--version 1.3.3`, `--uninstall`, `--no-open`)
 - Manual: download the .dmg or .zip from https://github.com/TheShadowNinjaGMD/SwiftNote/releases/latest and drag SwiftNote.app into Applications
 - Update: `brew upgrade --cask swiftnote`, or let the app update itself (Sparkle)
 - Uninstall: `brew uninstall --cask swiftnote` (add `--zap` to remove settings). Notes are never deleted.
