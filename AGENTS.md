@@ -1,0 +1,34 @@
+# AGENTS.md
+
+Guidance for AI coding agents (and humans) working on SwiftNote. For what the app does, read [README.md](README.md). For release steps, read [BUILDING.md](BUILDING.md).
+
+## What this is
+SwiftNote is a macOS menu bar notes app written in Swift (SwiftUI + AppKit). Source of truth: https://github.com/TheShadowNinjaGMD/SwiftNote. Website: `docs/` (plain HTML, served by GitHub Pages at https://theshadowninjagmd.github.io/SwiftNote/).
+
+## Layout
+- `SwiftNote/` app sources. `AppController.swift` is the app delegate and menu bar item; `Settings.swift` holds every user setting (`AppSettings`); `NoteStore.swift` is `NoteManager`; `Dictation.swift` has speech, Whisper and the `TranscriptCleaner`; `AI.swift` is Apple Intelligence (FoundationModels) with fallbacks; `Integrations.swift` has Spotlight, Shortcuts and `swiftnote://` links; `AtollBridge.swift` is the optional Atoll live activity.
+- `Widgets/` and `project.widgets.yml` are the opt-in WidgetKit and Control Center extension (needs an Apple Developer team, built with `./add-widgets.sh`).
+- `docs/` is the website plus `appcast.xml` (Sparkle), `llms.txt`, `sitemap.xml` and friends. `homebrew/` has the cask template. `tools/` has checks.
+- `*.sh` at the repo root are release and publishing scripts. `release.sh` is the one that matters.
+
+## Build and check
+- Build: `xcodebuild -project SwiftNote.xcodeproj -scheme SwiftNote -configuration Release build` (needs macOS and a recent Xcode; it cannot be built on Linux).
+- Website and SEO checks (run anywhere with Python 3): `python3 tools/check-site.py`
+- Installer test (no network, no install): `./tools/test-install.sh`
+- Shell scripts: `bash -n <script>`. Signing lookup: `./tools/test-signing.sh`.
+
+## Conventions
+- Swift 5 language mode, deployment target macOS 14. Wrap anything newer in `#available` or `#if canImport(...)` (see `AI.swift`).
+- UI types that touch settings or notes are `@MainActor`.
+- Settings are computed properties on `AppSettings` using `get("key", default)` and `put("key", value)`. Add the property in `Settings.swift`, then a row in `AdvancedSettings.swift`.
+- Match the existing look: `SoftButtonStyle`, `SettingsGroup`, `ToggleRow`. Use `ToastCenter.shared.show(...)` for short messages.
+- The Xcode project is edited by hand, so a new Swift file must be registered: `python3 tools/add-swift-file.py SwiftNote/NewFile.swift`.
+- No third-party analytics, ever. Notes stay on the Mac. The only network calls are the Sparkle update check and optional Whisper model download.
+- Website: keep it plain HTML/CSS/JS with no build step. If you change the FAQ, change the visible text and the JSON-LD together; `tools/check-site.py` fails when they differ.
+
+## Releasing
+`./release.sh <version>` builds the DMG and ZIP, stamps the website, signs the Sparkle appcast, publishes a GitHub release and updates the Homebrew tap. Don't hand-edit `docs/appcast.xml`.
+
+## Things not to do
+- Don't commit `.sparkle/` (it holds the private signing key), `dist/` or `build.log`.
+- Don't add the App Groups entitlement to `SwiftNote/SwiftNote.entitlements`. Ad-hoc signed builds refuse to launch with it. Widgets use their own generated entitlements.
