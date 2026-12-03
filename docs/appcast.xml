@@ -7,6 +7,14 @@
         <language>en</language>
         <item>
             <title>1.3.1</title>
+            <pubDate>Thu, 03 Dec 2026 09:20:20 +0800</pubDate>
+            <sparkle:version>202612030919</sparkle:version>
+            <sparkle:shortVersionString>1.3.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/TheShadowNinjaGMD/SwiftNote/releases/download/v1.3.1/SwiftNote-1.3.1.dmg" length="6262497" type="application/octet-stream" sparkle:edSignature="odQ5txLs94P3k92UfMqEJSjWbsmlkfEB2CxhmN7FC4AL0qJLh1RbbTUAN2hVMIAqlbtouAO/Ej0rLTMTwBZ5CQ=="/>
+        </item>
+        <item>
+            <title>1.3.1</title>
             <pubDate>Thu, 03 Dec 2026 08:35:50 +0800</pubDate>
             <sparkle:version>202612030804</sparkle:version>
             <sparkle:shortVersionString>1.3.1</sparkle:shortVersionString>
