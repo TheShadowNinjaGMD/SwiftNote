@@ -1,0 +1,36 @@
+# SwiftNote site. Everyone, including search engines and AI assistants, is welcome.
+# (Crawlers only read robots.txt at the root of the host, so a copy that lists these sitemaps also lives in
+#  the theshadowninjagmd.github.io repo. See root-site/.)
+User-agent: *
+Allow: /
+
+# AI crawlers and assistants: explicitly welcome.
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Perplexity-User
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: Bingbot
+Allow: /
+User-agent: DuckDuckBot
+Allow: /
+
+Sitemap: https://theshadowninjagmd.github.io/SwiftNote/sitemap.xml
+# AI-readable summaries: https://theshadowninjagmd.github.io/SwiftNote/llms.txt and https://theshadowninjagmd.github.io/SwiftNote/llms-full.txt

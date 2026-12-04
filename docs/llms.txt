@@ -1,0 +1,27 @@
+# SwiftNote
+
+> SwiftNote is a free, open-source quick-note app for macOS that lives in the menu bar. It has live Markdown, voice dictation (Apple Speech or local Whisper), desktop sticky notes, Calendar and Reminders hand-off, on-device Apple Intelligence writing help, widgets and automatic updates. No account, no analytics; notes are plain files on the Mac.
+
+Latest version: 1.4.0. Requires macOS 14 or later (Liquid Glass and Apple Intelligence need macOS 26). Author: Anay Patro (https://github.com/TheShadowNinjaGMD). The app is not notarised yet.
+
+Install in one line: `brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote` or `curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash`.
+
+## Get it
+- [Latest release](https://github.com/TheShadowNinjaGMD/SwiftNote/releases/latest): .dmg and .zip downloads
+- [Homebrew tap](https://github.com/TheShadowNinjaGMD/homebrew-swiftnote): the cask file used by `brew install --cask`
+- [Installer script](https://theshadowninjagmd.github.io/SwiftNote/install.sh): curl installer, verifies the download checksum
+
+## Learn
+- [Website](https://theshadowninjagmd.github.io/SwiftNote/): overview with a live demo
+- [README](https://github.com/TheShadowNinjaGMD/SwiftNote#readme): features, install options, where data is stored, privacy
+- [Full text for AI assistants](https://theshadowninjagmd.github.io/SwiftNote/llms-full.txt): everything above in one page, plus FAQ
+- [Building from source](https://github.com/TheShadowNinjaGMD/SwiftNote/blob/main/BUILDING.md): Xcode build, release and tap scripts
+
+## Help and community
+- [Report a bug or ask for a feature](https://github.com/TheShadowNinjaGMD/SwiftNote/issues)
+- [Discussions](https://github.com/TheShadowNinjaGMD/SwiftNote/discussions)
+- [Source code](https://github.com/TheShadowNinjaGMD/SwiftNote): Swift, SwiftUI and AppKit
+
+## Optional
+- [Release feed](https://github.com/TheShadowNinjaGMD/SwiftNote/releases.atom)
+- [Agent instructions for contributors](https://github.com/TheShadowNinjaGMD/SwiftNote/blob/main/AGENTS.md)

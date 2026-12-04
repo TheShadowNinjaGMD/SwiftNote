@@ -1,0 +1,73 @@
+# SwiftNote: full reference
+
+SwiftNote is a free, open-source quick-note app for macOS that lives in the menu bar. Version 1.4.0. Source: https://github.com/TheShadowNinjaGMD/SwiftNote. Website: https://theshadowninjagmd.github.io/SwiftNote/. Author: Anay Patro.
+
+## In one paragraph
+Click the menu bar icon (or press a global shortcut) to open a note from any app. Write in live Markdown, dictate with your voice, pin sticky notes to the desktop, send a note to Calendar or Reminders, and get on-device writing help from Apple Intelligence. Notes are plain files on your Mac. There is no account and no analytics.
+
+## Features
+- Menu bar quick note with a global shortcut
+- Live Markdown editing
+- Voice dictation with Apple Speech or local Whisper
+- Desktop sticky notes
+- Add notes to Calendar and Reminders
+- Apple Intelligence writing help on device (macOS 26)
+- Spelling and grammar fixer
+- Liquid Glass design with custom accent colours
+- Automatic backups
+- Automatic updates with Sparkle
+- Widgets and Control Center controls
+- Spotlight, Shortcuts and Siri actions
+
+## Install
+- Homebrew: `brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote` (or `brew tap TheShadowNinjaGMD/swiftnote` then `brew install --cask swiftnote`)
+- curl: `curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash` (options: `--version 1.4.0`, `--uninstall`, `--no-open`)
+- Manual: download the .dmg or .zip from https://github.com/TheShadowNinjaGMD/SwiftNote/releases/latest and drag SwiftNote.app into Applications
+- Update: `brew upgrade --cask swiftnote`, or let the app update itself (Sparkle)
+- Uninstall: `brew uninstall --cask swiftnote` (add `--zap` to remove settings). Notes are never deleted.
+
+## Requirements
+macOS 14 Sonoma or later. Liquid Glass design and Apple Intelligence features need macOS 26. Widgets and Control Center controls are an opt-in build that needs an Apple Developer team to sign (see BUILDING.md).
+
+## Where your data lives
+- `~/Library/Application Support/SwiftNote/`: primary notes storage (plain files)
+- `~/Desktop/Swiftnote`: automatic mirror (backup)
+
+## Privacy
+SwiftNote does not collect, track or transmit user data. The only network activity is the update check and, if you choose, downloading a Whisper dictation model. Apple Intelligence features run on the device.
+
+## Automation and integrations
+- URL scheme: `swiftnote://new`, `swiftnote://dictate`, `swiftnote://manager`
+- Shortcuts and Siri: Add to Quick Note, New Sticky Note, Read Quick Note
+- Spotlight: sticky note titles and the start of each note can be searched (can be turned off in Settings)
+- Atoll: shows a Dictating live activity in the notch (needs the AtollExtensionKit package, see BUILDING.md)
+
+## Questions and answers
+### What is SwiftNote?
+SwiftNote is a free, open-source quick-note app for macOS. It lives in the menu bar, so one click or a global shortcut opens a note from any app. It supports live Markdown, voice dictation, sticky notes you can pin to the desktop, and adding notes to Calendar and Reminders.
+
+### Is SwiftNote free?
+Yes. SwiftNote is free with no account, no subscription and no ads. The source code is public on GitHub.
+
+### How do I install SwiftNote?
+With Homebrew, run: brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote. With curl, run: curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash. Or download the .dmg or .zip from the latest GitHub release and drag SwiftNote into Applications.
+
+### Which Macs does SwiftNote support?
+SwiftNote needs macOS 14 Sonoma or later and runs natively on Apple silicon and Intel Macs. The Liquid Glass look needs macOS 26, and Apple Intelligence features need macOS 26 on a Mac that supports them.
+
+### Does SwiftNote work offline, and what does it do with my notes?
+SwiftNote works fully offline. Notes are plain files stored on your Mac, with an automatic mirror in a folder on your Desktop. It has no analytics and no account. It only goes online to check for app updates and, if you choose, to download a Whisper dictation model.
+
+### Why does macOS warn me when I open SwiftNote?
+SwiftNote is not notarised by Apple yet. Right-click the app and choose Open the first time, or allow it under System Settings, Privacy and Security. Installing with Homebrew or the curl installer clears the quarantine flag for you.
+
+### Does SwiftNote use Apple Intelligence?
+On macOS 26 with Apple Intelligence turned on, SwiftNote can fill in a calendar event from a note, fix spelling and grammar, and rewrite text. All of it runs on your Mac. Without Apple Intelligence, spelling fixes use the macOS spell checker and dates are found with the system date detector.
+
+### How does dictation work?
+You can dictate with Apple's built-in speech recognition or with local Whisper models through whisper.cpp. SwiftNote cleans up filler words and punctuation, fixes common mistakes, and tidies the text when you stop.
+
+## Links
+- Releases: https://github.com/TheShadowNinjaGMD/SwiftNote/releases
+- Issues: https://github.com/TheShadowNinjaGMD/SwiftNote/issues
+- Homebrew tap: https://github.com/TheShadowNinjaGMD/homebrew-swiftnote
