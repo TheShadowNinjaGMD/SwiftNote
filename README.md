@@ -54,6 +54,7 @@
 - **Writing help:** the ✨ Assist menu fixes spelling and grammar, or improves, shortens, expands and summarises your note on your Mac.
 - **Smart dictation clean-up:** removes filler words and repeats, fixes "I", adds punctuation and tidies the text when you stop.
 - **Spotlight, Shortcuts and Siri:** find sticky notes in Spotlight, and add to or read your quick note from Shortcuts.
+- **iCloud sync** (CloudKit, optional): keep notes in step between your Macs through your own private iCloud database. It needs a build signed by a paid Apple Developer Program team; see [BUILDING.md](BUILDING.md).
 - **Clip a page:** press ⌃⌥B to add the title and link of the page open in Safari, Chrome, Brave, Edge or Arc to your quick note as a Markdown link. macOS asks once to let SwiftNote control the browser.
 - **Plain Markdown, no lock-in:** export every note as its own `.md` file with tags in front matter, or import `.md` and `.txt` files and folders (Obsidian vaults work). Search the Manager with ⌘F, including `#tags`.
 - **Capture selected text:** select text in any app and press ⌃⌥C to append it to your quick note. This is the only feature that needs Accessibility access, and the setup tour walks you through it, including dragging SwiftNote into the list.

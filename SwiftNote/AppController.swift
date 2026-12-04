@@ -415,6 +415,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(s.showInDock ? .regular : .accessory)
         PanelController.shared.install()
         registerHotkeys()
+        CloudSync.shared.refresh()
         BackupManager.shared.configure()
         observe()
         ensureEditMenu()

@@ -3,27 +3,29 @@
 #   1 push code → 2 Sparkle key (if needed) → 3 build DMG + ZIP, GitHub release, Homebrew tap, site stamp
 #   → 4 publish website → 5 repo description/topics → 6 root site (robots.txt, llms.txt) → 7 widgets (optional) → 8 tell search engines
 #
-# Usage: ./all.sh <version> [options]        e.g.  ./all.sh 1.3.3
+# Usage: ./all.sh <version> [options]        e.g.  ./all.sh 1.4.0
 #   --skip-release     code + website only, no build, release or tap
 #   --team <TEAM_ID>   sign with this team and generate SwiftNoteWidgets.xcodeproj. Found automatically from your
 #                      Apple Development certificate if left out (a free Apple ID's Personal Team works).
+#   --cloudkit         also build the iCloud sync variant (needs a PAID Apple Developer Program team)
 #   --no-extras        skip steps 5, 6 and 8 (repo settings, root site, IndexNow)
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=""; SKIP_RELEASE=0; EXTRAS=1; TEAM="${TEAM_ID:-}"
+VERSION=""; SKIP_RELEASE=0; EXTRAS=1; CLOUDKIT_ARG=""; TEAM="${TEAM_ID:-}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --skip-release) SKIP_RELEASE=1 ;;
     --no-extras)    EXTRAS=0 ;;
+    --cloudkit)     CLOUDKIT_ARG="--cloudkit" ;;
     --team)         shift; TEAM="${1:-}"; [ -n "$TEAM" ] || { echo "--team needs a Team ID"; exit 1; } ;;
-    -h|--help)      sed -n 2,10p "$0"; exit 0 ;;
+    -h|--help)      sed -n 2,11p "$0"; exit 0 ;;
     -*)             echo "Unknown option: $1"; exit 1 ;;
     *)              [ -z "$VERSION" ] && VERSION="$1" || { echo "Unexpected argument: $1"; exit 1; } ;;
   esac
   shift
 done
-[ -n "$VERSION" ] || { echo "Usage: ./all.sh <version> [--skip-release] [--team <TEAM_ID>] [--no-extras]   e.g. ./all.sh 1.3.3"; exit 1; }
+[ -n "$VERSION" ] || { echo "Usage: ./all.sh <version> [--skip-release] [--team <TEAM_ID>] [--cloudkit] [--no-extras]   e.g. ./all.sh 1.4.0"; exit 1; }
 
 chmod +x *.sh tools/*.sh 2>/dev/null || true
 source ./signing.sh
@@ -70,7 +72,7 @@ fi
 
 if [ -n "$TEAM" ]; then
   say "7/8 Widgets project (team $TEAM)"
-  optional ./add-widgets.sh "$TEAM"
+  optional ./add-widgets.sh $CLOUDKIT_ARG "$TEAM"
 else
   say "7/8 Widgets skipped (no team found; pass --team <TEAM_ID>)"
 fi

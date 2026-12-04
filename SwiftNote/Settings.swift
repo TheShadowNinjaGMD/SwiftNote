@@ -231,6 +231,7 @@ final class AppSettings: ObservableObject {
     var assistEnabled: Bool { get { get("assistEnabled", true) } set { put("assistEnabled", newValue) } }
 
     // MARK: Integrations
+    var cloudSyncEnabled: Bool { get { get("cloudSyncEnabled", false) } set { put("cloudSyncEnabled", newValue) } }
     var atollEnabled: Bool { get { get("atollEnabled", true) } set { put("atollEnabled", newValue) } }
     var spotlightIndexing: Bool { get { get("spotlightIndexing", true) } set { put("spotlightIndexing", newValue) } }
 

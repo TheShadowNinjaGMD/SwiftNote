@@ -523,6 +523,29 @@ private struct ShortcutsPage: View {
     }
 }
 
+private struct CloudSyncGroup: View {
+    @ObservedObject var s = AppSettings.shared
+    @ObservedObject var sync = CloudSync.shared
+
+    var body: some View {
+        SettingsGroup(title: "iCloud sync (CloudKit)", symbol: "icloud.and.arrow.up") {
+            if CloudSync.isCompiledIn {
+                Toggle("Sync notes between my Macs", isOn: Binding(
+                    get: { s.cloudSyncEnabled },
+                    set: { s.cloudSyncEnabled = $0; sync.refresh() }))
+                Text(sync.state.summary).font(.caption).foregroundStyle(.secondary)
+                Button("Sync now") { sync.syncNow() }.disabled(!s.cloudSyncEnabled)
+                Text("Your notes go to your own private iCloud database. When two Macs change the same note, the newer edit wins.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                Text("This build can't use iCloud. Apple only allows CloudKit for apps signed by a paid Apple Developer Program team. With one, run ./add-widgets.sh --cloudkit, open SwiftNoteWidgets.xcodeproj and press ⌘R.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Button("Open the build guide") { NSWorkspace.shared.open(AppLinks.repoURL.appendingPathComponent("blob/main/BUILDING.md")) }
+            }
+        }
+    }
+}
+
 private struct BackupPage: View {
     @ObservedObject var s = AppSettings.shared
     @ObservedObject var backup = BackupManager.shared
@@ -543,6 +566,7 @@ private struct BackupPage: View {
                 Text(backup.lastStatus).font(.caption).foregroundStyle(.secondary)
             }
         }
+        CloudSyncGroup()
         SettingsGroup(title: "Desktop folder (iCloud)", symbol: "icloud") {
             ToggleRow(title: "Mirror to the Desktop", detail: "If iCloud Drive “Desktop & Documents” is on, this folder syncs to iCloud automatically.", isOn: s.binding(\.desktopMirrorEnabled))
             TextRow(title: "Folder name", text: s.binding(\.desktopFolderName))
