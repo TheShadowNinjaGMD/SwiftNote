@@ -28,6 +28,8 @@
 		B20000000000000000000012 /* SwiftNoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* SwiftNoteApp.swift */; };
 		B20000000000000000000013 /* UIParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* UIParts.swift */; };
 		B20000000000000000000014 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* Updates.swift */; };
+		B2000000000000000000001E /* BrowserClip.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001E /* BrowserClip.swift */; };
+		B2000000000000000000001D /* MarkdownPortability.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001D /* MarkdownPortability.swift */; };
 		B2000000000000000000001C /* Accessibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001C /* Accessibility.swift */; };
 		B2000000000000000000001B /* TranscriptFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001B /* TranscriptFormatter.swift */; };
 		B2000000000000000000001A /* DateSniffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001A /* DateSniffer.swift */; };
@@ -65,6 +67,8 @@
 		B10000000000000000000012 /* SwiftNoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftNoteApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* UIParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIParts.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+		B1000000000000000000001E /* BrowserClip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserClip.swift; sourceTree = "<group>"; };
+		B1000000000000000000001D /* MarkdownPortability.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownPortability.swift; sourceTree = "<group>"; };
 		B1000000000000000000001C /* Accessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Accessibility.swift; sourceTree = "<group>"; };
 		B1000000000000000000001B /* TranscriptFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFormatter.swift; sourceTree = "<group>"; };
 		B1000000000000000000001A /* DateSniffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateSniffer.swift; sourceTree = "<group>"; };
@@ -119,6 +123,8 @@
 				B10000000000000000000012 /* SwiftNoteApp.swift */,
 				B10000000000000000000013 /* UIParts.swift */,
 				B10000000000000000000014 /* Updates.swift */,
+				B1000000000000000000001E /* BrowserClip.swift */,
+				B1000000000000000000001D /* MarkdownPortability.swift */,
 				B1000000000000000000001C /* Accessibility.swift */,
 				B1000000000000000000001B /* TranscriptFormatter.swift */,
 				B1000000000000000000001A /* DateSniffer.swift */,
@@ -243,6 +249,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				B20000000000000000000014 /* Updates.swift in Sources */,
+				B2000000000000000000001E /* BrowserClip.swift in Sources */,
+				B2000000000000000000001D /* MarkdownPortability.swift in Sources */,
 				B2000000000000000000001C /* Accessibility.swift in Sources */,
 				B2000000000000000000001B /* TranscriptFormatter.swift in Sources */,
 				B2000000000000000000001A /* DateSniffer.swift in Sources */,

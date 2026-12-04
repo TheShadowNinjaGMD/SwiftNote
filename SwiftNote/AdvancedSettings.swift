@@ -662,7 +662,13 @@ private struct DataPage: View {
                 Button("Import Settings…") { importSettings() }
             }
             Button("Reset all settings", role: .destructive) { confirmReset = true }
-            Button("Export Markdown…") { exportMarkdown() }
+            HStack {
+                Button("Export Markdown…") { exportMarkdown() }
+                Button("Export as .md files…") { exportMarkdownFiles() }
+                Button("Import Markdown…") { importMarkdownFiles() }
+            }
+            Text("One file per note, with tags in front matter, so Obsidian and other editors can open them.")
+                .font(.caption).foregroundStyle(.secondary)
             Button("Run welcome tour again") { Windows.onboarding.show() }
         }
         SettingsGroup(title: "Danger zone", symbol: "exclamationmark.triangle") {
@@ -702,6 +708,29 @@ private struct DataPage: View {
         do { try NoteManager.shared.markdownExport().write(to: url, atomically: true, encoding: .utf8)
             ToastCenter.shared.show("Exported Markdown") }
         catch { ToastCenter.shared.show("Export failed: \(error.localizedDescription)") }
+    }
+
+    private func exportMarkdownFiles() {
+        guard let folder = Panels.chooseFolder(title: "Choose a folder for your notes") else { return }
+        let target = folder.appendingPathComponent("SwiftNote Notes")
+        do {
+            let count = try NoteManager.shared.exportMarkdownFiles(to: target)
+            ToastCenter.shared.show("Saved \(count) notes to \(target.lastPathComponent)")
+            NSWorkspace.shared.activateFileViewerSelecting([target])
+        } catch { ToastCenter.shared.show("Export failed: \(error.localizedDescription)") }
+    }
+
+    private func importMarkdownFiles() {
+        let panel = NSOpenPanel()
+        panel.title = "Import Markdown"
+        panel.message = "Choose .md or .txt files, or a folder of them."
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        NSApp.activate(ignoringOtherApps: true)
+        guard PanelHold.run({ panel.runModal() }) == .OK else { return }
+        let added = NoteManager.shared.importMarkdown(from: panel.urls)
+        ToastCenter.shared.show(added == 0 ? "No .md or .txt files found" : "Imported \(added) note\(added == 1 ? "" : "s")")
     }
 
     private func importSettings() {

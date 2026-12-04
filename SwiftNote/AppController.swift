@@ -97,6 +97,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         add("Show SwiftNote", #selector(menuShow))
         add("Open Manager", #selector(menuManager))
         add("Advanced Settings…", #selector(menuSettings))
+        add("Welcome tour…", #selector(menuTour))
         menu.addItem(.separator())
         add("Check for Updates…", #selector(menuUpdates))
         add("View on GitHub", #selector(menuGitHub))
@@ -113,6 +114,7 @@ final class PanelController: NSObject, NSWindowDelegate {
     @objc private func menuShow() { show() }
     @objc private func menuManager() { Windows.manager.show() }
     @objc private func menuSettings() { Windows.advanced.show() }
+    @objc private func menuTour() { Windows.onboarding.show() }
     @objc private func menuUpdates() { UpdateManager.shared.checkForUpdates() }
     @objc private func menuGitHub() { AppLinks.openRepo() }
     @objc private func menuQuit() { NSApp.terminate(nil) }
@@ -556,6 +558,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Windows.manager.show()
         case .captureSelection:
             SelectionCapture.run()
+        case .clipBrowser:
+            BrowserClip.run()
         }
     }
 

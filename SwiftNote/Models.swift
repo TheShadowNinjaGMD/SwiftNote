@@ -427,7 +427,7 @@ struct CustomShortcut: Codable, Equatable {
 }
 
 enum HotkeyAction: String, CaseIterable, Identifiable {
-    case startDictation, stopDictation, togglePanel, saveNote, openManager, captureSelection
+    case startDictation, stopDictation, togglePanel, saveNote, openManager, captureSelection, clipBrowser
     var id: String { rawValue }
 
     var hotkeyID: UInt32 {
@@ -438,6 +438,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .saveNote:       return 4
         case .openManager:    return 5
         case .captureSelection: return 6
+        case .clipBrowser:    return 7
         }
     }
 
@@ -449,6 +450,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .saveNote:       return "Save note as .md"
         case .openManager:    return "Open Manager"
         case .captureSelection: return "Capture selected text"
+        case .clipBrowser:    return "Clip browser page"
         }
     }
 
@@ -460,6 +462,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .saveNote:       return "Writes the quick note to Application Support/SwiftNote/Saves."
         case .openManager:    return "Opens the Manager window (history, big editor, save manager)."
         case .captureSelection: return "Copies the text selected in any app into your quick note. Needs the Accessibility permission."
+        case .clipBrowser:    return "Adds the title and link of the page open in Safari, Chrome, Brave, Edge or Arc to your quick note."
         }
     }
 
@@ -471,6 +474,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .saveNote:       return "square.and.arrow.down"
         case .openManager:    return "macwindow"
         case .captureSelection: return "text.viewfinder"
+        case .clipBrowser:    return "safari"
         }
     }
 
@@ -483,6 +487,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .saveNote:       return CustomShortcut(keyCode: UInt32(kVK_ANSI_W), carbonModifiers: ca, display: "W")
         case .openManager:    return CustomShortcut(keyCode: UInt32(kVK_ANSI_M), carbonModifiers: ca, display: "M")
         case .captureSelection: return CustomShortcut(keyCode: UInt32(kVK_ANSI_C), carbonModifiers: ca, display: "C")
+        case .clipBrowser:    return CustomShortcut(keyCode: UInt32(kVK_ANSI_B), carbonModifiers: ca, display: "B")
         }
     }
 }

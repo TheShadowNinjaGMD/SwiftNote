@@ -94,4 +94,79 @@ cm = [d for d in calendar.Calendar(firstweekday=0).itermonthdays(2026, 12)]; lea
 while cm[lead] == 0: lead += 1
 eq("Dec 2026 blanks (Mon first)", lead, 1)
 eq("Feb 2028 has 29 days", max(calendar.Calendar().itermonthdays(2028, 2)), 29)
+
+# --- Markdown notes (mirror of MarkdownPortability.swift) ---
+def yv(v):
+    return v if re.fullmatch(r"[A-Za-z0-9 _.()+-]+", v) else '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
+def md_render(title, text, tags, pinned):
+    h = f"---\ntitle: {yv(title)}\n"
+    if tags: h += "tags: [" + ", ".join(yv(t) for t in tags) + "]\n"
+    if pinned: h += "pinned: true\n"
+    return h + "---\n\n" + text + ("" if text.endswith("\n") else "\n")
+def unq(v):
+    if len(v) >= 2 and v[0] in "\"'" and v[-1] == v[0]:
+        return v[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    return v
+def cl(t):
+    t = unq(t.strip())
+    return t[1:] if t.startswith("#") else t
+def tag_line(l):
+    parts = l.split(" ")
+    parts = [x for x in parts if x]
+    return bool(parts) and all(x.startswith("#") and len(x) > 1 and not x.startswith("##") and "#" not in x[1:] for x in parts)
+def md_parse(fname, c):
+    body = c.replace("\r\n", "\n"); title = None; tags = []; pinned = False
+    if body.startswith("---\n") and "\n---" in body[3:]:
+        i = body.index("\n---", 3); block = body[4:i]; rest = body[i + 4:]
+        rest = rest[rest.index("\n") + 1:] if "\n" in rest else ""
+        body = rest; in_list = False
+        for raw in block.split("\n"):
+            line = raw.strip()
+            if in_list and line.startswith("- "): tags.append(cl(line[2:])); continue
+            in_list = False
+            if ":" not in line: continue
+            k, v = line.split(":", 1); k = k.lower(); v = v.strip()
+            if k == "title": title = unq(v)
+            elif k == "pinned": pinned = v.lower() == "true"
+            elif k in ("tags", "tag"):
+                if not v: in_list = True
+                elif v.startswith("["): tags += [cl(x) for x in v.strip("[] ").split(",")]
+                else: tags += [cl(x) for x in re.split(r"[, ]", v)]
+    body = body.strip("\n")
+    if title is None and body.startswith("# "):
+        first = body.split("\n")[0]; title = first[2:].strip(); body = body[len(first):].strip("\n")
+    first = body.split("\n")[0]
+    if tag_line(first):
+        tags += [cl(x) for x in first.split(" ") if x]; body = body[len(first):].strip("\n")
+    seen = set(); ut = []
+    for t in tags:
+        if t and t.lower() not in seen: seen.add(t.lower()); ut.append(t)
+    stem = fname.rsplit(".", 1)[0]
+    ft = (title if title else stem).strip()
+    return (ft or "Untitled", body, ut, pinned)
+def md_file(t):
+    n = re.sub(r'[/\\:?*"<>|\x00-\x1f]', "-", t).strip(" .")
+    n = n[:80].strip() if len(n) > 80 else n
+    return n or "Untitled"
+def md_unique(base, taken):
+    u = {x.lower() for x in taken}
+    if base.lower() not in u: return base
+    n = 2
+    while f"{base} {n}".lower() in u: n += 1
+    return f"{base} {n}"
+
+r = md_render("Trip: Perth", "Pack\n- hat", ["travel", "to do"], True)
+eq("render front matter", r, '---\ntitle: "Trip: Perth"\ntags: [travel, to do]\npinned: true\n---\n\nPack\n- hat\n')
+eq("round trip", md_parse("x.md", r), ("Trip: Perth", "Pack\n- hat", ["travel", "to do"], True))
+eq("heading becomes title", md_parse("a.md", "# Ideas\n\nfirst"), ("Ideas", "first", [], False))
+eq("filename title", md_parse("Groceries.md", "milk\neggs"), ("Groceries", "milk\neggs", [], False))
+eq("own export tag line", md_parse("a.md", "# Plan\n\n#work #q4\n\nbody"), ("Plan", "body", ["work", "q4"], False))
+eq("yaml tag list", md_parse("a.md", "---\ntags:\n  - one\n  - two\n---\ntext"), ("a", "text", ["one", "two"], False))
+eq("crlf", md_parse("a.md", "---\r\ntitle: Hi\r\n---\r\nbody"), ("Hi", "body", [], False))
+eq("heading not a tag line", md_parse("a.md", "## Sub\ntext")[2], [])
+eq("dedupe tags", md_parse("a.md", "---\ntags: [A, a]\n---\nx")[2], ["A"])
+eq("safe file name", md_file('a/b: c?'), "a-b- c-")
+eq("empty file name", md_file("  ..  "), "Untitled")
+eq("unique name", md_unique("Note", {"note", "Note 2"}), "Note 3")
+eq("unique free", md_unique("Plan", {"Note"}), "Plan")
 sys.exit(1 if fails else 0)

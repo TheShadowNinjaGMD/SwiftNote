@@ -140,10 +140,15 @@ struct ManagerNotesView: View {
     @ObservedObject private var settings = AppSettings.shared
     @State private var selected: UUID?
     @State private var search = ""
+    @FocusState private var searchFocused: Bool
 
     private var filtered: [StickyNote] {
-        let q = search.lowercased()
-        return notes.sortedNotes.filter { q.isEmpty || $0.title.lowercased().contains(q) || $0.text.lowercased().contains(q) }
+        let q = search.lowercased().trimmingCharacters(in: .whitespaces)
+        let tagQuery = q.hasPrefix("#") ? String(q.dropFirst()) : q
+        return notes.sortedNotes.filter {
+            q.isEmpty || $0.title.lowercased().contains(q) || $0.text.lowercased().contains(q)
+                || (!tagQuery.isEmpty && $0.tags.contains { $0.lowercased().contains(tagQuery) })
+        }
     }
 
     var body: some View {
@@ -151,11 +156,14 @@ struct ManagerNotesView: View {
             VStack(spacing: 8) {
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                    TextField("Search notes", text: $search).textFieldStyle(.plain)
+                    TextField("Search notes or #tags", text: $search).textFieldStyle(.plain)
+                        .focused($searchFocused)
+                        .onExitCommand { search = ""; searchFocused = false }
                     Button { selected = notes.addNote(title: "New note") } label: { Image(systemName: "plus") }
                         .buttonStyle(IconButtonStyle(size: 24))
                 }
                 .padding(8).background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.07)))
+                .background(Button("") { searchFocused = true }.keyboardShortcut("f", modifiers: .command).opacity(0).accessibilityHidden(true))
                 ScrollView {
                     LazyVStack(spacing: 6) {
                         ForEach(filtered) { n in
