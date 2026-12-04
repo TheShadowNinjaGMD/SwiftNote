@@ -169,4 +169,72 @@ eq("safe file name", md_file('a/b: c?'), "a-b- c-")
 eq("empty file name", md_file("  ..  "), "Untitled")
 eq("unique name", md_unique("Note", {"note", "Note 2"}), "Note 3")
 eq("unique free", md_unique("Plan", {"Note"}), "Plan")
+
+# --- Folder sync planner (mirror of FolderSyncPlanner in FolderSync.swift) ---
+TOL = 1.0
+def plan(local, files, known):
+    out = {}
+    for i in set(local) | set(files):
+        l, f, k = local.get(i), files.get(i), known.get(i)
+        if l is not None and f is not None:
+            out[i] = "pull" if f - l > TOL else ("write" if l - f > TOL else "nothing")
+        elif l is not None and k is not None:
+            out[i] = "deleteLocal" if l - k <= TOL else "write"
+        elif l is not None:
+            out[i] = "write"
+        elif f is not None and k is not None:
+            out[i] = "deleteFile" if f - k <= TOL else "addLocal"
+        elif f is not None:
+            out[i] = "addLocal"
+    return out
+def mass(d, t): return d >= 3 and d * 2 > t
+eq("both same time", plan({"a": 100}, {"a": 100.4}, {"a": 100})["a"], "nothing")
+eq("file newer pulls", plan({"a": 100}, {"a": 160}, {"a": 100})["a"], "pull")
+eq("app newer writes", plan({"a": 200}, {"a": 100}, {"a": 100})["a"], "write")
+eq("new local writes", plan({"a": 100}, {}, {})["a"], "write")
+eq("new file added", plan({}, {"a": 100}, {})["a"], "addLocal")
+eq("file removed, app unchanged -> delete note", plan({"a": 100}, {}, {"a": 100})["a"], "deleteLocal")
+eq("file removed but note edited -> rewrite file", plan({"a": 300}, {}, {"a": 100})["a"], "write")
+eq("note removed, file unchanged -> delete file", plan({}, {"a": 100}, {"a": 100})["a"], "deleteFile")
+eq("note removed but file edited -> keep it", plan({}, {"a": 300}, {"a": 100})["a"], "addLocal")
+eq("gone from both: nothing", plan({}, {}, {"a": 100}), {})
+eq("mass delete guard trips", mass(5, 8), True)
+eq("small delete ok", mass(2, 3), False)
+eq("half is ok", mass(3, 6), False)
+# ping-pong check: after Mac B pulls A's edit, B's state matches the file, so neither side acts again
+a_file = 500.0
+b_local_after_pull = a_file; b_known_after_pull = a_file
+eq("no ping-pong after pull", plan({"a": b_local_after_pull}, {"a": a_file}, {"a": b_known_after_pull})["a"], "nothing")
+# front matter with id, color, modified
+m = md_render("Plan", "body", ["x"], False)
+eq("meta absent by default", "id:" in m, False)
+
+# --- Two Macs sharing one folder: do they settle, and does it keep edits and deletes? ---
+class Mac:
+    def __init__(self): self.notes = {}; self.known = {}
+    def edit(self, i, t, text): self.notes[i] = (t, text)
+    def delete(self, i): self.notes.pop(i, None)
+    def sync(self, folder):
+        local = {i: v[0] for i, v in self.notes.items()}
+        files = {i: v[0] for i, v in folder.items()}
+        for i, a in plan(local, files, self.known).items():
+            if a in ("pull", "addLocal"): self.notes[i] = folder[i]
+            elif a == "write": folder[i] = self.notes[i]
+            elif a == "deleteFile": folder.pop(i)
+            elif a == "deleteLocal": self.notes.pop(i)
+        self.known = {i: v[0] for i, v in self.notes.items()}
+def settle(macs, folder):
+    for _ in range(3):
+        for m in macs: m.sync(folder)
+A, B, F = Mac(), Mac(), {}
+A.edit("n1", 100.0, "hello"); settle([A, B], F)
+eq("note reaches second Mac", B.notes.get("n1"), (100.0, "hello"))
+B.edit("n1", 200.0, "hello from B"); settle([A, B], F)
+eq("edit on B reaches A", A.notes["n1"], (200.0, "hello from B"))
+A.edit("n1", 150.0, "older edit on A"); settle([A, B], F)
+eq("older edit loses", B.notes["n1"], (200.0, "hello from B"))
+A.delete("n1"); settle([A, B], F)
+eq("delete on A removes it from B", ("n1" in B.notes, "n1" in F), (False, False))
+A.edit("n2", 300.0, "x"); settle([A, B], F); B.edit("n2", 400.0, "y"); A.delete("n2"); settle([A, B], F)
+eq("edit beats a delete that came earlier", (A.notes.get("n2"), B.notes.get("n2")), ((400.0, "y"), (400.0, "y")))
 sys.exit(1 if fails else 0)

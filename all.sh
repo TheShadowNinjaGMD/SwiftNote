@@ -47,9 +47,11 @@ say "1/8 Push code to GitHub"
 COMMIT_MSG="SwiftNote $VERSION" ./publish.sh
 git pull --no-rebase --no-edit || true
 
-say "2/8 Sparkle signing key"
-if grep -A1 SUPublicEDKey SwiftNote/Info.plist | grep -q "REPLACE"; then ./setup-sparkle.sh
-else echo "Already set up."; fi
+say "2/8 Sparkle signing key and build tools"
+source ./prereqs.sh
+ensure_git_lfs
+# setup-sparkle.sh is safe to run every time: it reuses the key already in your Keychain.
+./setup-sparkle.sh
 
 if [ "$SKIP_RELEASE" -eq 0 ]; then
   say "3/8 Build DMG + GitHub release $VERSION (also stamps the site and updates the Homebrew tap)"

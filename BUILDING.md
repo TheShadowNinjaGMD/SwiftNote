@@ -19,6 +19,7 @@ The DMG is made with the [create-dmg npm package](https://www.npmjs.com/package/
 ## Auto-updates (Sparkle)
 The app has **Check for Updates…** (app menu, menu bar icon, Settings → About & updates). To switch on real updates:
 ```bash
+./prereqs.sh         # installs git-lfs if missing (AtollExtensionKit needs it); all.sh and build.sh run this for you
 ./setup-sparkle.sh   # once: creates your signing key, writes the public key into Info.plist
 ./release.sh 1.1.1     # builds, signs, updates docs/appcast.xml, pushes, creates the GitHub release
 ```
@@ -41,6 +42,7 @@ Users install with `brew tap TheShadowNinjaGMD/swiftnote && brew install --cask 
 
 - **Apple Intelligence** (`SwiftNote/AI.swift`): uses FoundationModels behind `#if canImport(FoundationModels)` and `#available(macOS 26.0, *)`. Build with Xcode 26 or later. On older systems, or when Apple Intelligence is off, spelling fixes use `NSSpellChecker` and dates come from `NSDataDetector`.
 - **Atoll live activity** (`AtollBridge.swift`): `AtollExtensionKit` 1.0.0 is already a Swift package dependency of the SwiftNote target, so Xcode fetches it on the first build. In Atoll ▸ Settings ▸ Extensions, allow SwiftNote (the onboarding's Widgets & Atoll page can ask for you).
+- **Two-way folder sync** (`FolderSync.swift`): works with a free Apple ID. Each note is a `.md` file with its id and edit time in `~/Desktop/<folder>/Sync`; iCloud's Desktop & Documents carries the folder between Macs. The newer edit wins, deletes propagate (with a guard that pauses if many notes would vanish at once), and iCloud conflict copies come in as separate notes ending in (conflict). Turn it on in Advanced Settings ▸ Backup & Saves.
 - **iCloud sync** (`CloudSync.swift`, CloudKit): Apple only grants the iCloud capability to a **paid** Apple Developer Program team, so it is off in the normal project and in builds signed with a free Personal Team. With a paid team, run `./add-widgets.sh --cloudkit` (or `./all.sh <version> --cloudkit`). That adds the `SWIFTNOTE_CLOUDKIT` build flag and the iCloud, CloudKit and push entitlements for the container `iCloud.com.anaypatro.SwiftNote`, following [Enabling CloudKit in your app](https://developer.apple.com/documentation/cloudkit/enabling-cloudkit-in-your-app). Run it once from Xcode, then open https://icloud.developer.apple.com, choose the container and **Deploy Schema Changes** to Production before shipping to other people. Turn it on in Advanced Settings ▸ Backup & Saves ▸ iCloud sync.
 - **Accessibility** (`Accessibility.swift`): needed only for the Capture selected text shortcut. It uses `AXIsProcessTrusted` and shows a drag-in helper beside System Settings.
 - **Widgets and Control Center controls** (`Widgets/`): an opt-in build. Install XcodeGen (`brew install xcodegen`), then run `./add-widgets.sh <YOUR_TEAM_ID>` and open `SwiftNoteWidgets.xcodeproj`. It needs an Apple Developer team (a free Personal Team is enough to run it on your own Mac) because widgets can only read the app's data through an App Group. `./release.sh` keeps building the normal project without widgets.

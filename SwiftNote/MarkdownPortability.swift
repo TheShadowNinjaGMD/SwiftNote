@@ -13,17 +13,40 @@ struct ParsedMarkdownNote: Equatable {
     var text: String
     var tags: [String]
     var isPinned: Bool
+    /// Only present in files SwiftNote's folder sync wrote.
+    var id: String? = nil
+    var modified: Date? = nil
+    var colorIndex: Int? = nil
 }
 
 enum MarkdownNotes {
     // MARK: Writing
     /// The file contents for one note: front matter, then the text.
-    static func render(title: String, text: String, tags: [String], isPinned: Bool) -> String {
-        var head = "---\ntitle: \(yamlValue(title))\n"
+    static func render(title: String, text: String, tags: [String], isPinned: Bool,
+                       id: String? = nil, modified: Date? = nil, colorIndex: Int? = nil) -> String {
+        var head = "---\n"
+        if let id { head += "id: \(id)\n" }
+        head += "title: \(yamlValue(title))\n"
         if !tags.isEmpty { head += "tags: [\(tags.map(yamlValue).joined(separator: ", "))]\n" }
         if isPinned { head += "pinned: true\n" }
+        if let colorIndex { head += "color: \(colorIndex)\n" }
+        if let modified { head += "modified: \(isoString(modified))\n" }
         head += "---\n\n"
         return head + text + (text.hasSuffix("\n") ? "" : "\n")
+    }
+
+    static func isoString(_ date: Date) -> String {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f.string(from: date)
+    }
+
+    static func isoDate(_ text: String) -> Date? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: text) { return d }
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: text)
     }
 
     private static func yamlValue(_ value: String) -> String {
@@ -56,6 +79,9 @@ enum MarkdownNotes {
         var title: String?
         var tags: [String] = []
         var pinned = false
+        var noteID: String?
+        var modifiedDate: Date?
+        var color: Int?
 
         if body.hasPrefix("---\n"), let close = body.range(of: "\n---", range: body.index(body.startIndex, offsetBy: 3)..<body.endIndex) {
             let block = String(body[body.index(body.startIndex, offsetBy: 4)..<close.lowerBound])
@@ -76,6 +102,9 @@ enum MarkdownNotes {
                 switch key {
                 case "title": title = unquote(value)
                 case "pinned": pinned = value.lowercased() == "true"
+                case "id": noteID = unquote(value)
+                case "color": color = Int(value)
+                case "modified": modifiedDate = isoDate(unquote(value))
                 case "tags", "tag":
                     if value.isEmpty { inTagList = true }
                     else if value.hasPrefix("[") {
@@ -105,7 +134,8 @@ enum MarkdownNotes {
         let uniqueTags = tags.filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
         let stem = (fileName as NSString).deletingPathExtension
         let finalTitle = (title?.isEmpty == false ? title! : stem).trimmingCharacters(in: .whitespaces)
-        return ParsedMarkdownNote(title: finalTitle.isEmpty ? "Untitled" : finalTitle, text: body, tags: uniqueTags, isPinned: pinned)
+        return ParsedMarkdownNote(title: finalTitle.isEmpty ? "Untitled" : finalTitle, text: body, tags: uniqueTags, isPinned: pinned,
+                                  id: noteID, modified: modifiedDate, colorIndex: color)
     }
 
     private static func isTagLine(_ line: String) -> Bool {

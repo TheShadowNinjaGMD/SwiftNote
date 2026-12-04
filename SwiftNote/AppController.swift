@@ -416,6 +416,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PanelController.shared.install()
         registerHotkeys()
         CloudSync.shared.refresh()
+        FolderSync.shared.refresh()
         BackupManager.shared.configure()
         observe()
         ensureEditMenu()

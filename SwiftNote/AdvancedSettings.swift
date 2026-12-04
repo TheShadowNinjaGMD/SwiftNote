@@ -523,6 +523,26 @@ private struct ShortcutsPage: View {
     }
 }
 
+private struct FolderSyncGroup: View {
+    @ObservedObject var s = AppSettings.shared
+    @ObservedObject var sync = FolderSync.shared
+
+    var body: some View {
+        SettingsGroup(title: "Two-way folder sync", symbol: "arrow.triangle.2.circlepath") {
+            ToggleRow(title: "Sync notes through the Desktop folder",
+                      detail: "Each note is a .md file in ~/Desktop/\(s.desktopFolderName)/Sync. With iCloud's Desktop & Documents on, your other Macs get the same files. Edits in either direction are picked up, and the newer edit wins.",
+                      isOn: Binding(get: { s.folderSyncEnabled }, set: { s.folderSyncEnabled = $0; sync.refresh() }))
+            Text(sync.status).font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Button("Sync now") { sync.sync(manual: true) }.disabled(!s.folderSyncEnabled)
+                Button("Show in Finder") { sync.showInFinder() }
+            }
+            Text("Works with a free Apple ID. If two Macs edit the same note at the same moment, iCloud may keep both files, and SwiftNote adds the older one as a separate note ending in (conflict).")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
 private struct CloudSyncGroup: View {
     @ObservedObject var s = AppSettings.shared
     @ObservedObject var sync = CloudSync.shared
@@ -566,6 +586,7 @@ private struct BackupPage: View {
                 Text(backup.lastStatus).font(.caption).foregroundStyle(.secondary)
             }
         }
+        FolderSyncGroup()
         CloudSyncGroup()
         SettingsGroup(title: "Desktop folder (iCloud)", symbol: "icloud") {
             ToggleRow(title: "Mirror to the Desktop", detail: "If iCloud Drive “Desktop & Documents” is on, this folder syncs to iCloud automatically.", isOn: s.binding(\.desktopMirrorEnabled))

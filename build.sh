@@ -4,6 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 source ./signing.sh
+source ./prereqs.sh
+ensure_git_lfs
 resolve_team
 
 if [ "${DMG_TOOL:-npm}" = "brew" ]; then
@@ -29,6 +31,7 @@ if ! xcodebuild -project SwiftNote.xcodeproj -scheme SwiftNote -configuration Re
   -derivedDataPath build "${SIGN[@]}" build > build.log 2>&1; then
   echo "✖︎ Build failed. Errors:"
   grep -E "error:|\*\* BUILD FAILED" build.log | sort -u | head -n 30
+  if grep -q "git-lfs" build.log; then echo "Hint: run ./prereqs.sh (installs git-lfs), then try again."; fi
   echo "(full log: $PWD/build.log)"
   exit 1
 fi
