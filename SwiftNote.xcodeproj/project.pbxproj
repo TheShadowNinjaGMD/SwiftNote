@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1F58D42830C4D8EF002101E0 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 1F58D42730C4D8EF002101E0 /* Sparkle */; };
 		A1B2C3D4E5F600000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000C /* Assets.xcassets */; };
 		B20000000000000000000001 /* AdvancedSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* AdvancedSettings.swift */; };
 		B20000000000000000000002 /* AppController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* AppController.swift */; };
@@ -40,8 +41,6 @@
 		B2000000000000000000001E /* BrowserClip.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001E /* BrowserClip.swift */; };
 		B2000000000000000000001F /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001F /* CloudSync.swift */; };
 		B20000000000000000000020 /* FolderSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000020 /* FolderSync.swift */; };
-		C10000000000000000000001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* Sparkle */; };
-		C10000000000000000000009 /* AtollExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000008 /* AtollExtensionKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -88,8 +87,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C10000000000000000000001 /* Sparkle in Frameworks */,
-				C10000000000000000000009 /* AtollExtensionKit in Frameworks */,
+				1F58D42830C4D8EF002101E0 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -172,8 +170,7 @@
 			);
 			name = SwiftNote;
 			packageProductDependencies = (
-				C10000000000000000000003 /* Sparkle */,
-				C10000000000000000000008 /* AtollExtensionKit */,
+				1F58D42730C4D8EF002101E0 /* Sparkle */,
 			);
 			productName = SwiftNote;
 			productReference = A1B2C3D4E5F600000000000D /* SwiftNote.app */;
@@ -204,8 +201,7 @@
 			);
 			mainGroup = A1B2C3D4E5F6000000000002;
 			packageReferences = (
-				C10000000000000000000005 /* XCRemoteSwiftPackageReference "Sparkle" */,
-				C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */,
+				1F58D42630C4D8EF002101E0 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			productRefGroup = A1B2C3D4E5F6000000000004 /* Products */;
 			projectDirPath = "";
@@ -474,34 +470,21 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		C10000000000000000000005 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+		1F58D42630C4D8EF002101E0 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/sparkle-project/Sparkle";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.6.0;
-			};
-		};
-		C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ebullioscopic/AtollExtensionKit";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
+				minimumVersion = 2.10.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		C10000000000000000000003 /* Sparkle */ = {
+		1F58D42730C4D8EF002101E0 /* Sparkle */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C10000000000000000000005 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			package = 1F58D42630C4D8EF002101E0 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
-		};
-		C10000000000000000000008 /* AtollExtensionKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */;
-			productName = AtollExtensionKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
