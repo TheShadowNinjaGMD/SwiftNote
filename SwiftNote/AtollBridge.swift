@@ -98,9 +98,9 @@ final class AtollBridge: ObservableObject {
                     subtitle: "SwiftNote · \(engine)",
                     leadingIcon: .symbol(name: "mic.fill", size: 16, weight: .semibold),
                     trailingContent: .none,
-                    centerTextStyle: .inheritUser,
                     accentColor: .red,
                     allowsMusicCoexistence: true,
+                    centerTextStyle: .inheritUser,
                     sneakPeekConfig: .standard(duration: 2.0),
                     sneakPeekTitle: "Listening",
                     sneakPeekSubtitle: "Speak to add to your note"
