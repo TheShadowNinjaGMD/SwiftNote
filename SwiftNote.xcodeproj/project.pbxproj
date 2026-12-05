@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1F58D42830C4D8EF002101E0 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 1F58D42730C4D8EF002101E0 /* Sparkle */; };
+		1FF81B0C30C4DAF100AED7B5 /* AtollExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1FF81B0B30C4DAF100AED7B5 /* AtollExtensionKit */; };
 		A1B2C3D4E5F600000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000C /* Assets.xcassets */; };
 		B20000000000000000000001 /* AdvancedSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* AdvancedSettings.swift */; };
 		B20000000000000000000002 /* AppController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* AppController.swift */; };
@@ -87,6 +88,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1FF81B0C30C4DAF100AED7B5 /* AtollExtensionKit in Frameworks */,
 				1F58D42830C4D8EF002101E0 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -171,6 +173,7 @@
 			name = SwiftNote;
 			packageProductDependencies = (
 				1F58D42730C4D8EF002101E0 /* Sparkle */,
+				1FF81B0B30C4DAF100AED7B5 /* AtollExtensionKit */,
 			);
 			productName = SwiftNote;
 			productReference = A1B2C3D4E5F600000000000D /* SwiftNote.app */;
@@ -202,6 +205,7 @@
 			mainGroup = A1B2C3D4E5F6000000000002;
 			packageReferences = (
 				1F58D42630C4D8EF002101E0 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				1FF81B0A30C4DAF100AED7B5 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */,
 			);
 			productRefGroup = A1B2C3D4E5F6000000000004 /* Products */;
 			projectDirPath = "";
@@ -478,6 +482,14 @@
 				minimumVersion = 2.10.1;
 			};
 		};
+		1FF81B0A30C4DAF100AED7B5 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Ebullioscopic/AtollExtensionKit.git";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -485,6 +497,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1F58D42630C4D8EF002101E0 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		1FF81B0B30C4DAF100AED7B5 /* AtollExtensionKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1FF81B0A30C4DAF100AED7B5 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */;
+			productName = AtollExtensionKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -1,6 +1,15 @@
 {
-  "originHash" : "e721da7f9826abdffcb6185e886155efa2514bd6234475f1afa893e29eb258d6",
+  "originHash" : "936c0a56a4ab7343483e33545fd1f101b6be927d0846987140de8441e5c58774",
   "pins" : [
+    {
+      "identity" : "atollextensionkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Ebullioscopic/AtollExtensionKit.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "23d843ef1b715bb0c2b6debca8399ab9cee306d3"
+      }
+    },
     {
       "identity" : "sparkle",
       "kind" : "remoteSourceControl",
