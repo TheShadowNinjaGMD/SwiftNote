@@ -18,7 +18,7 @@ final class AppSettings: ObservableObject {
     // MARK: Storage helpers
     private func get<T>(_ key: String, _ fallback: T) -> T { (d.object(forKey: key) as? T) ?? fallback }
     private func put<T>(_ key: String, _ value: T) {
-        objectWillChange.send()
+        DispatchQueue.main.async { [weak self] in self?.objectWillChange.send() }
         d.set(value, forKey: key)
     }
 
@@ -269,3 +269,4 @@ final class AppSettings: ObservableObject {
         objectWillChange.send()
     }
 }
+
