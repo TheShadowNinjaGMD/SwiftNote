@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 source ./signing.sh
 source ./prereqs.sh
 ensure_git_lfs
+resolve_packages
 resolve_team
 
 if [ "${DMG_TOOL:-npm}" = "brew" ]; then

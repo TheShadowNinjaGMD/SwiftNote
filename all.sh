@@ -50,6 +50,7 @@ git pull --no-rebase --no-edit || true
 say "2/8 Sparkle signing key and build tools"
 source ./prereqs.sh
 ensure_git_lfs
+resolve_packages
 # setup-sparkle.sh is safe to run every time: it reuses the key already in your Keychain.
 ./setup-sparkle.sh
 

@@ -19,5 +19,25 @@ ensure_git_lfs() {
     return 1
   fi
 }
-[ "${BASH_SOURCE[0]}" = "$0" ] && { set -euo pipefail; ensure_git_lfs && echo "✅ git-lfs ready"; }
+# Xcode opened from the Dock doesn't see Homebrew's folders, so it can't find git-lfs even when it is installed.
+# Downloading the packages from Terminal (where it can) fills the same cache and checkout folders Xcode uses.
+resolve_packages() {
+  local project="${1:-SwiftNote.xcodeproj}"
+  [ -d "$project" ] || return 0
+  command -v xcodebuild >/dev/null 2>&1 || return 0
+  # Throw away a half-finished download from an earlier failed attempt.
+  rm -rf "$HOME/Library/Caches/org.swift.swiftpm/repositories"/AtollExtensionKit-* 2>/dev/null || true
+  rm -rf "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote*/SourcePackages/checkouts/AtollExtensionKit \
+         "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote*/SourcePackages/repositories/AtollExtensionKit-* 2>/dev/null || true
+  echo "▶︎ Downloading Swift packages (Sparkle, AtollExtensionKit)…"
+  if xcodebuild -resolvePackageDependencies -project "$project" >/tmp/swiftnote-resolve.log 2>&1; then
+    echo "✅ Packages ready. Xcode will reuse them; if it still shows an error, choose File ▸ Packages ▸ Resolve Package Versions."
+  else
+    grep -E "error:|Couldn" /tmp/swiftnote-resolve.log | sort -u | head -5
+    echo "✖︎ Couldn't download the packages. Is git-lfs installed (git lfs version) and are you online?"
+    return 1
+  fi
+}
+
+[ "${BASH_SOURCE[0]}" = "$0" ] && { set -euo pipefail; cd "$(dirname "$0")"; ensure_git_lfs && echo "✅ git-lfs ready"; resolve_packages; }
 true
