@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in SwiftNote isn't working.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open the quick note\n2. …"
+  - type: input
+    id: version
+    attributes:
+      label: SwiftNote version
+      placeholder: "1.2.2 (SwiftNote ▸ About)"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac
+      placeholder: "macOS 26.1, MacBook Air M3"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options: [Homebrew, curl installer, DMG or ZIP download, Built from source]
