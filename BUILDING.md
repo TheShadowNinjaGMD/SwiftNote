@@ -19,7 +19,7 @@ The DMG is made with the [create-dmg npm package](https://www.npmjs.com/package/
 ## Auto-updates (Sparkle)
 The app has **Check for Updates…** (app menu, menu bar icon, Settings → About & updates). To switch on real updates:
 ```bash
-./prereqs.sh         # installs git-lfs if missing and downloads the Swift packages. Run it before opening the project in Xcode: Xcode started from the Dock can't see Homebrew, so it can't fetch AtollExtensionKit (git-lfs) itself. all.sh and build.sh run it for you
+./prereqs.sh         # installs git-lfs if missing and downloads the Swift packages. Run it before opening the project in Xcode: AtollExtensionKit 1.0.0 has a Git LFS video that is missing on GitHub, so a normal checkout fails; the script skips LFS downloads (`GIT_LFS_SKIP_SMUDGE=1`) and Xcode then reuses the result. all.sh and build.sh run it for you
 ./setup-sparkle.sh   # once: creates your signing key, writes the public key into Info.plist
 ./release.sh 1.1.1     # builds, signs, updates docs/appcast.xml, pushes, creates the GitHub release
 ```

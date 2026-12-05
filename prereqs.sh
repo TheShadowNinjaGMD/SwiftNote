@@ -1,6 +1,11 @@
 #!/bin/bash
 # Checks the tools the build needs and installs the ones that are missing (git-lfs, for the AtollExtensionKit package).
 # Sourced by build.sh and all.sh, or run on its own: ./prereqs.sh
+# AtollExtensionKit 1.0.0 lists a demo video (.github/assets/LiveActivity.mov) in Git LFS, but the file is missing on GitHub,
+# so any checkout that downloads LFS files fails. The Swift sources don't need it. Skipping LFS downloads fetches the same
+# revision and leaves a small pointer file in place of the video.
+export GIT_LFS_SKIP_SMUDGE=1
+
 ensure_git_lfs() {
   if git lfs version >/dev/null 2>&1; then
     git lfs install --skip-repo >/dev/null 2>&1 || true
@@ -19,8 +24,8 @@ ensure_git_lfs() {
     return 1
   fi
 }
-# Xcode opened from the Dock doesn't see Homebrew's folders, so it can't find git-lfs even when it is installed.
-# Downloading the packages from Terminal (where it can) fills the same cache and checkout folders Xcode uses.
+# Xcode opened from the Dock doesn't see Homebrew's folders or this setting. Downloading the packages from Terminal
+# fills the same cache and checkout folders Xcode uses, so it reuses them.
 resolve_packages() {
   local project="${1:-SwiftNote.xcodeproj}"
   [ -d "$project" ] || return 0
@@ -29,12 +34,12 @@ resolve_packages() {
   rm -rf "$HOME/Library/Caches/org.swift.swiftpm/repositories"/AtollExtensionKit-* 2>/dev/null || true
   rm -rf "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote*/SourcePackages/checkouts/AtollExtensionKit \
          "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote*/SourcePackages/repositories/AtollExtensionKit-* 2>/dev/null || true
-  echo "▶︎ Downloading Swift packages (Sparkle, AtollExtensionKit)…"
+  echo "▶︎ Downloading Swift packages (Sparkle, AtollExtensionKit), skipping the package's broken LFS video…"
   if xcodebuild -resolvePackageDependencies -project "$project" >/tmp/swiftnote-resolve.log 2>&1; then
     echo "✅ Packages ready. Xcode will reuse them; if it still shows an error, choose File ▸ Packages ▸ Resolve Package Versions."
   else
     grep -E "error:|Couldn" /tmp/swiftnote-resolve.log | sort -u | head -5
-    echo "✖︎ Couldn't download the packages. Is git-lfs installed (git lfs version) and are you online?"
+    echo "✖︎ Couldn't download the packages. Are you online? Details: /tmp/swiftnote-resolve.log"
     return 1
   fi
 }
