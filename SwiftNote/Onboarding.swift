@@ -119,6 +119,7 @@ struct OnboardingView: View {
         .toastOverlay()
         .onAppear { access.start(); atoll.refresh() }
         .onDisappear { access.stop(); DragInHelper.shared.hide() }
+        .onChange(of: step) { _, new in if new != .accessibility { DragInHelper.shared.hide() } }
         .task(id: step) {
             guard step == .widgets else { return }
             while !Task.isCancelled {

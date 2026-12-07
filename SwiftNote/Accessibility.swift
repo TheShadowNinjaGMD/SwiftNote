@@ -66,6 +66,14 @@ final class DragInHelper {
     private var follow: Timer?
     private let size = NSSize(width: 400, height: 92)
 
+    private var lastBounds: CGRect?
+    private var stableTicks = 0
+    private var missingTicks = 0
+    private var waitedTicks = 0
+    private var shown = false
+
+    /// Starts following System Settings. The panel appears once the Settings window is on screen and has stopped moving,
+    /// so it never flashes in the wrong place while the window is still opening.
     func show() {
         AccessibilityWatcher.shared.start()
         if panel == nil {
@@ -77,34 +85,71 @@ final class DragInHelper {
             p.hasShadow = true
             p.isMovableByWindowBackground = true
             p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-            p.contentView = NSHostingView(rootView: DragInView(onClose: { [weak self] in self?.hide() }))
+            p.contentView = NSHostingView(rootView: DragInView(
+                onClose: { [weak self] in self?.hide(returnToApp: true) },
+                onOpenSettings: { AccessibilityAccess.openSettings() }))
             panel = p
         }
-        place()
-        panel?.orderFrontRegardless()
+        shown = false
+        lastBounds = nil
+        stableTicks = 0; missingTicks = 0; waitedTicks = 0
+        panel?.orderOut(nil)
         follow?.invalidate()
-        follow = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.place() }
+        follow = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.tick() }
         }
     }
 
-    func hide() {
+    func hide(returnToApp: Bool = false) {
         follow?.invalidate()
         follow = nil
+        shown = false
         panel?.orderOut(nil)
+        if returnToApp { NSApp.activate(ignoringOtherApps: true) }
     }
 
-    /// Centres the panel just below the System Settings window, or at the bottom of the screen if that isn't open.
+    private func tick() {
+        let bounds = Self.systemSettingsBounds()
+        if !shown {
+            waitedTicks += 1
+            if let bounds, bounds == lastBounds { stableTicks += 1 } else { stableTicks = 0 }
+            lastBounds = bounds
+            // Settings is open and still for half a second, or we've waited six seconds and use the screen's bottom edge.
+            if stableTicks >= 2 || waitedTicks >= 24 { reveal() }
+        } else {
+            if bounds == nil { missingTicks += 1 } else { missingTicks = 0 }
+            if missingTicks >= 8 { hide(); return }   // Settings was closed
+            place()
+        }
+    }
+
+    private func reveal() {
+        shown = true
+        place()
+        guard let panel else { return }
+        if AppSettings.shared.animationsEnabled, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            panel.alphaValue = 0
+            panel.orderFrontRegardless()
+            NSAnimationContext.runAnimationGroup { $0.duration = 0.2; panel.animator().alphaValue = 1 }
+        } else {
+            panel.alphaValue = 1
+            panel.orderFrontRegardless()
+        }
+    }
+
+    /// Sits just below the System Settings window, or inside its bottom edge when the screen has no room below it.
+    /// With no Settings window it rests at the bottom of the screen.
     private func place() {
-        guard let panel, let screen = NSScreen.screens.first else { return }
-        let primaryHeight = screen.frame.height
-        var origin = NSPoint(x: screen.frame.midX - size.width / 2, y: screen.visibleFrame.minY + 40)
+        guard let panel, let primary = NSScreen.screens.first else { return }
+        var origin = NSPoint(x: primary.frame.midX - size.width / 2, y: primary.visibleFrame.minY + 40)
         if let bounds = Self.systemSettingsBounds() {
             // Window bounds use a top-left origin; AppKit uses bottom-left.
-            let bottom = primaryHeight - (bounds.origin.y + bounds.height)
-            let x = bounds.midX - size.width / 2
-            let y = bottom - size.height - 10
-            origin = NSPoint(x: x, y: max(y, 20))
+            let bottom = primary.frame.height - (bounds.origin.y + bounds.height)
+            let probe = NSPoint(x: bounds.midX, y: bottom)
+            let screen = NSScreen.screens.first(where: { $0.frame.contains(probe) }) ?? primary
+            let below = bottom - size.height - 10
+            let y = below >= screen.visibleFrame.minY ? below : bottom + 14
+            origin = NSPoint(x: bounds.midX - size.width / 2, y: y)
         }
         panel.setFrameOrigin(origin)
     }
@@ -124,6 +169,7 @@ final class DragInHelper {
 
 private struct DragInView: View {
     var onClose: () -> Void
+    var onOpenSettings: () -> Void
     @ObservedObject private var watcher = AccessibilityWatcher.shared
     @ObservedObject private var settings = AppSettings.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -154,6 +200,12 @@ private struct DragInView: View {
                 }
             }
             Spacer(minLength: 0)
+            if !watcher.trusted {
+                Button(action: onOpenSettings) { Image(systemName: "gearshape.fill").foregroundStyle(.secondary) }
+                    .buttonStyle(.plain)
+                    .help("Bring System Settings back")
+                    .accessibilityLabel("Open Accessibility settings again")
+            }
             Button(action: onClose) { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
                 .buttonStyle(.plain)
                 .help("Close")
@@ -171,7 +223,7 @@ private struct DragInView: View {
             guard trusted else { return }
             Task {
                 try? await Task.sleep(nanoseconds: 1_800_000_000)
-                onClose()
+                onClose()   // also brings SwiftNote forward, so the setup page shows its tick
             }
         }
     }
