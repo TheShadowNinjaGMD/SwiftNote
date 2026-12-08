@@ -77,10 +77,13 @@ python3 tools/check-site.py          # SEO, structured data, sitemap, llms.txt, 
 
 ## Signing with your Apple Development certificate
 `./build.sh` (and so `./release.sh` and `./all.sh`) signs with your **Apple Development** certificate when it finds one, and falls back to ad hoc otherwise. A free Apple ID works: in Xcode ▸ Settings ▸ Accounts add the ID, then Manage Certificates ▸ + ▸ Apple Development.
-- The Team ID is read from that certificate. Override it with `TEAM_ID=…`, `./all.sh 1.4.3 --team …`, or a `.team-id` file (git-ignored).
+- The Team ID is read from that certificate. Override it with `TEAM_ID=…`, `./all.sh 1.4.4 --team …`, or a `.team-id` file (git-ignored).
 - For ⌘R in Xcode, pick your team once under Signing & Capabilities.
 - What it gives you: a stable app identity, so macOS keeps your microphone, calendar and notification permissions across updates, and notifications work. What it doesn't: an Apple Development signature is not a Developer ID, so other people's Macs still show the "unidentified developer" prompt. The Homebrew cask and `install.sh` already clear it. Removing it for everyone needs the paid Developer ID and notarisation.
 - `python3`-free check: `./tools/test-signing.sh` tests the Team ID lookup with a fake keychain.
 
 ## Update reminders
 Sparkle's gentle reminders are on (`UpdateReminders` in `Updates.swift`). A scheduled check that finds an update shows Sparkle's window straight away only when you're using SwiftNote. Otherwise you get a notification, a Dock badge, an "Update available" item in the menu bar menu and a banner in Settings ▸ About, until you look at it.
+
+## If Xcode says Sparkle.framework "Autoupdate" already exists
+Sparkle is now embedded by Xcode itself (Embed & Sign), not by a script. If an older build left a damaged copy behind, choose Product ▸ Clean Build Folder (⇧⌘K), then delete `~/Library/Developer/Xcode/DerivedData/SwiftNote-*` and build again.

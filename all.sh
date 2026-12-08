@@ -3,7 +3,7 @@
 #   1 push code → 2 Sparkle key (if needed) → 3 build DMG + ZIP, GitHub release, Homebrew tap, site stamp
 #   → 4 publish website → 5 repo description/topics → 6 root site (robots.txt, llms.txt) → 7 widgets (optional) → 8 tell search engines
 #
-# Usage: ./all.sh <version> [options]        e.g.  ./all.sh 1.4.3
+# Usage: ./all.sh <version> [options]        e.g.  ./all.sh 1.4.4
 #   --skip-release     code + website only, no build, release or tap
 #   --team <TEAM_ID>   sign with this team and generate SwiftNoteWidgets.xcodeproj. Found automatically from your
 #                      Apple Development certificate if left out (a free Apple ID's Personal Team works).
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-[ -n "$VERSION" ] || { echo "Usage: ./all.sh <version> [--skip-release] [--team <TEAM_ID>] [--cloudkit] [--no-extras]   e.g. ./all.sh 1.4.3"; exit 1; }
+[ -n "$VERSION" ] || { echo "Usage: ./all.sh <version> [--skip-release] [--team <TEAM_ID>] [--cloudkit] [--no-extras]   e.g. ./all.sh 1.4.4"; exit 1; }
 
 chmod +x *.sh tools/*.sh 2>/dev/null || true
 source ./signing.sh

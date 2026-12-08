@@ -445,7 +445,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func application(_ application: NSApplication, continue userActivity: NSUserActivity,
-                     restorationHandler: @escaping ([NSUserActivity]) -> Void) -> Bool {
+                     restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void) -> Bool {
         Integrations.handle(activity: userActivity)
     }
 

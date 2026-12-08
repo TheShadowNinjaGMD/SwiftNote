@@ -41,8 +41,23 @@
 		B20000000000000000000016 /* SharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* SharedSnapshot.swift */; };
 		B20000000000000000000015 /* AI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* AI.swift */; };
 		C10000000000000000000001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* Sparkle */; };
+		C10000000000000000000011 /* Sparkle in Embed Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* Sparkle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		C10000000000000000000009 /* AtollExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000008 /* AtollExtensionKit */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C10000000000000000000010 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				C10000000000000000000011 /* Sparkle in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A1B2C3D4E5F600000000000A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -164,7 +179,7 @@
 				A1B2C3D4E5F6000000000006 /* Sources */,
 				A1B2C3D4E5F6000000000007 /* Frameworks */,
 				A1B2C3D4E5F6000000000008 /* Resources */,
-				C10000000000000000000006 /* Embed Sparkle */,
+				C10000000000000000000010 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -226,28 +241,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		C10000000000000000000006 /* Embed Sparkle */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Embed Sparkle";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/bash;
-			shellScript = "set -e\nFW_DIR=\"$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH\"\nSRC=\"$BUILT_PRODUCTS_DIR/Sparkle.framework\"\nif [ ! -d \"$SRC\" ]; then\n  SRC=\"$(find \"$BUILD_DIR/..\" \"$BUILD_DIR/../../SourcePackages/artifacts\" -name Sparkle.framework -path \"*macos*\" -not -path \"*dSYM*\" 2>/dev/null | head -n 1)\"\nfi\nif [ -z \"$SRC\" ] || [ ! -d \"$SRC\" ]; then\n  echo \"error: Sparkle.framework not found. Did the Sparkle package resolve? (File > Packages > Resolve Package Versions)\"\n  exit 1\nfi\nmkdir -p \"$FW_DIR\"\nrsync -a --delete \"$SRC\" \"$FW_DIR/\"\nIDENTITY=\"${EXPANDED_CODE_SIGN_IDENTITY:--}\"\n[ -z \"$IDENTITY\" ] && IDENTITY=\"-\"\n/usr/bin/codesign --force --deep --options runtime --sign \"$IDENTITY\" \"$FW_DIR/Sparkle.framework\"\n";
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A1B2C3D4E5F6000000000006 /* Sources */ = {
@@ -341,7 +334,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202612080930;
+				CURRENT_PROJECT_VERSION = 202612081420;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SwiftNote/Info.plist;
@@ -349,7 +342,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.4.3;
+				MARKETING_VERSION = 1.4.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -367,7 +360,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202612080930;
+				CURRENT_PROJECT_VERSION = 202612081420;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SwiftNote/Info.plist;
@@ -375,7 +368,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.4.3;
+				MARKETING_VERSION = 1.4.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

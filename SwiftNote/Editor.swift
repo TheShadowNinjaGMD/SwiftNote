@@ -386,14 +386,17 @@ struct MarkdownPreviewView: View {
 
     /// Markdown inline styles plus <u>underline</u>.
     private func inline(_ raw: String) -> Text {
+        // Built as one AttributedString, because joining Text values with + is deprecated on macOS 26.
         let parts = raw.components(separatedBy: "<u>")
-        var result = Text(parse(parts[0]))
+        var result = parse(parts[0])
         for part in parts.dropFirst() {
             let pieces = part.components(separatedBy: "</u>")
-            result = result + Text(parse(pieces[0])).underline()
-            if pieces.count > 1 { result = result + Text(parse(pieces.dropFirst().joined(separator: "</u>"))) }
+            var underlined = parse(pieces[0])
+            underlined[AttributeScopes.SwiftUIAttributes.UnderlineStyleAttribute.self] = .single
+            result.append(underlined)
+            if pieces.count > 1 { result.append(parse(pieces.dropFirst().joined(separator: "</u>"))) }
         }
-        return result
+        return Text(result)
     }
 }
 

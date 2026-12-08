@@ -1135,7 +1135,7 @@ final class DictationManager: ObservableObject {
             do { result = .success(try await Whisper.transcribe(url: url, engine: engine, config: config)) }
             catch { result = .failure(error) }
             try? FileManager.default.removeItem(at: url)
-            await self?.completeTranscription(result)
+            self?.completeTranscription(result)
         }
     }
 

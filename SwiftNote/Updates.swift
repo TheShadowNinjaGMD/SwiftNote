@@ -5,7 +5,7 @@
 
 import SwiftUI
 import AppKit
-import UserNotifications
+@preconcurrency import UserNotifications
 #if canImport(Sparkle)
 import Sparkle
 #endif
@@ -31,7 +31,7 @@ final class UpdateManager: ObservableObject {
     @Published private(set) var availableVersion: String?
 
     private let notifier = UpdateNotifier()
-    private static let noticeID = "swiftnote.update"
+    private nonisolated static let noticeID = "swiftnote.update"
 
     /// A scheduled check found an update. Sparkle won't pop a window over whatever you're doing, so remind gently instead.
     func noteUpdateFound(_ version: String, windowShown: Bool) {
@@ -116,7 +116,7 @@ final class UpdateNotifier: NSObject, UNUserNotificationCenterDelegate {
 /// "gentle reminders" guidance: show the window at once only when you're already using the app,
 /// otherwise add a notification, a Dock badge and a menu item until you look at it.
 @MainActor
-final class UpdateReminders: NSObject, SPUStandardUserDriverDelegate {
+final class UpdateReminders: NSObject, @preconcurrency SPUStandardUserDriverDelegate {
     nonisolated var supportsGentleScheduledUpdateReminders: Bool { true }
 
     func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool {
