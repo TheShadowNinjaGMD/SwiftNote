@@ -2,7 +2,7 @@
 
 > SwiftNote is a free, open-source quick-note app for macOS that lives in the menu bar. It has live Markdown, voice dictation (Apple Speech or local Whisper), desktop sticky notes, Calendar and Reminders hand-off, on-device Apple Intelligence writing help, widgets and automatic updates. No account, no analytics; notes are plain files on the Mac.
 
-Latest version: 1.4.0. Requires macOS 14 or later (Liquid Glass and Apple Intelligence need macOS 26). Author: Anay Patro (https://github.com/TheShadowNinjaGMD). The app is not notarised yet.
+Latest version: 1.4.3. Requires macOS 14 or later (Liquid Glass and Apple Intelligence need macOS 26). Author: Anay Patro (https://github.com/TheShadowNinjaGMD). The app is not notarised yet.
 
 Install in one line: `brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote` or `curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash`.
 
