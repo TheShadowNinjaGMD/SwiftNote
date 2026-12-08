@@ -19,7 +19,7 @@ private enum OnboardingStep: Int, CaseIterable, Identifiable {
         switch self {
         case .welcome: return "Welcome"
         case .permissions: return "Permissions"
-        case .accessibility: return "Accessibility"
+        case .accessibility: return PrivacyPane.current().shortName
         case .dictation: return "Dictation"
         case .smart: return "Smart features"
         case .widgets: return "Widgets & Atoll"
@@ -93,6 +93,7 @@ struct OnboardingView: View {
 
     private let accents: [String] = ["#4A90E2", "#7C5CFF", "#FF5C8A", "#FF9F1C", "#2EC4B6", "#34C759"]
     private var steps: [OnboardingStep] { OnboardingStep.allCases }
+    private var pane: PrivacyPane { PrivacyPane.current() }
     private var isLast: Bool { step == .ready }
 
     var body: some View {
@@ -154,7 +155,7 @@ struct OnboardingView: View {
     private func isDone(_ item: OnboardingStep) -> Bool {
         _ = tick
         switch item {
-        case .accessibility where access.trusted: return true
+        case .accessibility where access.isOn: return true
         case .permissions where grantedCount >= 4: return true
         default: return visited.contains(item) && item != step
         }
@@ -185,7 +186,7 @@ struct OnboardingView: View {
     private var nextLabel: String {
         switch step {
         case .ready: return "Start using SwiftNote"
-        case .accessibility: return access.trusted ? "Continue" : "Skip for now"
+        case .accessibility: return access.isOn ? "Continue" : "Skip for now"
         case .permissions: return grantedCount == 0 ? "Skip for now" : "Continue"
         default: return "Continue"
         }
@@ -423,29 +424,36 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 14) {
             Card {
                 HStack {
-                    Image(systemName: access.trusted ? "checkmark.circle.fill" : "circle.dashed")
-                        .font(.system(size: 22)).foregroundStyle(access.trusted ? .green : .secondary)
+                    Image(systemName: access.isOn ? "checkmark.circle.fill" : "circle.dashed")
+                        .font(.system(size: 22)).foregroundStyle(access.isOn ? .green : .secondary)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(access.trusted ? "Accessibility is on" : "Accessibility is off").font(.headline)
-                        Text(access.trusted ? "Press \(HotkeyAction.captureSelection.defaultShortcut.readableString) anywhere to capture the selected text."
+                        Text(access.isOn ? "\(pane.name) is on" : "\(pane.name) is off").font(.headline)
+                        Text(access.isOn ? "Press \(HotkeyAction.captureSelection.defaultShortcut.readableString) anywhere to capture the selected text."
                                             : "SwiftNote only presses ⌘C in the app you're using, when you ask. It never reads your screen or keystrokes.")
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer()
                 }
             }
-            if !access.trusted {
+            if !access.isOn {
                 DragDemo()
                 VStack(alignment: .leading, spacing: 8) {
-                    instruction("1", "Click the button below. System Settings opens on Accessibility.")
-                    instruction("2", "Drag the SwiftNote icon from the helper under that window into the list, or find SwiftNote in the list.")
-                    instruction("3", "Switch SwiftNote on. This page notices and checks itself off.")
+                    ForEach(Array(pane.steps.enumerated()), id: \.offset) { index, text in
+                        instruction("\(index + 1)", text)
+                    }
                 }
-                Button { AccessibilityAccess.guideUser() } label: {
-                    Label("Open Accessibility settings", systemImage: "arrow.up.forward.app")
+                HStack {
+                    Button { AccessibilityAccess.guideUser() } label: {
+                        Label("Open \(pane.name) settings", systemImage: "arrow.up.forward.app")
+                    }
+                    .buttonStyle(SoftButtonStyle(tint: settings.accentColor, prominent: true))
+                    if pane.needsManualConfirm {
+                        Button("I've turned it on") { access.confirmByHand(true) }
+                            .buttonStyle(SoftButtonStyle(tint: settings.accentColor))
+                            .help("macOS 27.3 may not report this permission to apps. Use this if you added SwiftNote and the page hasn't noticed.")
+                    }
                 }
-                .buttonStyle(SoftButtonStyle(tint: settings.accentColor, prominent: true))
                 Text("Optional. You can turn this on later from the Capture selected text shortcut.")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -628,7 +636,7 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     summaryRow("mic.fill", "Dictation", settings.dictationEngine.title)
                     summaryRow("hand.raised.fill", "Permissions", "\(grantedCount) of 4 allowed")
-                    summaryRow("accessibility", "Accessibility", access.trusted ? "On" : "Off")
+                    summaryRow("accessibility", pane.shortName, access.isOn ? "On" : "Off")
                     summaryRow("sparkles", "Writing help", settings.assistEnabled ? (AppleIntelligence.isAvailable ? "On, with Apple Intelligence" : "On, with built-in tools") : "Off")
                     summaryRow("rectangle.3.group.fill", "Widget", SharedStore.isConfigured ? (widgetProbe.added ? "On your desktop" : "Not added") : "Not in this build")
                     summaryRow("rectangle.topthird.inset.filled", "Atoll", atoll.approved ? "Allowed" : (atoll.installed ? "Needs approval" : "Not installed"))
@@ -671,7 +679,7 @@ private struct DragDemo: View {
     var body: some View {
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
-                row("Accessibility", on: false, dim: true)
+                row(PrivacyPane.current().shortName, on: false, dim: true)
                 Divider().opacity(0.4)
                 row("SwiftNote", on: dropped, dim: !dropped, icon: dropped)
                 Divider().opacity(0.4)

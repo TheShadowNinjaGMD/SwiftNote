@@ -461,7 +461,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .togglePanel:    return "Opens or closes the menu bar window."
         case .saveNote:       return "Writes the quick note to Application Support/SwiftNote/Saves."
         case .openManager:    return "Opens the Manager window (history, big editor, save manager)."
-        case .captureSelection: return "Copies the text selected in any app into your quick note. Needs the Accessibility permission."
+        case .captureSelection: return "Copies the text selected in any app into your quick note. Needs the \(PrivacyPane.current().name) permission."
         case .clipBrowser:    return "Adds the title and link of the page open in Safari, Chrome, Brave, Edge or Arc to your quick note."
         }
     }

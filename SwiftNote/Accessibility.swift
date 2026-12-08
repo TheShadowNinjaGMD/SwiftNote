@@ -8,6 +8,59 @@ import SwiftUI
 import AppKit
 import Carbon.HIToolbox
 
+// MARK: - What macOS calls this permission
+/// Apple renamed the permission twice. macOS 14 to 26 call it Accessibility. macOS 27 calls it "Device Control and Data Access".
+/// macOS 27.3 splits that into "System & App Protection Override" (controlling other apps) and a separate Accessibility.
+enum PrivacyPane: Equatable {
+    case accessibility, deviceControl, protectionOverride
+
+    static func current(_ v: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion) -> PrivacyPane {
+        if v.majorVersion < 27 { return .accessibility }
+        if v.majorVersion > 27 || v.minorVersion >= 3 { return .protectionOverride }
+        return .deviceControl
+    }
+
+    /// The name on the row in System Settings ▸ Privacy & Security.
+    var name: String {
+        switch self {
+        case .accessibility: return "Accessibility"
+        case .deviceControl: return "Device Control and Data Access"
+        case .protectionOverride: return "System & App Protection Override"
+        }
+    }
+
+    /// A short name for the sidebar and summary.
+    var shortName: String {
+        switch self {
+        case .accessibility: return "Accessibility"
+        case .deviceControl: return "Device control"
+        case .protectionOverride: return "App control"
+        }
+    }
+
+    /// What to do, in order, for this version of macOS.
+    var steps: [String] {
+        switch self {
+        case .accessibility:
+            return ["Click the button below. System Settings opens on Privacy & Security ▸ Accessibility.",
+                    "Drag the SwiftNote icon from the helper under that window into the list, or find SwiftNote in the list.",
+                    "Switch SwiftNote on. This page notices and checks itself off."]
+        case .deviceControl:
+            return ["Click the button below. System Settings opens on Privacy & Security ▸ Device Control and Data Access. macOS 27 renamed Accessibility to this.",
+                    "Drag the SwiftNote icon from the helper under that window into the list, or find SwiftNote in the list.",
+                    "Switch SwiftNote on and click Allow if macOS asks. This page notices and checks itself off."]
+        case .protectionOverride:
+            return ["Click the button below. In Privacy & Security, open System & App Protection Override. If System Settings doesn't jump there, scroll to it.",
+                    "Click Choose Apps. Don't pick Override System Protections: that gives control of the whole Mac, and SwiftNote only needs itself.",
+                    "Drag the SwiftNote icon from the helper into the list, or add it with +. Click Allow, then confirm with Touch ID or your password.",
+                    "If capture still doesn't work afterwards, also add SwiftNote under Accessibility, which macOS 27.3 now keeps as a separate pane.",
+                    "macOS shows a blue indicator in the menu bar while SwiftNote controls another app. That is normal."]
+        }
+    }
+
+    var needsManualConfirm: Bool { self == .protectionOverride }
+}
+
 // MARK: - Permission
 enum AccessibilityAccess {
     static var isTrusted: Bool { AXIsProcessTrusted() }
@@ -20,7 +73,15 @@ enum AccessibilityAccess {
 
     static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
 
-    static func openSettings() { NSWorkspace.shared.open(settingsURL) }
+    /// The Privacy & Security page itself, which opens even when a pane link doesn't (macOS 27.3 beta ignored the Accessibility link).
+    static let privacyRootURL = URL(string: "x-apple.systempreferences:com.apple.preference.security")!
+
+    static func openSettings() {
+        NSWorkspace.shared.open(settingsURL, configuration: NSWorkspace.OpenConfiguration()) { app, error in
+            guard app == nil || error != nil else { return }
+            NSWorkspace.shared.open(privacyRootURL)
+        }
+    }
 
     /// Prompt, open the right System Settings pane and show the drag-in helper under it.
     @MainActor static func guideUser() {
@@ -35,7 +96,17 @@ enum AccessibilityAccess {
 final class AccessibilityWatcher: ObservableObject {
     static let shared = AccessibilityWatcher()
     @Published private(set) var trusted = AXIsProcessTrusted()
+    /// On macOS 27.3 the system's yes/no answer may not follow the new pane, so the person can confirm by hand.
+    @Published private(set) var userConfirmed = UserDefaults.standard.bool(forKey: "accessUserConfirmed")
     private var timer: Timer?
+
+    /// True when macOS says so, or the person said they turned it on.
+    var isOn: Bool { trusted || userConfirmed }
+
+    func confirmByHand(_ value: Bool) {
+        userConfirmed = value
+        UserDefaults.standard.set(value, forKey: "accessUserConfirmed")
+    }
 
     func start() {
         guard timer == nil else { return }
@@ -53,6 +124,7 @@ final class AccessibilityWatcher: ObservableObject {
     func refresh() {
         let now = AXIsProcessTrusted()
         if now != trusted { trusted = now }
+        if now && userConfirmed { confirmByHand(false) }   // the system agrees now, so drop the manual flag
     }
 }
 
@@ -177,10 +249,10 @@ private struct DragInView: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            if watcher.trusted {
+            if watcher.isOn {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 40)).foregroundStyle(.green)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Accessibility is on").font(.headline)
+                    Text("\(PrivacyPane.current().shortName) is on").font(.headline)
                     Text("You're all set. This closes by itself.").font(.caption).foregroundStyle(.secondary)
                 }
             } else {
@@ -188,23 +260,23 @@ private struct DragInView: View {
                     .resizable().frame(width: 56, height: 56)
                     .shadow(radius: 4, y: 2)
                     .onDrag { NSItemProvider(object: Bundle.main.bundleURL as NSURL) }
-                    .help("Drag me into the Accessibility list")
-                    .accessibilityLabel("SwiftNote app icon. Drag it into the Accessibility list in System Settings.")
+                    .help("Drag me into the \(PrivacyPane.current().name) list")
+                    .accessibilityLabel("SwiftNote app icon. Drag it into the \(PrivacyPane.current().name) list in System Settings.")
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Image(systemName: "arrow.up").offset(y: bounce ? -4 : 2)
-                        Text("Drag SwiftNote up into the list").font(.headline)
+                        Text(PrivacyPane.current() == .protectionOverride ? "Drag SwiftNote into Choose Apps" : "Drag SwiftNote up into the list").font(.headline)
                     }
                     Text("Then switch it on. If SwiftNote is already listed, just switch it on.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 0)
-            if !watcher.trusted {
+            if !watcher.isOn {
                 Button(action: onOpenSettings) { Image(systemName: "gearshape.fill").foregroundStyle(.secondary) }
                     .buttonStyle(.plain)
                     .help("Bring System Settings back")
-                    .accessibilityLabel("Open Accessibility settings again")
+                    .accessibilityLabel("Open \(PrivacyPane.current().name) settings again")
             }
             Button(action: onClose) { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
                 .buttonStyle(.plain)
@@ -219,8 +291,8 @@ private struct DragInView: View {
             guard settings.animationsEnabled && !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { bounce = true }
         }
-        .onChange(of: watcher.trusted) { _, trusted in
-            guard trusted else { return }
+        .onChange(of: watcher.isOn) { _, on in
+            guard on else { return }
             Task {
                 try? await Task.sleep(nanoseconds: 1_800_000_000)
                 onClose()   // also brings SwiftNote forward, so the setup page shows its tick
@@ -245,8 +317,8 @@ extension NoteManager {
 @MainActor
 enum SelectionCapture {
     static func run() {
-        guard AccessibilityAccess.isTrusted else {
-            ToastCenter.shared.show("Turn on Accessibility for SwiftNote to capture selected text")
+        guard AccessibilityWatcher.shared.isOn || AccessibilityAccess.isTrusted else {
+            ToastCenter.shared.show("Turn on \(PrivacyPane.current().name) for SwiftNote to capture selected text")
             AccessibilityAccess.guideUser()
             return
         }

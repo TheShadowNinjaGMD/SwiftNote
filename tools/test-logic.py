@@ -237,4 +237,17 @@ A.delete("n1"); settle([A, B], F)
 eq("delete on A removes it from B", ("n1" in B.notes, "n1" in F), (False, False))
 A.edit("n2", 300.0, "x"); settle([A, B], F); B.edit("n2", 400.0, "y"); A.delete("n2"); settle([A, B], F)
 eq("edit beats a delete that came earlier", (A.notes.get("n2"), B.notes.get("n2")), ((400.0, "y"), (400.0, "y")))
+
+# --- Which name macOS uses for the Accessibility permission (mirror of PrivacyPane.current) ---
+def pane(major, minor):
+    if major < 27: return "accessibility"
+    if major > 27 or minor >= 3: return "protectionOverride"
+    return "deviceControl"
+eq("macOS 14", pane(14, 0), "accessibility")
+eq("macOS 26.5", pane(26, 5), "accessibility")
+eq("macOS 27.0", pane(27, 0), "deviceControl")
+eq("macOS 27.2", pane(27, 2), "deviceControl")
+eq("macOS 27.3", pane(27, 3), "protectionOverride")
+eq("macOS 27.4", pane(27, 4), "protectionOverride")
+eq("macOS 28.0", pane(28, 0), "protectionOverride")
 sys.exit(1 if fails else 0)

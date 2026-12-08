@@ -58,6 +58,7 @@
 - **iCloud sync** (CloudKit, optional): keep notes in step between your Macs through your own private iCloud database. It needs a build signed by a paid Apple Developer Program team; see [BUILDING.md](BUILDING.md).
 - **Clip a page:** press ⌃⌥B to add the title and link of the page open in Safari, Chrome, Brave, Edge or Arc to your quick note as a Markdown link. macOS asks once to let SwiftNote control the browser.
 - **Plain Markdown, no lock-in:** export every note as its own `.md` file with tags in front matter, or import `.md` and `.txt` files and folders (Obsidian vaults work). Search the Manager with ⌘F, including `#tags`.
+- **macOS 27 ready:** the setup tour names the permission the way your Mac does: Accessibility (macOS 14 to 26), Device Control and Data Access (27.0 to 27.2), or System & App Protection Override (27.3 and later), with steps for each.
 - **Capture selected text:** select text in any app and press ⌃⌥C to append it to your quick note. This is the only feature that needs Accessibility access, and the setup tour walks you through it, including dragging SwiftNote into the list.
 - **Widgets and Control Center** (opt-in build) and a **Dictating activity in [Atoll](https://github.com/Ebullioscopic/Atoll)**, which the setup tour can check for you.
 - **Guided setup:** a Raycast-style tour with a sidebar, live permission status, a widget check and an Atoll check.
