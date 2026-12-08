@@ -1,0 +1,13 @@
+.DS_Store
+build/
+dist/
+DerivedData/
+build.log
+.sparkle/
+xcuserdata/
+*.xcuserstate
+
+# Optional widget build output
+Widgets/build/
+SwiftNoteWidgets.xcodeproj/
+.team-id
