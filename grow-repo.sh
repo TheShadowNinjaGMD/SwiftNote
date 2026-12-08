@@ -13,19 +13,23 @@ echo "▶︎ Updating $REPO"
 gh repo edit "$REPO" \
   --description "Free, open-source menu bar notes app for macOS: live Markdown, voice dictation (Apple Speech + whisper.cpp), sticky notes, Apple Intelligence writing help." \
   --homepage "$SITE" \
-  --enable-issues --enable-discussions \
-  --add-topic macos --add-topic swift --add-topic swiftui --add-topic appkit \
-  --add-topic menubar-app --add-topic menu-bar --add-topic notes --add-topic note-taking \
-  --add-topic markdown --add-topic sticky-notes --add-topic dictation --add-topic whisper \
-  --add-topic whisper-cpp --add-topic apple-intelligence --add-topic homebrew-cask \
-  --add-topic productivity --add-topic open-source --add-topic sparkle --add-topic liquid-glass --add-topic widgetkit
+  --enable-issues --enable-discussions
+
+# GitHub allows at most 20 topics. Setting the whole list (instead of adding to it) can't go over, and drops stale ones.
+set_topics() {
+  local repo="$1"; shift
+  local json; json=$(printf '"%s",' "$@"); json="{\"names\":[${json%,}]}"
+  printf '%s' "$json" | gh api -X PUT "repos/$repo/topics" -H "Accept: application/vnd.github+json" --input - >/dev/null
+}
+set_topics "$REPO" macos swift swiftui appkit menubar-app menu-bar notes note-taking markdown sticky-notes \
+  dictation whisper whisper-cpp apple-intelligence homebrew-cask productivity open-source sparkle liquid-glass widgetkit
 
 if gh repo view "$OWNER/homebrew-swiftnote" >/dev/null 2>&1; then
   echo "▶︎ Updating $OWNER/homebrew-swiftnote"
   gh repo edit "$OWNER/homebrew-swiftnote" \
     --description "Homebrew tap for SwiftNote, a menu bar notes app for Mac. brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote" \
-    --homepage "$SITE" \
-    --add-topic homebrew --add-topic homebrew-tap --add-topic homebrew-cask --add-topic macos --add-topic swiftnote
+    --homepage "$SITE"
+  set_topics "$OWNER/homebrew-swiftnote" homebrew homebrew-tap homebrew-cask macos swiftnote
 fi
 
 cat <<NEXT
