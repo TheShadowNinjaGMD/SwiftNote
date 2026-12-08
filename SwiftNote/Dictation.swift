@@ -90,11 +90,43 @@ final class AudioCapture: @unchecked Sendable {
         guard fmt.sampleRate > 0, fmt.channelCount > 0 else { throw DictationError.noInput }
         format.value = fmt
         input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { [weak self] buffer, _ in
-            self?.handle(buffer)
+        if #available(macOS 27.0, *) {
+            // installTap is deprecated on macOS 27; the replacement hands over a
+            // read-only Sendable buffer, which we copy into an AVAudioPCMBuffer so the
+            // level meter, Apple Speech and the Whisper writer keep working unchanged.
+            // Supported tap sizes are 100-400 ms, so ask for about 100 ms of audio.
+            let frames = AVAudioFrameCount(max(fmt.sampleRate * 0.1, 1024))
+            try input.installAudioTap(onBus: 0, bufferSize: frames, format: fmt) { [weak self] readOnly, _ in
+                guard let copy = AudioCapture.copy(readOnly) else { return }
+                self?.handle(copy)
+            }
+        } else {
+            input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { [weak self] buffer, _ in
+                self?.handle(buffer)
+            }
         }
         engine.prepare()
         try engine.start()
+    }
+
+    @available(macOS 27.0, *)
+    private static func copy(_ source: AVReadOnlyAudioPCMBuffer) -> AVAudioPCMBuffer? {
+        let frames = source.frameLength
+        guard frames > 0,
+              let out = AVAudioPCMBuffer(pcmFormat: source.format, frameCapacity: AVAudioFrameCount(frames))
+        else { return nil }
+        out.frameLength = AVAudioFrameCount(frames)
+        source.withUnsafeAudioBufferList { list in
+            let src = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: list))
+            let dst = UnsafeMutableAudioBufferListPointer(out.mutableAudioBufferList)
+            for index in 0..<min(src.count, dst.count) {
+                guard let from = src[index].mData, let to = dst[index].mData else { continue }
+                let bytes = min(src[index].mDataByteSize, dst[index].mDataByteSize)
+                memcpy(to, from, Int(bytes))
+                dst[index].mDataByteSize = bytes
+            }
+        }
+        return out
     }
 
     func stop() {
