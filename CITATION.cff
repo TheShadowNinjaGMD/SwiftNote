@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use SwiftNote, please cite it like this."
+title: "SwiftNote"
+type: software
+version: 1.4.4
+abstract: "A free, open-source quick-note app for macOS that lives in the menu bar, with live Markdown, dictation, sticky notes and on-device Apple Intelligence."
+authors:
+  - family-names: Patro
+    given-names: Anay
+    alias: TheShadowNinjaGMD
+repository-code: "https://github.com/TheShadowNinjaGMD/SwiftNote"
+url: "https://theshadowninjagmd.github.io/SwiftNote/"
+keywords:
+  - macos
+  - swift
+  - swiftui
+  - notes
+  - markdown
+  - menu-bar
+  - dictation
+  - whisper
+  - apple-intelligence
+date-released: 2026-12-08
+license: MIT
