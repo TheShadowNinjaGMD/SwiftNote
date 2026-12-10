@@ -26,8 +26,12 @@ ensure_git_lfs() {
 }
 # Xcode opened from the Dock doesn't see Homebrew's folders or this setting. Downloading the packages from Terminal
 # fills the same cache and checkout folders Xcode uses, so it reuses them.
+# Optional second argument: the derived-data folder the build will use, so the packages land where the build looks for them.
 resolve_packages() {
   local project="${1:-SwiftNote.xcodeproj}"
+  local derived="${2:-}"
+  local extra=()
+  [ -n "$derived" ] && extra=(-derivedDataPath "$derived")
   [ -d "$project" ] || return 0
   command -v xcodebuild >/dev/null 2>&1 || return 0
   # Throw away a half-finished download from an earlier failed attempt.
@@ -35,7 +39,7 @@ resolve_packages() {
   rm -rf "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote*/SourcePackages/checkouts/AtollExtensionKit \
          "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote*/SourcePackages/repositories/AtollExtensionKit-* 2>/dev/null || true
   echo "▶︎ Downloading Swift packages (Sparkle, AtollExtensionKit), skipping the package's broken LFS video…"
-  if xcodebuild -resolvePackageDependencies -project "$project" >/tmp/swiftnote-resolve.log 2>&1; then
+  if xcodebuild -resolvePackageDependencies -project "$project" ${extra[@]+"${extra[@]}"} >/tmp/swiftnote-resolve.log 2>&1; then
     echo "✅ Packages ready. Xcode will reuse them; if it still shows an error, choose File ▸ Packages ▸ Resolve Package Versions."
   else
     grep -E "error:|Couldn" /tmp/swiftnote-resolve.log | sort -u | head -5
