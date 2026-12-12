@@ -10,7 +10,8 @@ import Carbon.HIToolbox
 // MARK: - Animation helper (respects the "Animations" setting)
 @MainActor
 func animated<T>(_ body: () -> T) -> T {
-    if AppSettings.shared.animationsEnabled {
+    // Respect System Settings ▸ Accessibility ▸ Display ▸ Reduce motion.
+    if AppSettings.shared.animationsEnabled, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
         return withAnimation(.easeInOut(duration: 0.2), body)
     }
     return body()
@@ -186,7 +187,7 @@ struct ShortcutRecorderRow: View {
                         Image(systemName: "arrow.counterclockwise")
                     }
                     .buttonStyle(IconButtonStyle())
-                    .help("Reset to the default shortcut")
+                    .help("Reset to the default shortcut").accessibilityLabel("Reset to the default shortcut")
                 }
             }
             if let message = warning ?? hotkeys.errors[action.rawValue] {

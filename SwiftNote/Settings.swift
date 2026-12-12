@@ -236,6 +236,19 @@ final class AppSettings: ObservableObject {
     var atollEnabled: Bool { get { get("atollEnabled", true) } set { put("atollEnabled", newValue) } }
     var spotlightIndexing: Bool { get { get("spotlightIndexing", true) } set { put("spotlightIndexing", newValue) } }
 
+    // MARK: Notes: daily note, templates, versions, locks
+    var dailyNoteFormat: String { get { get("dailyNoteFormat", "yyyy-MM-dd") } set { put("dailyNoteFormat", newValue) } }
+    var dailyNoteTemplateID: String { get { get("dailyNoteTemplateID", TemplateEngine.dailyID) } set { put("dailyNoteTemplateID", newValue) } }
+    var userTemplatesJSON: String { get { get("userTemplatesJSON", "[]") } set { put("userTemplatesJSON", newValue) } }
+    var versionHistoryEnabled: Bool { get { get("versionHistoryEnabled", true) } set { put("versionHistoryEnabled", newValue) } }
+    var lockMinutes: Int { get { get("lockMinutes", 5) } set { put("lockMinutes", newValue) } }
+
+    // MARK: Daily brief (greeting and short summary)
+    var dailyBriefEnabled: Bool { get { get("dailyBriefEnabled", true) } set { put("dailyBriefEnabled", newValue) } }
+    var briefUsesCalendar: Bool { get { get("briefUsesCalendar", true) } set { put("briefUsesCalendar", newValue) } }
+    var briefCacheKey: String { get { get("briefCacheKey", "") } set { put("briefCacheKey", newValue) } }
+    var briefCacheJSON: String { get { get("briefCacheJSON", "") } set { put("briefCacheJSON", newValue) } }
+
     // MARK: Export / import / reset
     private static let ignoredPrefixes = ["NS", "Apple", "AK", "com.", "PK", "SU", "INNext", "MSV", "TSM", "WebKit", "AddingEmoji", "Settings"]
     private static let transientKeys: Set<String> = ["onboardingCompleted", "lastBackupTime"]

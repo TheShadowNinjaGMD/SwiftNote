@@ -141,7 +141,10 @@ final class NoteManager: ObservableObject {
         return note.id
     }
 
-    func deleteNote(_ id: UUID) { notes.removeAll { $0.id == id } }
+    func deleteNote(_ id: UUID) {
+        notes.removeAll { $0.id == id }
+        VersionStore.shared.delete(id: id)
+    }
 
     func duplicateNote(_ id: UUID) {
         guard let idx = notes.firstIndex(where: { $0.id == id }) else { return }
@@ -157,6 +160,7 @@ final class NoteManager: ObservableObject {
 
     func updateNote(_ id: UUID, text: String) {
         guard let i = notes.firstIndex(where: { $0.id == id }), notes[i].text != text else { return }
+        VersionStore.shared.recordIfNeeded(id: id, title: notes[i].title, previousText: notes[i].text, newText: text)
         notes[i].text = text
         notes[i].modifiedDate = Date()
     }
@@ -274,7 +278,7 @@ final class NoteManager: ObservableObject {
     func markdownExport() -> String {
         var out = "# SwiftNote Export\n\n"
         if !noteText.trimmed().isEmpty { out += "## Quick Note\n\n\(noteText)\n\n---\n\n" }
-        for n in sortedNotes {
+        for n in sortedNotes where !n.locked {
             out += "## \(n.isPinned ? "📌 " : "")\(n.title)\n\n"
             if !n.tags.isEmpty { out += n.tags.map { "#\($0)" }.joined(separator: " ") + "\n\n" }
             out += n.text.isEmpty ? "_No content_\n\n" : "\(n.text)\n\n"
@@ -407,7 +411,7 @@ final class BackupManager: ObservableObject {
         let notesDir = root.appendingPathComponent("Notes", isDirectory: true)
         AppPaths.ensure(notesDir)
         var written = Set<String>()
-        for n in NoteManager.shared.notes {
+        for n in NoteManager.shared.shareableNotes {   // locked notes never become plain files
             let fileName = "\(FileStore.sanitize(n.title, maxLen: 40)) (\(n.id.uuidString.prefix(4))).md"
             var body = "# \(n.title)\n\n"
             if !n.tags.isEmpty { body += n.tags.map { "#\($0)" }.joined(separator: " ") + "\n\n" }

@@ -17,6 +17,26 @@ final class EditorController: ObservableObject {
         tv.window?.makeFirstResponder(tv)
     }
 
+    /// Types `text` at the caret, replacing the selection.
+    func insert(_ text: String) {
+        guard let tv = textView else { return }
+        let range = tv.selectedRange()
+        guard range.location != NSNotFound, tv.shouldChangeText(in: range, replacementString: text) else { return }
+        tv.replaceCharacters(in: range, with: text)
+        tv.didChangeText()
+        tv.setSelectedRange(NSRange(location: range.location + (text as NSString).length, length: 0))
+        focus()
+    }
+
+    /// Puts the caret at a UTF-16 offset (used when a template says where to start typing).
+    func placeCaret(at offset: Int) {
+        guard let tv = textView else { return }
+        let location = min(max(0, offset), (tv.string as NSString).length)
+        tv.setSelectedRange(NSRange(location: location, length: 0))
+        tv.scrollRangeToVisible(tv.selectedRange())
+        focus()
+    }
+
     /// Wraps the selection (or the word at the caret) in Markdown markers; unwraps when already wrapped.
     func wrap(_ open: String, _ close: String? = nil) {
         guard let tv = textView else { return }
@@ -97,8 +117,10 @@ enum MarkdownStyler {
     private static let quote = rx("^(>[ \\t]?)(.*)$", [.anchorsMatchLines])
     private static let bullet = rx("^([ \\t]*(?:[-*+]|\\d+\\.)[ \\t]+)", [.anchorsMatchLines])
     private static let link = rx("\\[([^\\]\\n]+)\\]\\(([^)\\n]+)\\)")
+    private static let noteLink = rx("\\[\\[([^\\[\\]\\n|]+)(?:\\|([^\\[\\]\\n]+))?\\]\\]")
 
-    static func apply(to tv: NSTextView, baseFont: NSFont, paragraph: NSParagraphStyle, accent: NSColor) {
+    /// `linkTitles`: the note titles that exist (as `NoteLinks.key` values), so links to missing notes look different.
+    static func apply(to tv: NSTextView, baseFont: NSFont, paragraph: NSParagraphStyle, accent: NSColor, linkTitles: Set<String> = []) {
         guard let storage = tv.textStorage, storage.length > 0, !tv.hasMarkedText() else { return }
         let text = storage.string
         let full = NSRange(location: 0, length: (text as NSString).length)
@@ -185,6 +207,24 @@ enum MarkdownStyler {
             storage.addAttribute(.foregroundColor, value: accent, range: m.range(at: 1))
             storage.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: m.range(at: 1))
             storage.addAttribute(.foregroundColor, value: dim, range: m.range(at: 2))
+            // Links to attached files open the file when clicked.
+            let target = (text as NSString).substring(with: m.range(at: 2))
+            if target.hasPrefix(AttachmentRefs.prefix), let url = URL(string: target) {
+                storage.addAttribute(.link, value: url, range: m.range(at: 1))
+            }
+        }
+        each(noteLink) { m in
+            let ns = text as NSString
+            let title = ns.substring(with: m.range(at: 1)).trimmingCharacters(in: .whitespaces)
+            let shown = m.range(at: 2).location == NSNotFound ? m.range(at: 1) : m.range(at: 2)
+            let exists = linkTitles.contains(NoteLinks.key(title))
+            // The brackets (and the part before a "|") fade; the shown words look like a link.
+            storage.addAttribute(.foregroundColor, value: dim, range: m.range)
+            storage.addAttribute(.foregroundColor, value: exists ? accent : accent.withAlphaComponent(0.55), range: shown)
+            storage.addAttribute(.underlineStyle,
+                                 value: exists ? NSUnderlineStyle.single.rawValue : (NSUnderlineStyle.single.rawValue | NSUnderlineStyle.patternDot.rawValue),
+                                 range: shown)
+            if let url = NoteLinkRouter.url(forTitle: title) { storage.addAttribute(.link, value: url, range: shown) }
         }
         storage.endEditing()
         if tv.selectedRanges != savedSelection { tv.selectedRanges = savedSelection }
@@ -226,6 +266,7 @@ struct NoteTextEditor: NSViewRepresentable {
         tv.drawsBackground = false
         tv.isAutomaticDashSubstitutionEnabled = false
         tv.textContainerInset = NSSize(width: 12, height: 14)
+        tv.linkTextAttributes = [.cursor: NSCursor.pointingHand]   // our own colours are already on the link text
         tv.string = text
         context.coordinator.lastSent = text
         if forceLight { tv.appearance = NSAppearance(named: .aqua) }
@@ -268,7 +309,8 @@ struct NoteTextEditor: NSViewRepresentable {
         let font = Self.font(size: CGFloat(settings.fontSize), design: settings.editorFontDesign)
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = CGFloat(settings.lineSpacing)
-        MarkdownStyler.apply(to: tv, baseFont: font, paragraph: paragraph, accent: NSColor(settings.accentColor))
+        MarkdownStyler.apply(to: tv, baseFont: font, paragraph: paragraph, accent: NSColor(settings.accentColor),
+                             linkTitles: NoteLinks.titleKeys(NoteManager.shared.linkTargets()))
     }
 
     static func font(size: CGFloat, design: String) -> NSFont {
@@ -300,7 +342,8 @@ struct NoteTextEditor: NSViewRepresentable {
         tv.defaultParagraphStyle = paragraph
         tv.typingAttributes = attributes
         if settings.liveMarkdown {
-            MarkdownStyler.apply(to: tv, baseFont: font, paragraph: paragraph, accent: NSColor(settings.accentColor))
+            MarkdownStyler.apply(to: tv, baseFont: font, paragraph: paragraph, accent: NSColor(settings.accentColor),
+                                 linkTitles: NoteLinks.titleKeys(NoteManager.shared.linkTargets()))
         } else if let storage = tv.textStorage, storage.length > 0 {
             storage.setAttributes(attributes, range: NSRange(location: 0, length: storage.length))
         }
@@ -325,6 +368,13 @@ struct NoteTextEditor: NSViewRepresentable {
                 guard let tv = textView else { return }
                 tv.window?.makeFirstResponder(tv)
             }
+        }
+
+        /// [[Note links]] and attachment links.
+        func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
+            let url = (link as? URL) ?? (link as? String).flatMap { URL(string: $0) }
+            guard let url else { return false }
+            return NoteLinkRouter.open(url)
         }
 
         func textDidChange(_ notification: Notification) {

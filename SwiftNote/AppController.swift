@@ -96,6 +96,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
         add("Show SwiftNote", #selector(menuShow))
         add("Open Manager", #selector(menuManager))
+        add("Open today's note", #selector(menuDaily))
         add("Advanced Settings…", #selector(menuSettings))
         add("Welcome tour…", #selector(menuTour))
         menu.addItem(.separator())
@@ -113,6 +114,7 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     @objc private func menuShow() { show() }
     @objc private func menuManager() { Windows.manager.show() }
+    @objc private func menuDaily() { NoteManager.shared.openDailyNote() }
     @objc private func menuSettings() { Windows.advanced.show() }
     @objc private func menuTour() { Windows.onboarding.show() }
     @objc private func menuUpdates() { UpdateManager.shared.checkForUpdates() }
@@ -562,6 +564,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             SelectionCapture.run()
         case .clipBrowser:
             BrowserClip.run()
+        case .dailyNote:
+            NoteManager.shared.openDailyNote()
         }
     }
 

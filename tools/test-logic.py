@@ -172,14 +172,15 @@ eq("unique free", md_unique("Plan", {"Note"}), "Plan")
 
 # --- Folder sync planner (mirror of FolderSyncPlanner in FolderSync.swift) ---
 TOL = 1.0
-def plan(local, files, known):
+def plan(local, files, known, unread=False):
     out = {}
     for i in set(local) | set(files):
         l, f, k = local.get(i), files.get(i), known.get(i)
         if l is not None and f is not None:
             out[i] = "pull" if f - l > TOL else ("write" if l - f > TOL else "nothing")
         elif l is not None and k is not None:
-            out[i] = "deleteLocal" if l - k <= TOL else "write"
+            if unread: out[i] = "nothing"
+            else: out[i] = "deleteLocal" if l - k <= TOL else "write"
         elif l is not None:
             out[i] = "write"
         elif f is not None and k is not None:
@@ -238,6 +239,179 @@ eq("delete on A removes it from B", ("n1" in B.notes, "n1" in F), (False, False)
 A.edit("n2", 300.0, "x"); settle([A, B], F); B.edit("n2", 400.0, "y"); A.delete("n2"); settle([A, B], F)
 eq("edit beats a delete that came earlier", (A.notes.get("n2"), B.notes.get("n2")), ((400.0, "y"), (400.0, "y")))
 
+# --- Folder sync: files that can't be read yet must not look like deletions (mirror of FolderSyncPlanner) ---
+def settled(modified, size, now): return size > 0 and now - modified >= 2
+eq("empty file is not settled", settled(100, 0, 200), False)
+eq("file written a second ago is not settled", settled(100, 10, 101), False)
+eq("older file is settled", settled(100, 10, 103), True)
+eq("unread file: note not deleted", plan({"a": 100}, {}, {"a": 100}, unread=True)["a"], "nothing")
+eq("unread file: edited note not rewritten as a duplicate", plan({"a": 150}, {}, {"a": 100}, unread=True)["a"], "nothing")
+eq("without unread files it is deleted", plan({"a": 100}, {}, {"a": 100})["a"], "deleteLocal")
+eq("unread flag doesn't block new notes", plan({"b": 100}, {}, {}, unread=True)["b"], "write")
+
+# --- Note links (mirror of NoteLinks.swift) ---
+import unicodedata
+LINK = re.compile(r"\[\[([^\[\]\n|]+)(?:\|([^\[\]\n]+))?\]\]")
+def nkey(t):
+    d = unicodedata.normalize("NFD", t.casefold())
+    return "".join(c for c in d if not unicodedata.combining(c)).strip()
+def extract(text):
+    out = []
+    for m in LINK.finditer(text):
+        title = m.group(1).strip()
+        if title: out.append((title, m.group(2).strip() if m.group(2) else None, m.span()))
+    return out
+def resolve(title, notes):
+    w = nkey(title)
+    if not w: return None
+    hits = [n for n in notes if nkey(n["title"]) == w]
+    return max(hits, key=lambda n: n["modified"])["id"] if hits else None
+def link_safe(t):
+    for b in "[]|\n": t = t.replace(b, " ")
+    return " ".join(t.split())
+def renaming(text, old, new):
+    ok, rep = nkey(old), link_safe(new)
+    if not ok or not rep: return text
+    for title, label, (a, b) in reversed(extract(text)):
+        if nkey(title) == ok:
+            text = text[:a] + (f"[[{rep}|{label}]]" if label else f"[[{rep}]]") + text[b:]
+    return text
+def backlinks(target, notes):
+    w = nkey(target["title"])
+    if not w: return []
+    out = [n for n in notes if n["id"] != target["id"] and any(nkey(t) == w for t, _, _ in extract(n["text"]))]
+    return sorted([n["title"] for n in out], key=nkey)
+eq("extract two links", [(t, l) for t, l, _ in extract("see [[Alpha]] and [[Beta|the beta]].")], [("Alpha", None), ("Beta", "the beta")])
+eq("extract ignores empty and nested", extract("[[ ]] [[a[b]] []"), [])
+eq("extract trims", extract("[[  Spaced  ]]")[0][0], "Spaced")
+eq("key ignores case and accents", nkey("  Café ") == nkey("cafe"), True)
+N = [{"id": 1, "title": "Alpha", "text": "", "modified": 1}, {"id": 2, "title": "alpha", "text": "", "modified": 5}, {"id": 3, "title": "Gamma", "text": "", "modified": 2}]
+eq("resolve picks the newest of two same titles", resolve("ALPHA", N), 2)
+eq("resolve missing", resolve("Nope", N), None)
+eq("rename keeps labels", renaming("[[Old]] and [[old|shown]] and [[Other]]", "Old", "New"), "[[New]] and [[New|shown]] and [[Other]]")
+eq("rename ignores empty new title", renaming("[[Old]]", "Old", "  "), "[[Old]]")
+eq("rename cleans unsafe title", renaming("[[Old]]", "Old", "A|B [x]"), "[[A B x]]")
+eq("link safe", link_safe("a [b]\n|c"), "a b c")
+B = [{"id": 1, "title": "Target", "text": "", "modified": 0}, {"id": 2, "title": "Zed", "text": "see [[target]]", "modified": 0},
+     {"id": 3, "title": "Ann", "text": "[[Target|here]] too", "modified": 0}, {"id": 4, "title": "No", "text": "[[Other]]", "modified": 0}]
+eq("backlinks sorted by title, self excluded", backlinks(B[0], B), ["Ann", "Zed"])
+
+# --- Attachment references (mirror of AttachmentRefs) ---
+from urllib.parse import quote, unquote
+ATT = re.compile(r"swiftnote-attachment://([^\s)\]]+)")
+def att_names(text):
+    seen, out = set(), []
+    for m in ATT.finditer(text):
+        n = unquote(m.group(1))
+        if n not in seen: seen.add(n); out.append(n)
+    return out
+def att_md(stored, original):
+    ext = stored.rsplit(".", 1)[-1].lower() if "." in stored else ""
+    img = ext in {"png", "jpg", "jpeg", "gif", "heic", "tiff", "tif", "webp", "bmp"}
+    label = original.rsplit(".", 1)[0].replace("]", " ").replace("[", " ")
+    return ("!" if img else "") + f"[{label}](swiftnote-attachment://{quote(stored, safe='/')})"
+md = att_md("a1b2c3-My photo.png", "My photo.png") + " and " + att_md("ffffff-notes.pdf", "notes.pdf")
+eq("attachment markdown", md, "![My photo](swiftnote-attachment://a1b2c3-My%20photo.png) and [notes](swiftnote-attachment://ffffff-notes.pdf)")
+eq("attachment names round trip", att_names(md + md), ["a1b2c3-My photo.png", "ffffff-notes.pdf"])
+eq("attachment export rewrite", md.replace("swiftnote-attachment://", "attachments/"), "![My photo](attachments/a1b2c3-My%20photo.png) and [notes](attachments/ffffff-notes.pdf)")
+
+# --- Templates (mirror of TemplateEngine.expand) ---
+import datetime as dt
+TOK = re.compile(r"\{\{([a-zA-Z]+)(?::([^{}]+))?\}\}")
+def fmt_date(now, f):
+    table = [("EEEE", "%A"), ("MMMM", "%B"), ("yyyy", "%Y"), ("MM", "%m"), ("dd", "%d"), ("HH", "%H"), ("mm", "%M")]
+    out = f
+    for k, v in table: out = out.replace(k, v)
+    return now.strftime(out)
+def expand(body, title, now):
+    out, cursor, last = "", None, 0
+    for m in TOK.finditer(body):
+        out += body[last:m.start()]; last = m.end()
+        name, arg = m.group(1).lower(), m.group(2)
+        if name == "title": out += title
+        elif name == "date": out += fmt_date(now, arg or "yyyy-MM-dd")
+        elif name == "time": out += fmt_date(now, arg or "HH:mm")
+        elif name == "weekday": out += now.strftime("%A")
+        elif name == "cursor":
+            if cursor is None: cursor = len(out.encode("utf-16-le")) // 2
+        else: out += m.group(0)
+    out += body[last:]
+    return out, cursor if cursor is not None else len(out.encode("utf-16-le")) // 2
+NOW = dt.datetime(2026, 12, 10, 8, 52)
+eq("template tokens", expand("# {{title}} {{date:yyyy-MM-dd}} {{weekday}}", "Plan", NOW), ("# Plan 2026-12-10 Thursday", 26))
+eq("template cursor position", expand("ab{{cursor}}cd", "t", NOW), ("abcd", 2))
+eq("template without cursor ends at the end", expand("abc", "t", NOW), ("abc", 3))
+eq("unknown token left alone", expand("{{nope}} x", "t", NOW), ("{{nope}} x", 10))
+eq("only the first cursor counts", expand("a{{cursor}}b{{cursor}}c", "t", NOW), ("abc", 1))
+eq("daily title", fmt_date(NOW, "yyyy-MM-dd"), "2026-12-10")
+
+# --- Version history policy (mirror of VersionPolicy) ---
+def should_snapshot(last, prev, new, now):
+    if prev == new or not prev.strip(): return False
+    return True if last is None else now - last >= 300
+eq("first edit keeps a baseline", should_snapshot(None, "old", "new", 1000), True)
+eq("edit within 5 minutes is skipped", should_snapshot(900, "old", "new", 1000), False)
+eq("edit after 5 minutes is kept", should_snapshot(600, "old", "new", 1000), True)
+eq("unchanged text never snapshots", should_snapshot(None, "same", "same", 1000), False)
+eq("empty previous text never snapshots", should_snapshot(None, "  \n", "new", 1000), False)
+def keep(dates, now, maxv=60):
+    order = sorted(range(len(dates)), key=lambda i: -dates[i])
+    kept, days, months = [], set(), set()
+    for i in order:
+        age = now - dates[i]
+        d = dt.datetime.fromtimestamp(dates[i], dt.timezone.utc)
+        if age <= 86400: kept.append(i)
+        elif age <= 30 * 86400:
+            k = (d.year, d.month, d.day)
+            if k not in days: days.add(k); kept.append(i)
+        else:
+            k = (d.year, d.month)
+            if k not in months: months.add(k); kept.append(i)
+    return set(kept[:maxv])
+NOWT = dt.datetime(2026, 12, 10, 12, 0, tzinfo=dt.timezone.utc).timestamp()
+H = 3600
+ds = [NOWT - 1 * H, NOWT - 2 * H, NOWT - 3 * H,                 # recent: all kept
+      NOWT - 30 * H, NOWT - 31 * H,                             # same earlier day: newest only
+      NOWT - 40 * 86400, NOWT - 41 * 86400, NOWT - 80 * 86400]  # months
+eq("recent versions all stay", {0, 1, 2} <= keep(ds, NOWT), True)
+eq("one per day after a day", (3 in keep(ds, NOWT), 4 in keep(ds, NOWT)), (True, False))
+eq("cap at the maximum", len(keep([NOWT - i * 60 for i in range(200)], NOWT)), 60)
+
+# --- Tasks and tags (mirror of TaskExtractor / TagSuggester) ---
+CHK = re.compile(r"^\s*[-*+]\s+\[ \]\s+(.+)$")
+LAB = re.compile(r"^\s*(?:[-*+]\s+)?(?:todo|to do|to-do|action|task)\s*[:\-]\s*(.+)$", re.I)
+PHR = re.compile(r"^\s*(?:[-*+]\s+)?(?:remember to|don't forget to|dont forget to|need to|have to|must|i should|we should)\s+(.+)$", re.I)
+def tasks(text):
+    seen, out = set(), []
+    for line in re.split(r"\r?\n", text):
+        for rx in (CHK, LAB, PHR):
+            m = rx.match(line)
+            if not m: continue
+            t = m.group(1).strip().strip(".;,")
+            if len(t) < 2: break
+            if rx is PHR: t = t[0].upper() + t[1:]
+            if t.lower() not in seen: seen.add(t.lower()); out.append(t)
+            break
+    return out
+eq("tasks from a note", tasks("- [ ] Call Sam\n- [x] Done thing\nTODO: buy milk.\nremember to water plants\nnothing here\n- [ ] call sam"),
+   ["Call Sam", "buy milk", "Water plants"])
+STOP = {"about","above","after","again","also","among","because","been","before","being","between","both","cannot","could","didn","does","doesn","doing","done","down","during","each","even","every","from","have","having","here","into","just","like","make","many","more","most","much","must","need","never","only","other","over","same","should","since","some","still","such","than","that","their","them","then","there","these","they","thing","things","this","those","through","under","until","very","want","were","what","when","where","which","while","will","with","within","without","would","your","http","https","www","todo"}
+def tags(text, existing, limit=5):
+    clean = re.sub(r"https?://\S+", " ", text); clean = re.sub(r"`[^`]*`", " ", clean)
+    words = [w for w in re.split(r"[^A-Za-zÀ-ɏ]+", clean.lower()) if len(w) >= 4]
+    counts = {}
+    for w in words:
+        if w not in STOP: counts[w] = counts.get(w, 0) + 1
+    out = []
+    for t in existing:
+        t = t.lower()
+        if t in counts and t not in out: out.append(t)
+    for w, c in sorted([(w, c) for w, c in counts.items() if c >= 2], key=lambda p: (-p[1], p[0])):
+        if w not in out: out.append(w)
+    return out[:limit]
+eq("tags: repeated words, not stop words or urls", tags("Garden plans: tomato garden beds, tomato seeds. https://garden.example/garden also the", []), ["garden", "tomato"])
+eq("tags: existing tags that appear come first", tags("budget review and one garden note. garden garden", ["budget", "missing"]), ["budget", "garden"])
+
 # --- Which name macOS uses for the Accessibility permission (mirror of PrivacyPane.current) ---
 def pane(major, minor):
     if major < 27: return "accessibility"
@@ -250,4 +424,34 @@ eq("macOS 27.2", pane(27, 2), "deviceControl")
 eq("macOS 27.3", pane(27, 3), "protectionOverride")
 eq("macOS 27.4", pane(27, 4), "protectionOverride")
 eq("macOS 28.0", pane(28, 0), "protectionOverride")
+
+# --- Daily greeting and summary (mirror of BriefWriter) ---
+def part_of_day(h):
+    return "morning" if 5 <= h < 12 else "afternoon" if 12 <= h < 17 else "evening" if 17 <= h < 22 else "night"
+def first_name(full):
+    parts = full.split()
+    return parts[0] if parts else ""
+def greeting(name, part):
+    hello = {"morning": "Good morning", "afternoon": "Good afternoon", "evening": "Good evening", "night": "Burning the midnight oil"}[part]
+    n = first_name(name)
+    return f"{hello}, {n}" if n else hello
+def clean_brief(raw, cap=240):
+    s = raw.strip().split("\n\n")[0].replace("\n", " ")
+    s = s.strip("\"\u201c\u201d'`*").strip()
+    if not s: return None
+    if len(s) > cap:
+        cut = s[:cap]
+        ends = [i for i, c in enumerate(cut) if c in ".!?"]
+        s = cut[:ends[-1] + 1] if ends else cut.rstrip() + "\u2026"
+    return s
+eq("part of day: 4am is night", part_of_day(4), "night")
+eq("part of day: 5am is morning", part_of_day(5), "morning")
+eq("part of day: noon is afternoon", part_of_day(12), "afternoon")
+eq("part of day: 5pm is evening", part_of_day(17), "evening")
+eq("part of day: 10pm is night", part_of_day(22), "night")
+eq("greeting uses first name only", greeting("Anay Patro", "morning"), "Good morning, Anay")
+eq("greeting without a name", greeting("  ", "evening"), "Good evening")
+eq("clean: strips quotes and takes first paragraph", clean_brief("\"Big day ahead!\"\n\nExtra"), "Big day ahead!")
+eq("clean: empty reply is rejected", clean_brief("  \n "), None)
+eq("clean: long reply stops at a sentence", clean_brief("Short one. " + "x" * 300), "Short one.")
 sys.exit(1 if fails else 0)

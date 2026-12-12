@@ -18,7 +18,7 @@ SwiftNote is a macOS menu bar notes app written in Swift (SwiftUI + AppKit). Sou
 - Shell scripts: `bash -n <script>`. Signing lookup: `./tools/test-signing.sh`.
 
 ## Conventions
-- Swift 5 language mode, deployment target macOS 14. Wrap anything newer in `#available` or `#if canImport(...)` (see `AI.swift`).
+- Swift 5 language mode, deployment target macOS 27. Wrap optional frameworks in `#if canImport(...)` (see `AI.swift`); `#available` checks for macOS 26 and earlier are no longer needed.
 - UI types that touch settings or notes are `@MainActor`.
 - Settings are computed properties on `AppSettings` using `get("key", default)` and `put("key", value)`. Add the property in `Settings.swift`, then a row in `AdvancedSettings.swift`.
 - Match the existing look: `SoftButtonStyle`, `SettingsGroup`, `ToggleRow`. Use `ToastCenter.shared.show(...)` for short messages.
@@ -32,3 +32,9 @@ SwiftNote is a macOS menu bar notes app written in Swift (SwiftUI + AppKit). Sou
 ## Things not to do
 - Don't commit `.sparkle/` (it holds the private signing key), `dist/` or `build.log`.
 - Don't add the App Groups entitlement to `SwiftNote/SwiftNote.entitlements`. Ad-hoc signed builds refuse to launch with it. Widgets use their own generated entitlements.
+
+## v1.5 layout notes
+- Pure-Foundation logic lives in `StringExtras`, `NoteLinks`, `Templates`, `VersionPolicy`, `NoteInsights`, `MarkdownCore`, `FolderSyncPlanner` and `DailyBriefCore`. They are compiled by `Package.swift` for `swift test`; keep them free of AppKit/SwiftUI. Mirror changes in `tools/test-logic.py`.
+- App side: `NoteSupport` (links, daily note), `NoteLock`, `VersionHistory`, `Attachments`, `NoteTools`, `DailyBrief` (greeting card).
+- Register new Swift files with `python3 tools/add-swift-file.py SwiftNote/File.swift`.
+- Minimum macOS is 27.0, so don't add `#available(macOS 27…)` checks.

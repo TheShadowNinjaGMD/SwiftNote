@@ -10,51 +10,6 @@ import Foundation
 import AppKit
 import CryptoKit
 
-// MARK: - The decision rules (no files, no UI, so they are easy to test)
-enum FolderSyncAction: Equatable {
-    case writeFile      // the app's copy is newer or the file is missing
-    case pullFile       // the file is newer
-    case addLocal       // a file the app doesn't have yet
-    case deleteFile     // deleted in the app since the last sync
-    case deleteLocal    // deleted in the folder since the last sync
-    case nothing
-}
-
-enum FolderSyncPlanner {
-    /// Edits closer together than this count as the same edit (file times lose some precision).
-    static let tolerance: TimeInterval = 1.0
-
-    /// `local` and `files` map an id to its last edit time. `known` is what the last sync left behind.
-    static func plan(local: [String: Date], files: [String: Date], known: [String: Date]) -> [String: FolderSyncAction] {
-        var out: [String: FolderSyncAction] = [:]
-        for id in Set(local.keys).union(files.keys) {
-            switch (local[id], files[id], known[id]) {
-            case let (l?, f?, _):
-                if f.timeIntervalSince(l) > tolerance { out[id] = .pullFile }
-                else if l.timeIntervalSince(f) > tolerance { out[id] = .writeFile }
-                else { out[id] = .nothing }
-            case let (l?, nil, k?):
-                // Was synced before, and the file is gone. Delete the note only if it wasn't edited since.
-                out[id] = l.timeIntervalSince(k) <= tolerance ? .deleteLocal : .writeFile
-            case (_?, nil, nil):
-                out[id] = .writeFile
-            case let (nil, f?, k?):
-                out[id] = f.timeIntervalSince(k) <= tolerance ? .deleteFile : .addLocal
-            case (nil, _?, nil):
-                out[id] = .addLocal
-            default:
-                break
-            }
-        }
-        return out
-    }
-
-    /// True when so many notes would be deleted at once that something is probably wrong (a folder that didn't load).
-    static func looksLikeMassDelete(deleting: Int, tracked: Int) -> Bool {
-        deleting >= 3 && deleting * 2 > tracked
-    }
-}
-
 // MARK: - The syncer
 @MainActor
 final class FolderSync: ObservableObject {
@@ -62,6 +17,33 @@ final class FolderSync: ObservableObject {
     static let quickID = "quick-note"
 
     @Published private(set) var status = "Off"
+    /// The last things sync did, newest first. Shown in Settings ▸ Backup & Saves ▸ Sync log.
+    @Published private(set) var log: [LogLine] = FolderSync.loadLog()
+
+    struct LogLine: Codable, Identifiable, Equatable {
+        var id = UUID()
+        var date: Date
+        var text: String
+    }
+    private static var logFile: URL { AppPaths.appSupport.appendingPathComponent("foldersync-log.json") }
+    private static func loadLog() -> [LogLine] {
+        guard let data = try? Data(contentsOf: logFile) else { return [] }
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        return (try? decoder.decode([LogLine].self, from: data)) ?? []
+    }
+    private func record(_ lines: [String]) {
+        guard !lines.isEmpty else { return }
+        let now = Date()
+        log = Array((lines.reversed().map { LogLine(date: now, text: $0) } + log).prefix(200))
+        let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601
+        if let data = try? encoder.encode(log) { try? data.write(to: Self.logFile, options: .atomic) }
+    }
+    func clearLog() { log = []; try? FileManager.default.removeItem(at: Self.logFile) }
+    private func title(of id: String) -> String {
+        if id == Self.quickID { return "Quick Note" }
+        guard let uuid = UUID(uuidString: id), let n = NoteManager.shared.note(uuid) else { return "a note" }
+        return "“\(n.title)”"
+    }
 
     private struct Entry: Codable { var modified: Date; var hash: String }
     private struct Saved: Codable { var entries: [String: Entry] = [:] }
@@ -117,8 +99,11 @@ final class FolderSync: ObservableObject {
         }
         let manager = NoteManager.shared
 
-        // 1. Read the folder. Files iCloud hasn't downloaded show up as hidden ".name.md.icloud" placeholders: ask for them and move on.
+        // 1. Read the folder. Files iCloud hasn't downloaded show up as hidden ".name.md.icloud" placeholders, and newer
+        //    macOS keeps "dataless" files under their real names. Ask for them and move on. A file that is empty or was
+        //    written a second ago may still be arriving, so it waits for the next pass too.
         var pending = 0
+        var lines: [String] = []
         var items: [String: FileItem] = [:]
         var extras: [FileItem] = []          // a second file with an id already seen (an iCloud conflict copy)
         var adopt: [URL: ParsedMarkdownNote] = [:]   // files with no id yet
@@ -131,9 +116,17 @@ final class FolderSync: ObservableObject {
             }
             guard !name.hasPrefix("."), name.lowercased().hasSuffix(".md") else { continue }
             let url = folder.appendingPathComponent(name)
-            guard let text = try? String(contentsOf: url, encoding: .utf8) else { continue }
+            let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey]
+            let values = try? url.resourceValues(forKeys: keys)
+            if values?.isUbiquitousItem == true, let downloading = values?.ubiquitousItemDownloadingStatus, downloading != .current {
+                try? fm.startDownloadingUbiquitousItem(at: url)
+                pending += 1
+                continue
+            }
+            let mtime = values?.contentModificationDate ?? Date()
+            guard FolderSyncPlanner.isSettled(modified: mtime, size: values?.fileSize ?? 0, now: Date()) else { pending += 1; continue }
+            guard let text = try? String(contentsOf: url, encoding: .utf8) else { pending += 1; continue }
             let parsed = MarkdownNotes.parse(fileName: name, contents: text)
-            let mtime = (try? fm.attributesOfItem(atPath: url.path)[.modificationDate] as? Date) ?? Date()
             guard let id = parsed.id, !id.isEmpty else { adopt[url] = parsed; continue }
             let item = FileItem(url: url, parsed: parsed, modified: parsed.modified ?? mtime, id: id)
             if let first = items[id] {
@@ -144,12 +137,14 @@ final class FolderSync: ObservableObject {
         }
 
         // 2. Files with no id and conflict copies become new notes, and get an id written into them.
-        for (url, parsed) in adopt { adoptFile(url, parsed, title: parsed.title, into: &items) }
-        for extra in extras { adoptFile(extra.url, extra.parsed, title: extra.parsed.title + " (conflict)", into: &items) }
+        for (url, parsed) in adopt { adoptFile(url, parsed, title: parsed.title, into: &items); lines.append("Added a note from the file \(url.lastPathComponent)") }
+        for extra in extras { adoptFile(extra.url, extra.parsed, title: extra.parsed.title + " (conflict)", into: &items); lines.append("Kept a conflict copy: \(extra.url.lastPathComponent)") }
 
         // 3. Decide.
+        // Locked notes never become plain files. Locking a note moves its old file to the Trash.
+        let shareable = manager.shareableNotes
         var local: [String: Date] = [:]
-        for n in manager.notes {
+        for n in shareable {
             var date = n.modifiedDate
             // A pin, tag or colour change doesn't touch modifiedDate. Notice it by its content and bump the date.
             if let entry = saved.entries[n.id.uuidString], entry.hash != Self.hash(of: n), abs(entry.modified.timeIntervalSince(date)) <= FolderSyncPlanner.tolerance,
@@ -163,11 +158,12 @@ final class FolderSync: ObservableObject {
         var fileTimes: [String: Date] = [:]
         for (id, item) in items { fileTimes[id] = item.modified }
         let known = saved.entries.mapValues { $0.modified }
-        let actions = FolderSyncPlanner.plan(local: local, files: fileTimes, known: known)
+        let actions = FolderSyncPlanner.plan(local: local, files: fileTimes, known: known, someFilesUnread: pending > 0)
 
         let deleting = actions.values.filter { $0 == .deleteLocal || $0 == .deleteFile }.count
         if FolderSyncPlanner.looksLikeMassDelete(deleting: deleting, tracked: saved.entries.count) {
             status = "Paused: \(deleting) notes would be deleted at once. Check the Sync folder, then press Sync now."
+            record(["Paused: \(deleting) notes would have been deleted at once"])
             if manual { ToastCenter.shared.show("Sync paused: that would delete \(deleting) notes") }
             return
         }
@@ -180,13 +176,18 @@ final class FolderSync: ObservableObject {
             case .nothing: break
             case .writeFile:
                 writeFile(id: id, existing: items[id]?.url, taken: &taken); changed += 1
+                lines.append("Wrote \(title(of: id)) to the folder")
             case .pullFile:
-                if let item = items[id] { pull(item); changed += 1 }
+                if let item = items[id] { lines.append("Updated \(item.parsed.title.isEmpty ? "a note" : "“\(item.parsed.title)”") from its file"); pull(item); changed += 1 }
             case .addLocal:
-                if let item = items[id] { pull(item); changed += 1 }
+                if let item = items[id] { pull(item); changed += 1; lines.append("Added “\(item.parsed.title)” from the folder") }
             case .deleteFile:
-                if let item = items[id] { try? fm.trashItem(at: item.url, resultingItemURL: nil); saved.entries[id] = nil; changed += 1 }
+                if let item = items[id] {
+                    try? fm.trashItem(at: item.url, resultingItemURL: nil); saved.entries[id] = nil; changed += 1
+                    lines.append("Moved the file for “\(item.parsed.title)” to the Trash (note deleted or locked)")
+                }
             case .deleteLocal:
+                lines.append("Deleted \(title(of: id)) because its file was removed")
                 if id != Self.quickID, let uuid = UUID(uuidString: id) { manager.deleteNote(uuid) }
                 saved.entries[id] = nil
                 changed += 1
@@ -194,11 +195,13 @@ final class FolderSync: ObservableObject {
         }
 
         // 5. Remember what both sides look like now.
-        for n in manager.notes { saved.entries[n.id.uuidString] = Entry(modified: n.modifiedDate, hash: Self.hash(of: n)) }
+        for n in manager.shareableNotes { saved.entries[n.id.uuidString] = Entry(modified: n.modifiedDate, hash: Self.hash(of: n)) }
         if !manager.noteText.trimmed().isEmpty { saved.entries[Self.quickID] = Entry(modified: quickModified(), hash: Self.sha(manager.noteText)) }
-        let alive = Set(manager.notes.map { $0.id.uuidString }).union([Self.quickID])
+        let alive = Set(manager.shareableNotes.map { $0.id.uuidString }).union([Self.quickID])
         for id in Array(saved.entries.keys) where !alive.contains(id) && items[id] == nil { saved.entries[id] = nil }
         persist()
+        if pending > 0 { lines.append("Waiting for \(pending) file\(pending == 1 ? "" : "s") that \(pending == 1 ? "is" : "are") still downloading or being saved") }
+        record(lines)
         if changed > 0 { manager.writeNow() }
 
         let time = Date().formatted(date: .omitted, time: .shortened)
@@ -255,6 +258,8 @@ final class FolderSync: ObservableObject {
         }
         guard let uuid = UUID(uuidString: item.id) else { return }
         if let i = manager.notes.firstIndex(where: { $0.id == uuid }) {
+            // Keep what the sync is about to overwrite, so a bad sync can be undone from Version history.
+            VersionStore.shared.snapshot(id: uuid, title: manager.notes[i].title, text: manager.notes[i].text, reason: "Before sync")
             manager.notes[i].title = p.title
             manager.notes[i].text = p.text
             manager.notes[i].tags = p.tags

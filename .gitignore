@@ -11,3 +11,7 @@ xcuserdata/
 Widgets/build/
 SwiftNoteWidgets.xcodeproj/
 .team-id
+
+# SwiftPM test build
+.build/
+.swiftpm/

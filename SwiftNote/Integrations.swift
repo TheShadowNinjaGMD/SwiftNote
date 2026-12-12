@@ -45,7 +45,12 @@ enum Integrations {
     /// Opens the manager when the user picks a note in Spotlight.
     static func handle(activity: NSUserActivity) -> Bool {
         guard activity.activityType == CSSearchableItemActionType else { return false }
-        Windows.manager.show()
+        // Open the note that was picked, not just the window.
+        if let raw = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String, let id = UUID(uuidString: raw) {
+            NoteManager.shared.openNote(id: id)
+        } else {
+            Windows.manager.show()
+        }
         return true
     }
 
@@ -86,7 +91,7 @@ enum Integrations {
     static func reindexSpotlight() {
         indexTask?.cancel()
         let enabled = AppSettings.shared.spotlightIndexing
-        let notes = NoteManager.shared.notes
+        let notes = NoteManager.shared.shareableNotes   // locked notes stay out of Spotlight
         indexTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             guard !Task.isCancelled else { return }
@@ -152,6 +157,110 @@ struct ReadQuickNoteIntent: AppIntent {
     }
 }
 
+// MARK: - Notes as Shortcuts and Siri entities
+/// A sticky note, as Shortcuts sees it. Locked notes are never offered.
+struct NoteEntity: AppEntity {
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Note")
+    static let defaultQuery = NoteEntityQuery()
+
+    var id: UUID
+
+    @Property(title: "Title")
+    var title: String
+
+    init(id: UUID, title: String) {
+        self.id = id
+        self.title = title
+    }
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: LocalizedStringResource(stringLiteral: title.isEmpty ? "Untitled" : title))
+    }
+}
+
+struct NoteEntityQuery: EntityStringQuery {
+    @MainActor
+    private func entities(from notes: [StickyNote]) -> [NoteEntity] {
+        notes.filter { !$0.locked }.map { NoteEntity(id: $0.id, title: $0.title) }
+    }
+
+    @MainActor
+    func entities(for identifiers: [UUID]) async throws -> [NoteEntity] {
+        entities(from: NoteManager.shared.notes.filter { identifiers.contains($0.id) })
+    }
+
+    @MainActor
+    func entities(matching string: String) async throws -> [NoteEntity] {
+        let q = NoteLinks.key(string)
+        return entities(from: NoteManager.shared.sortedNotes.filter { NoteLinks.key($0.title).contains(q) })
+    }
+
+    @MainActor
+    func suggestedEntities() async throws -> [NoteEntity] {
+        Array(entities(from: NoteManager.shared.sortedNotes).prefix(10))
+    }
+}
+
+struct AppendToNoteIntent: AppIntent {
+    static let title: LocalizedStringResource = "Add to a Note"
+    static let description = IntentDescription("Adds a line of text to the end of one of your SwiftNote notes.")
+
+    @Parameter(title: "Note")
+    var note: NoteEntity
+
+    @Parameter(title: "Text")
+    var text: String
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        let manager = NoteManager.shared
+        guard let current = manager.note(note.id), !current.locked else {
+            throw IntentError.message("That note is locked or no longer exists.")
+        }
+        let separator = current.text.isEmpty || current.text.hasSuffix("\n") ? "" : "\n"
+        manager.updateNote(note.id, text: current.text + separator + text)
+        manager.writeNow()
+        return .result()
+    }
+}
+
+struct GetNoteTextIntent: AppIntent {
+    static let title: LocalizedStringResource = "Get Note Text"
+    static let description = IntentDescription("Returns the text of one of your SwiftNote notes.")
+
+    @Parameter(title: "Note")
+    var note: NoteEntity
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        guard let current = NoteManager.shared.note(note.id), !current.locked else {
+            throw IntentError.message("That note is locked or no longer exists.")
+        }
+        return .result(value: current.text)
+    }
+}
+
+struct OpenDailyNoteIntent: AppIntent {
+    static let title: LocalizedStringResource = "Open Today's Note"
+    static let description = IntentDescription("Opens today's note in SwiftNote, making it from your daily template the first time.")
+    static let openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        NoteManager.shared.openDailyNote()
+        return .result()
+    }
+}
+
+enum IntentError: Error, CustomLocalizedStringResourceConvertible {
+    case message(String)
+    var localizedStringResource: LocalizedStringResource {
+        switch self {
+        case .message(let text): return LocalizedStringResource(stringLiteral: text)
+        }
+    }
+}
+
 struct SwiftNoteShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: AddToQuickNoteIntent(),
@@ -163,5 +272,11 @@ struct SwiftNoteShortcuts: AppShortcutsProvider {
         AppShortcut(intent: ReadQuickNoteIntent(),
                     phrases: ["Read my \(.applicationName) quick note"],
                     shortTitle: "Read Quick Note", systemImageName: "text.alignleft")
+        AppShortcut(intent: OpenDailyNoteIntent(),
+                    phrases: ["Open today's note in \(.applicationName)", "Open my \(.applicationName) daily note"],
+                    shortTitle: "Today's Note", systemImageName: "sun.max")
+        AppShortcut(intent: AppendToNoteIntent(),
+                    phrases: ["Add to a note in \(.applicationName)"],
+                    shortTitle: "Add to a Note", systemImageName: "text.append")
     }
 }

@@ -1,6 +1,6 @@
 # SwiftNote: full reference
 
-SwiftNote is a free, open-source quick-note app for macOS that lives in the menu bar. Version 1.4.4. Source: https://github.com/TheShadowNinjaGMD/SwiftNote. Website: https://theshadowninjagmd.github.io/SwiftNote/. Author: Anay Patro.
+SwiftNote is a free, open-source quick-note app for macOS that lives in the menu bar. Version 1.5.0. Source: https://github.com/TheShadowNinjaGMD/SwiftNote. Website: https://theshadowninjagmd.github.io/SwiftNote/. Author: Anay Patro.
 
 ## In one paragraph
 Click the menu bar icon (or press a global shortcut) to open a note from any app. Write in live Markdown, dictate with your voice, pin sticky notes to the desktop, send a note to Calendar or Reminders, and get on-device writing help from Apple Intelligence. Notes are plain files on your Mac. There is no account and no analytics.
@@ -21,13 +21,13 @@ Click the menu bar icon (or press a global shortcut) to open a note from any app
 
 ## Install
 - Homebrew: `brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote` (or `brew tap TheShadowNinjaGMD/swiftnote` then `brew install --cask swiftnote`)
-- curl: `curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash` (options: `--version 1.4.4`, `--uninstall`, `--no-open`)
+- curl: `curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash` (options: `--version 1.5.0`, `--uninstall`, `--no-open`)
 - Manual: download the .dmg or .zip from https://github.com/TheShadowNinjaGMD/SwiftNote/releases/latest and drag SwiftNote.app into Applications
 - Update: `brew upgrade --cask swiftnote`, or let the app update itself (Sparkle)
 - Uninstall: `brew uninstall --cask swiftnote` (add `--zap` to remove settings). Notes are never deleted.
 
 ## Requirements
-macOS 14 Sonoma or later. Liquid Glass design and Apple Intelligence features need macOS 26. Widgets and Control Center controls are an opt-in build that needs an Apple Developer team to sign (see BUILDING.md).
+macOS 27 or later. Apple Intelligence features need a Mac that supports them. Widgets and Control Center controls are an opt-in build that needs an Apple Developer team to sign (see BUILDING.md).
 
 ## Where your data lives
 - `~/Library/Application Support/SwiftNote/`: primary notes storage (plain files)
@@ -53,7 +53,7 @@ Yes. SwiftNote is free with no account, no subscription and no ads. The source c
 With Homebrew, run: brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote. With curl, run: curl -fsSL https://theshadowninjagmd.github.io/SwiftNote/install.sh | bash. Or download the .dmg or .zip from the latest GitHub release and drag SwiftNote into Applications.
 
 ### Which Macs does SwiftNote support?
-SwiftNote needs macOS 14 Sonoma or later and runs natively on Apple silicon and Intel Macs. The Liquid Glass look needs macOS 26, and Apple Intelligence features need macOS 26 on a Mac that supports them.
+SwiftNote needs macOS 27 or later and runs natively on Apple silicon and Intel Macs. Apple Intelligence features need a Mac that supports them.
 
 ### Does SwiftNote work offline, and what does it do with my notes?
 SwiftNote works fully offline. Notes are plain files stored on your Mac, with an automatic mirror in a folder on your Desktop. It has no analytics and no account. It only goes online to check for app updates and, if you choose, to download a Whisper dictation model.

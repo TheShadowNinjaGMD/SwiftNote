@@ -20,7 +20,7 @@
   <a href="https://github.com/TheShadowNinjaGMD/SwiftNote/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/TheShadowNinjaGMD/SwiftNote?style=flat-square"></a>
   <a href="https://github.com/TheShadowNinjaGMD/SwiftNote/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/TheShadowNinjaGMD/SwiftNote?style=flat-square"></a>
   <a href="https://github.com/TheShadowNinjaGMD/SwiftNote/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/TheShadowNinjaGMD/SwiftNote/total?style=flat-square"></a>
-  <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-blue?style=flat-square">
+  <img alt="macOS 27 or later" src="https://img.shields.io/badge/macOS-27%2B-blue?style=flat-square">
   <img alt="Swift" src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-orange?style=flat-square">
 </p>
 
@@ -58,7 +58,9 @@
 - **iCloud sync** (CloudKit, optional): keep notes in step between your Macs through your own private iCloud database. It needs a build signed by a paid Apple Developer Program team; see [BUILDING.md](BUILDING.md).
 - **Clip a page:** press ⌃⌥B to add the title and link of the page open in Safari, Chrome, Brave, Edge or Arc to your quick note as a Markdown link. macOS asks once to let SwiftNote control the browser.
 - **Plain Markdown, no lock-in:** export every note as its own `.md` file with tags in front matter, or import `.md` and `.txt` files and folders (Obsidian vaults work). Search the Manager with ⌘F, including `#tags`.
-- **macOS 27 ready:** the setup tour names the permission the way your Mac does: Accessibility (macOS 14 to 26), Device Control and Data Access (27.0 to 27.2), or System & App Protection Override (27.3 and later), with steps for each.
+- **Daily greeting:** the Manager window opens with a short, playful hello and summary of your day, written on-device by Apple Intelligence (or built from your notes and calendar without it).
+- **Notes that connect:** `[[note links]]` with backlinks, a daily note, templates, version history, Touch ID locks, attachments, and Siri and Shortcuts actions.
+- **macOS 27 ready:** the setup tour names the permission the way your Mac does: Device Control and Data Access (27.0 to 27.2) or System & App Protection Override (27.3 and later), with steps for each.
 - **Capture selected text:** select text in any app and press ⌃⌥C to append it to your quick note. This is the only feature that needs Accessibility access, and the setup tour walks you through it, including dragging SwiftNote into the list.
 - **Widgets and Control Center** (opt-in build) and a **Dictating activity in [Atoll](https://github.com/Ebullioscopic/Atoll)**, which the setup tour can check for you.
 - **Guided setup:** a Raycast-style tour with a sidebar, live permission status, a widget check and an Atoll check.
@@ -69,8 +71,8 @@
 
 ## 💻 Requirements
 
-- macOS 14 (Sonoma) or later
-- macOS 26 for the Liquid Glass look and Apple Intelligence features (everything else works without them)
+- macOS 27 or later
+- Apple Intelligence features need a Mac that supports them (everything else works without them)
 
 ## 📦 Installation
 
@@ -185,3 +187,9 @@ All product names, logos and brands are the property of their respective owners.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Notarising and demo
+
+- `./notarize.sh dist/SwiftNote-<version>.dmg` notarises and staples a build (needs a paid Developer ID and a saved `notarytool` profile). `release.sh` runs it when `NOTARY_PROFILE` is set.
+- `tools/record-demo.sh` records the screen and writes `docs/demo.gif`.
+- `swift test` runs the logic tests in `Tests/`.

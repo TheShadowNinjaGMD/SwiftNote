@@ -115,6 +115,37 @@ final class EventKitManager: ObservableObject {
         }
     }
 
+    /// Today's events and reminders due today, as short lines. Empty when access hasn't been granted (it never asks).
+    func todayAgenda(now: Date = Date(), calendar: Calendar = .current) async -> (events: [String], reminders: [String]) {
+        refreshStatus()
+        let start = calendar.startOfDay(for: now)
+        guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return ([], []) }
+        var events: [String] = []
+        var reminders: [String] = []
+        if calendarAuthStatus == .fullAccess {
+            let predicate = store.predicateForEvents(withStart: now, end: end, calendars: nil)
+            events = store.events(matching: predicate)
+                .filter { !$0.isAllDay || $0.endDate > now }
+                .sorted { $0.startDate < $1.startDate }
+                .map { e in
+                    let title = (e.title ?? "Event").trimmingCharacters(in: .whitespaces)
+                    if e.isAllDay { return title }
+                    let f = DateFormatter(); f.timeStyle = .short; f.dateStyle = .none
+                    return "\(title) at \(f.string(from: e.startDate))"
+                }
+        }
+        if reminderAuthStatus == .fullAccess {
+            let predicate = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: end, calendars: nil)
+            let found: [String] = await withCheckedContinuation { cont in
+                store.fetchReminders(matching: predicate) { items in
+                    cont.resume(returning: (items ?? []).compactMap { $0.title })
+                }
+            }
+            reminders = found
+        }
+        return (events, reminders)
+    }
+
     func requestCalendarAccess() async {
         do { _ = try await store.requestFullAccessToEvents() } catch {}
         refreshStatus()

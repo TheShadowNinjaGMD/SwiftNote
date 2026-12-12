@@ -28,6 +28,20 @@
 		B20000000000000000000012 /* SwiftNoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* SwiftNoteApp.swift */; };
 		B20000000000000000000013 /* UIParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* UIParts.swift */; };
 		B20000000000000000000014 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* Updates.swift */; };
+		B2000000000000000000002E /* DailyBrief.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002E /* DailyBrief.swift */; };
+		B2000000000000000000002D /* DailyBriefCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002D /* DailyBriefCore.swift */; };
+		B2000000000000000000002C /* NoteTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002C /* NoteTools.swift */; };
+		B2000000000000000000002B /* Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002B /* Attachments.swift */; };
+		B2000000000000000000002A /* VersionHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002A /* VersionHistory.swift */; };
+		B20000000000000000000029 /* NoteLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000029 /* NoteLock.swift */; };
+		B20000000000000000000028 /* NoteSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000028 /* NoteSupport.swift */; };
+		B20000000000000000000027 /* FolderSyncPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000027 /* FolderSyncPlanner.swift */; };
+		B20000000000000000000026 /* MarkdownCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000026 /* MarkdownCore.swift */; };
+		B20000000000000000000025 /* NoteInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000025 /* NoteInsights.swift */; };
+		B20000000000000000000024 /* VersionPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000024 /* VersionPolicy.swift */; };
+		B20000000000000000000023 /* Templates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000023 /* Templates.swift */; };
+		B20000000000000000000022 /* NoteLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000022 /* NoteLinks.swift */; };
+		B20000000000000000000021 /* StringExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000021 /* StringExtras.swift */; };
 		B20000000000000000000020 /* FolderSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000020 /* FolderSync.swift */; };
 		B2000000000000000000001F /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001F /* CloudSync.swift */; };
 		B2000000000000000000001E /* BrowserClip.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001E /* BrowserClip.swift */; };
@@ -84,6 +98,20 @@
 		B10000000000000000000012 /* SwiftNoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftNoteApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* UIParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIParts.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+		B1000000000000000000002E /* DailyBrief.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBrief.swift; sourceTree = "<group>"; };
+		B1000000000000000000002D /* DailyBriefCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBriefCore.swift; sourceTree = "<group>"; };
+		B1000000000000000000002C /* NoteTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTools.swift; sourceTree = "<group>"; };
+		B1000000000000000000002B /* Attachments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Attachments.swift; sourceTree = "<group>"; };
+		B1000000000000000000002A /* VersionHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionHistory.swift; sourceTree = "<group>"; };
+		B10000000000000000000029 /* NoteLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteLock.swift; sourceTree = "<group>"; };
+		B10000000000000000000028 /* NoteSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteSupport.swift; sourceTree = "<group>"; };
+		B10000000000000000000027 /* FolderSyncPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSyncPlanner.swift; sourceTree = "<group>"; };
+		B10000000000000000000026 /* MarkdownCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownCore.swift; sourceTree = "<group>"; };
+		B10000000000000000000025 /* NoteInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteInsights.swift; sourceTree = "<group>"; };
+		B10000000000000000000024 /* VersionPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionPolicy.swift; sourceTree = "<group>"; };
+		B10000000000000000000023 /* Templates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Templates.swift; sourceTree = "<group>"; };
+		B10000000000000000000022 /* NoteLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteLinks.swift; sourceTree = "<group>"; };
+		B10000000000000000000021 /* StringExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringExtras.swift; sourceTree = "<group>"; };
 		B10000000000000000000020 /* FolderSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSync.swift; sourceTree = "<group>"; };
 		B1000000000000000000001F /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		B1000000000000000000001E /* BrowserClip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserClip.swift; sourceTree = "<group>"; };
@@ -142,6 +170,20 @@
 				B10000000000000000000012 /* SwiftNoteApp.swift */,
 				B10000000000000000000013 /* UIParts.swift */,
 				B10000000000000000000014 /* Updates.swift */,
+				B1000000000000000000002E /* DailyBrief.swift */,
+				B1000000000000000000002D /* DailyBriefCore.swift */,
+				B1000000000000000000002C /* NoteTools.swift */,
+				B1000000000000000000002B /* Attachments.swift */,
+				B1000000000000000000002A /* VersionHistory.swift */,
+				B10000000000000000000029 /* NoteLock.swift */,
+				B10000000000000000000028 /* NoteSupport.swift */,
+				B10000000000000000000027 /* FolderSyncPlanner.swift */,
+				B10000000000000000000026 /* MarkdownCore.swift */,
+				B10000000000000000000025 /* NoteInsights.swift */,
+				B10000000000000000000024 /* VersionPolicy.swift */,
+				B10000000000000000000023 /* Templates.swift */,
+				B10000000000000000000022 /* NoteLinks.swift */,
+				B10000000000000000000021 /* StringExtras.swift */,
 				B10000000000000000000020 /* FolderSync.swift */,
 				B1000000000000000000001F /* CloudSync.swift */,
 				B1000000000000000000001E /* BrowserClip.swift */,
@@ -248,6 +290,20 @@
 			buildActionMask = 2147483647;
 			files = (
 				B20000000000000000000014 /* Updates.swift in Sources */,
+				B2000000000000000000002E /* DailyBrief.swift in Sources */,
+				B2000000000000000000002D /* DailyBriefCore.swift in Sources */,
+				B2000000000000000000002C /* NoteTools.swift in Sources */,
+				B2000000000000000000002B /* Attachments.swift in Sources */,
+				B2000000000000000000002A /* VersionHistory.swift in Sources */,
+				B20000000000000000000029 /* NoteLock.swift in Sources */,
+				B20000000000000000000028 /* NoteSupport.swift in Sources */,
+				B20000000000000000000027 /* FolderSyncPlanner.swift in Sources */,
+				B20000000000000000000026 /* MarkdownCore.swift in Sources */,
+				B20000000000000000000025 /* NoteInsights.swift in Sources */,
+				B20000000000000000000024 /* VersionPolicy.swift in Sources */,
+				B20000000000000000000023 /* Templates.swift in Sources */,
+				B20000000000000000000022 /* NoteLinks.swift in Sources */,
+				B20000000000000000000021 /* StringExtras.swift in Sources */,
 				B20000000000000000000020 /* FolderSync.swift in Sources */,
 				B2000000000000000000001F /* CloudSync.swift in Sources */,
 				B2000000000000000000001E /* BrowserClip.swift in Sources */,
@@ -300,7 +356,7 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -318,7 +374,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -342,7 +398,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.4.4;
+				MARKETING_VERSION = 1.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -368,7 +424,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.4.4;
+				MARKETING_VERSION = 1.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

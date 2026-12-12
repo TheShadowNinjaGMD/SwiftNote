@@ -78,11 +78,11 @@ struct MainNoteView: View {
             }
             Spacer()
             Button { Windows.help.show() } label: { Image(systemName: "questionmark.circle") }
-                .buttonStyle(IconButtonStyle()).help("Help")
+                .buttonStyle(IconButtonStyle()).help("Help").accessibilityLabel("Help")
             Button { Windows.manager.show() } label: { Image(systemName: "macwindow") }
-                .buttonStyle(IconButtonStyle()).help("Open Manager")
+                .buttonStyle(IconButtonStyle()).help("Open Manager").accessibilityLabel("Open Manager")
             Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
-                .buttonStyle(IconButtonStyle(tint: .red)).help("Quit SwiftNote")
+                .buttonStyle(IconButtonStyle(tint: .red)).help("Quit SwiftNote").accessibilityLabel("Quit SwiftNote")
             Button { settings.panelPinned.toggle() } label: {
                 Image(systemName: settings.panelPinned ? "pin.fill" : "pin")
             }
@@ -181,7 +181,7 @@ struct MainNoteView: View {
             Button { requestClear() } label: { Label("Clear", systemImage: "trash") }
                 .buttonStyle(SoftButtonStyle(tint: .red))
             Button { PanelController.shared.hide() } label: { Image(systemName: "chevron.down") }
-                .buttonStyle(IconButtonStyle()).help("Hide")
+                .buttonStyle(IconButtonStyle()).help("Hide").accessibilityLabel("Hide")
         }
         .labelStyle(.titleAndIcon)
     }

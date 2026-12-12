@@ -31,6 +31,11 @@ mv dist/SwiftNote.dmg "$DMG"
 ZIP="dist/SwiftNote-$VERSION.zip"
 mv dist/SwiftNote.zip "$ZIP"
 
+if [ -n "${NOTARY_PROFILE:-}" ]; then
+  echo "▶︎ Notarising the DMG"
+  ./notarize.sh "$DMG"
+fi
+
 echo "▶︎ Updating the website for $VERSION"
 ./stamp-site.sh "$VERSION"
 ( cd dist && shasum -a 256 "SwiftNote-$VERSION.zip" > "SwiftNote-$VERSION.zip.sha256" )
