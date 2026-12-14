@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1FE5ADFA30CF9C940031208E /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 1FE5ADF930CF9C940031208E /* Sparkle */; };
+		1FE5ADFD30CF9D980031208E /* AtollExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1FE5ADFC30CF9D980031208E /* AtollExtensionKit */; };
 		A1B2C3D4E5F600000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000C /* Assets.xcassets */; };
 		B20000000000000000000001 /* AdvancedSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* AdvancedSettings.swift */; };
 		B20000000000000000000002 /* AppController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* AppController.swift */; };
@@ -28,35 +30,32 @@
 		B20000000000000000000012 /* SwiftNoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* SwiftNoteApp.swift */; };
 		B20000000000000000000013 /* UIParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* UIParts.swift */; };
 		B20000000000000000000014 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* Updates.swift */; };
-		B2000000000000000000002E /* DailyBrief.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002E /* DailyBrief.swift */; };
-		B2000000000000000000002D /* DailyBriefCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002D /* DailyBriefCore.swift */; };
-		B2000000000000000000002C /* NoteTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002C /* NoteTools.swift */; };
-		B2000000000000000000002B /* Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002B /* Attachments.swift */; };
-		B2000000000000000000002A /* VersionHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002A /* VersionHistory.swift */; };
-		B20000000000000000000029 /* NoteLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000029 /* NoteLock.swift */; };
-		B20000000000000000000028 /* NoteSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000028 /* NoteSupport.swift */; };
-		B20000000000000000000027 /* FolderSyncPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000027 /* FolderSyncPlanner.swift */; };
-		B20000000000000000000026 /* MarkdownCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000026 /* MarkdownCore.swift */; };
-		B20000000000000000000025 /* NoteInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000025 /* NoteInsights.swift */; };
-		B20000000000000000000024 /* VersionPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000024 /* VersionPolicy.swift */; };
-		B20000000000000000000023 /* Templates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000023 /* Templates.swift */; };
-		B20000000000000000000022 /* NoteLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000022 /* NoteLinks.swift */; };
-		B20000000000000000000021 /* StringExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000021 /* StringExtras.swift */; };
-		B20000000000000000000020 /* FolderSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000020 /* FolderSync.swift */; };
-		B2000000000000000000001F /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001F /* CloudSync.swift */; };
-		B2000000000000000000001E /* BrowserClip.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001E /* BrowserClip.swift */; };
-		B2000000000000000000001D /* MarkdownPortability.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001D /* MarkdownPortability.swift */; };
-		B2000000000000000000001C /* Accessibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001C /* Accessibility.swift */; };
-		B2000000000000000000001B /* TranscriptFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001B /* TranscriptFormatter.swift */; };
-		B2000000000000000000001A /* DateSniffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001A /* DateSniffer.swift */; };
-		B20000000000000000000019 /* CalendarPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000019 /* CalendarPicker.swift */; };
-		B20000000000000000000018 /* AtollBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000018 /* AtollBridge.swift */; };
-		B20000000000000000000017 /* Integrations.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000017 /* Integrations.swift */; };
-		B20000000000000000000016 /* SharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* SharedSnapshot.swift */; };
 		B20000000000000000000015 /* AI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* AI.swift */; };
-		C10000000000000000000001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* Sparkle */; };
-		C10000000000000000000011 /* Sparkle in Embed Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* Sparkle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		C10000000000000000000009 /* AtollExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000008 /* AtollExtensionKit */; };
+		B20000000000000000000016 /* SharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* SharedSnapshot.swift */; };
+		B20000000000000000000017 /* Integrations.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000017 /* Integrations.swift */; };
+		B20000000000000000000018 /* AtollBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000018 /* AtollBridge.swift */; };
+		B20000000000000000000019 /* CalendarPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000019 /* CalendarPicker.swift */; };
+		B2000000000000000000001A /* DateSniffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001A /* DateSniffer.swift */; };
+		B2000000000000000000001B /* TranscriptFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001B /* TranscriptFormatter.swift */; };
+		B2000000000000000000001C /* Accessibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001C /* Accessibility.swift */; };
+		B2000000000000000000001D /* MarkdownPortability.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001D /* MarkdownPortability.swift */; };
+		B2000000000000000000001E /* BrowserClip.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001E /* BrowserClip.swift */; };
+		B2000000000000000000001F /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001F /* CloudSync.swift */; };
+		B20000000000000000000020 /* FolderSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000020 /* FolderSync.swift */; };
+		B20000000000000000000021 /* StringExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000021 /* StringExtras.swift */; };
+		B20000000000000000000022 /* NoteLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000022 /* NoteLinks.swift */; };
+		B20000000000000000000023 /* Templates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000023 /* Templates.swift */; };
+		B20000000000000000000024 /* VersionPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000024 /* VersionPolicy.swift */; };
+		B20000000000000000000025 /* NoteInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000025 /* NoteInsights.swift */; };
+		B20000000000000000000026 /* MarkdownCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000026 /* MarkdownCore.swift */; };
+		B20000000000000000000027 /* FolderSyncPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000027 /* FolderSyncPlanner.swift */; };
+		B20000000000000000000028 /* NoteSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000028 /* NoteSupport.swift */; };
+		B20000000000000000000029 /* NoteLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000029 /* NoteLock.swift */; };
+		B2000000000000000000002A /* VersionHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002A /* VersionHistory.swift */; };
+		B2000000000000000000002B /* Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002B /* Attachments.swift */; };
+		B2000000000000000000002C /* NoteTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002C /* NoteTools.swift */; };
+		B2000000000000000000002D /* DailyBriefCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002D /* DailyBriefCore.swift */; };
+		B2000000000000000000002E /* DailyBrief.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002E /* DailyBrief.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -66,7 +65,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				C10000000000000000000011 /* Sparkle in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -98,32 +96,32 @@
 		B10000000000000000000012 /* SwiftNoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftNoteApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* UIParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIParts.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
-		B1000000000000000000002E /* DailyBrief.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBrief.swift; sourceTree = "<group>"; };
-		B1000000000000000000002D /* DailyBriefCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBriefCore.swift; sourceTree = "<group>"; };
-		B1000000000000000000002C /* NoteTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTools.swift; sourceTree = "<group>"; };
-		B1000000000000000000002B /* Attachments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Attachments.swift; sourceTree = "<group>"; };
-		B1000000000000000000002A /* VersionHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionHistory.swift; sourceTree = "<group>"; };
-		B10000000000000000000029 /* NoteLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteLock.swift; sourceTree = "<group>"; };
-		B10000000000000000000028 /* NoteSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteSupport.swift; sourceTree = "<group>"; };
-		B10000000000000000000027 /* FolderSyncPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSyncPlanner.swift; sourceTree = "<group>"; };
-		B10000000000000000000026 /* MarkdownCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownCore.swift; sourceTree = "<group>"; };
-		B10000000000000000000025 /* NoteInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteInsights.swift; sourceTree = "<group>"; };
-		B10000000000000000000024 /* VersionPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionPolicy.swift; sourceTree = "<group>"; };
-		B10000000000000000000023 /* Templates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Templates.swift; sourceTree = "<group>"; };
-		B10000000000000000000022 /* NoteLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteLinks.swift; sourceTree = "<group>"; };
-		B10000000000000000000021 /* StringExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringExtras.swift; sourceTree = "<group>"; };
-		B10000000000000000000020 /* FolderSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSync.swift; sourceTree = "<group>"; };
-		B1000000000000000000001F /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
-		B1000000000000000000001E /* BrowserClip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserClip.swift; sourceTree = "<group>"; };
-		B1000000000000000000001D /* MarkdownPortability.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownPortability.swift; sourceTree = "<group>"; };
-		B1000000000000000000001C /* Accessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Accessibility.swift; sourceTree = "<group>"; };
-		B1000000000000000000001B /* TranscriptFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFormatter.swift; sourceTree = "<group>"; };
-		B1000000000000000000001A /* DateSniffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateSniffer.swift; sourceTree = "<group>"; };
-		B10000000000000000000019 /* CalendarPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarPicker.swift; sourceTree = "<group>"; };
-		B10000000000000000000018 /* AtollBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtollBridge.swift; sourceTree = "<group>"; };
-		B10000000000000000000017 /* Integrations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Integrations.swift; sourceTree = "<group>"; };
-		B10000000000000000000016 /* SharedSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedSnapshot.swift; sourceTree = "<group>"; };
 		B10000000000000000000015 /* AI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AI.swift; sourceTree = "<group>"; };
+		B10000000000000000000016 /* SharedSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedSnapshot.swift; sourceTree = "<group>"; };
+		B10000000000000000000017 /* Integrations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Integrations.swift; sourceTree = "<group>"; };
+		B10000000000000000000018 /* AtollBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtollBridge.swift; sourceTree = "<group>"; };
+		B10000000000000000000019 /* CalendarPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarPicker.swift; sourceTree = "<group>"; };
+		B1000000000000000000001A /* DateSniffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateSniffer.swift; sourceTree = "<group>"; };
+		B1000000000000000000001B /* TranscriptFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptFormatter.swift; sourceTree = "<group>"; };
+		B1000000000000000000001C /* Accessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Accessibility.swift; sourceTree = "<group>"; };
+		B1000000000000000000001D /* MarkdownPortability.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownPortability.swift; sourceTree = "<group>"; };
+		B1000000000000000000001E /* BrowserClip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserClip.swift; sourceTree = "<group>"; };
+		B1000000000000000000001F /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
+		B10000000000000000000020 /* FolderSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSync.swift; sourceTree = "<group>"; };
+		B10000000000000000000021 /* StringExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringExtras.swift; sourceTree = "<group>"; };
+		B10000000000000000000022 /* NoteLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteLinks.swift; sourceTree = "<group>"; };
+		B10000000000000000000023 /* Templates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Templates.swift; sourceTree = "<group>"; };
+		B10000000000000000000024 /* VersionPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionPolicy.swift; sourceTree = "<group>"; };
+		B10000000000000000000025 /* NoteInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteInsights.swift; sourceTree = "<group>"; };
+		B10000000000000000000026 /* MarkdownCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownCore.swift; sourceTree = "<group>"; };
+		B10000000000000000000027 /* FolderSyncPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSyncPlanner.swift; sourceTree = "<group>"; };
+		B10000000000000000000028 /* NoteSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteSupport.swift; sourceTree = "<group>"; };
+		B10000000000000000000029 /* NoteLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteLock.swift; sourceTree = "<group>"; };
+		B1000000000000000000002A /* VersionHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionHistory.swift; sourceTree = "<group>"; };
+		B1000000000000000000002B /* Attachments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Attachments.swift; sourceTree = "<group>"; };
+		B1000000000000000000002C /* NoteTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTools.swift; sourceTree = "<group>"; };
+		B1000000000000000000002D /* DailyBriefCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBriefCore.swift; sourceTree = "<group>"; };
+		B1000000000000000000002E /* DailyBrief.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBrief.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -131,8 +129,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C10000000000000000000001 /* Sparkle in Frameworks */,
-				C10000000000000000000009 /* AtollExtensionKit in Frameworks */,
+				1FE5ADFD30CF9D980031208E /* AtollExtensionKit in Frameworks */,
+				1FE5ADFA30CF9C940031208E /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -229,8 +227,8 @@
 			);
 			name = SwiftNote;
 			packageProductDependencies = (
-				C10000000000000000000003 /* Sparkle */,
-				C10000000000000000000008 /* AtollExtensionKit */,
+				1FE5ADF930CF9C940031208E /* Sparkle */,
+				1FE5ADFC30CF9D980031208E /* AtollExtensionKit */,
 			);
 			productName = SwiftNote;
 			productReference = A1B2C3D4E5F600000000000D /* SwiftNote.app */;
@@ -261,8 +259,8 @@
 			);
 			mainGroup = A1B2C3D4E5F6000000000002;
 			packageReferences = (
-				C10000000000000000000005 /* XCRemoteSwiftPackageReference "Sparkle" */,
-				C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */,
+				1FE5ADF830CF9C940031208E /* XCRemoteSwiftPackageReference "Sparkle" */,
+				1FE5ADFB30CF9D980031208E /* XCRemoteSwiftPackageReference "AtollExtensionKit" */,
 			);
 			productRefGroup = A1B2C3D4E5F6000000000004 /* Products */;
 			projectDirPath = "";
@@ -386,14 +384,18 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = SwiftNote/SwiftNote.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202612081420;
+				CURRENT_PROJECT_VERSION = 202612141136;
+				DEVELOPMENT_TEAM = CYC442GQJF;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SwiftNote/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -402,7 +404,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
@@ -412,14 +413,18 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = SwiftNote/SwiftNote.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202612081420;
+				CURRENT_PROJECT_VERSION = 202612141136;
+				DEVELOPMENT_TEAM = CYC442GQJF;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SwiftNote/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -428,7 +433,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
@@ -457,33 +461,33 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		C10000000000000000000005 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+		1FE5ADF830CF9C940031208E /* XCRemoteSwiftPackageReference "Sparkle" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/sparkle-project/Sparkle";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.6.0;
+				minimumVersion = 2.11.0;
 			};
 		};
-		C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */ = {
+		1FE5ADFB30CF9D980031208E /* XCRemoteSwiftPackageReference "AtollExtensionKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ebullioscopic/AtollExtensionKit";
+			repositoryURL = "https://github.com/Ebullioscopic/AtollExtensionKit.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
+				kind = revision;
+				revision = 23d843ef1b715bb0c2b6debca8399ab9cee306d3;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		C10000000000000000000003 /* Sparkle */ = {
+		1FE5ADF930CF9C940031208E /* Sparkle */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C10000000000000000000005 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			package = 1FE5ADF830CF9C940031208E /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
 		};
-		C10000000000000000000008 /* AtollExtensionKit */ = {
+		1FE5ADFC30CF9D980031208E /* AtollExtensionKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */;
+			package = 1FE5ADFB30CF9D980031208E /* XCRemoteSwiftPackageReference "AtollExtensionKit" */;
 			productName = AtollExtensionKit;
 		};
 /* End XCSwiftPackageProductDependency section */
