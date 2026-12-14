@@ -5,10 +5,16 @@
 # so any checkout that downloads LFS files fails. The Swift sources don't need it. Skipping LFS downloads fetches the same
 # revision and leaves a small pointer file in place of the video.
 export GIT_LFS_SKIP_SMUDGE=1
+# The packages are pinned: Sparkle 2.11.0 and AtollExtensionKit at commit 23d843e (see SwiftNote.xcodeproj and Package.resolved).
 
 ensure_git_lfs() {
   if git lfs version >/dev/null 2>&1; then
-    git lfs install --skip-repo >/dev/null 2>&1 || true
+    # Xcode opened from the Dock doesn't see GIT_LFS_SKIP_SMUDGE, so also tell git itself (once, for your user) to skip
+    # downloading LFS files while checking out. Repos you clone later keep small pointer files until you run `git lfs pull`.
+    # To undo it: git lfs install --force
+    if ! git config --global --get filter.lfs.smudge | grep -q -- "--skip"; then
+      git lfs install --skip-smudge >/dev/null 2>&1 && echo "ℹ︎ git-lfs set to skip big-file downloads on checkout (undo with: git lfs install --force)"
+    fi
     return 0
   fi
   echo "▶︎ git-lfs is missing (the AtollExtensionKit package needs it to download)."
@@ -31,7 +37,8 @@ resolve_packages() {
   local project="${1:-SwiftNote.xcodeproj}"
   local derived="${2:-}"
   local extra=()
-  [ -n "$derived" ] && extra=(-derivedDataPath "$derived")
+  # xcodebuild only accepts -derivedDataPath together with a scheme, so name the folder for the packages directly.
+  [ -n "$derived" ] && extra=(-clonedSourcePackagesDirPath "$derived/SourcePackages")
   [ -d "$project" ] || return 0
   command -v xcodebuild >/dev/null 2>&1 || return 0
   # Throw away a half-finished download from an earlier failed attempt.
@@ -39,7 +46,7 @@ resolve_packages() {
   rm -rf "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote*/SourcePackages/checkouts/AtollExtensionKit \
          "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote*/SourcePackages/repositories/AtollExtensionKit-* 2>/dev/null || true
   echo "▶︎ Downloading Swift packages (Sparkle, AtollExtensionKit), skipping the package's broken LFS video…"
-  if xcodebuild -resolvePackageDependencies -project "$project" ${extra[@]+"${extra[@]}"} >/tmp/swiftnote-resolve.log 2>&1; then
+  if xcodebuild -resolvePackageDependencies -project "$project" -scheme SwiftNote ${extra[@]+"${extra[@]}"} >/tmp/swiftnote-resolve.log 2>&1; then
     echo "✅ Packages ready. Xcode will reuse them; if it still shows an error, choose File ▸ Packages ▸ Resolve Package Versions."
   else
     grep -E "error:|Couldn" /tmp/swiftnote-resolve.log | sort -u | head -5

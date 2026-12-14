@@ -23,6 +23,7 @@ let package = Package(
                 "MarkdownCore.swift",
                 "FolderSyncPlanner.swift",
                 "DailyBriefCore.swift",
+                "SharedSnapshot.swift",
             ]
         ),
         .testTarget(

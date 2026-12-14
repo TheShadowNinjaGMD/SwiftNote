@@ -42,6 +42,7 @@ final class DailyBrief: ObservableObject {
                 settings.briefCacheKey = key
                 settings.briefCacheJSON = json
             }
+            Integrations.publish(force: true)   // widgets show the brief too
         }
     }
 

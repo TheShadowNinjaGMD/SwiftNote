@@ -28,7 +28,7 @@ enum Integrations {
 
     // MARK: Links
 
-    /// swiftnote://new, swiftnote://dictate, swiftnote://manager
+    /// swiftnote://new, swiftnote://dictate, swiftnote://manager, swiftnote://daily, swiftnote://note?title=…
     static func handle(_ url: URL) {
         guard url.scheme?.lowercased() == "swiftnote" else { return }
         switch url.host?.lowercased() {
@@ -37,6 +37,10 @@ enum Integrations {
             DictationManager.shared.start()
         case "manager":
             Windows.manager.show()
+        case "daily":
+            NoteManager.shared.openDailyNote()
+        case "note":
+            if !NoteLinkRouter.open(url) { Windows.manager.show() }
         default:
             PanelController.shared.show()
         }
@@ -72,11 +76,30 @@ enum Integrations {
         lastPublish = Date()
         let manager = NoteManager.shared
         let text = manager.noteText.trimmed()
-        SharedStore.save(NoteSnapshot(preview: String(text.prefix(280)),
-                                      words: text.wordCountValue,
-                                      stickies: manager.notes.count,
-                                      secondsInApp: UsageTracker.shared.totalSeconds,
-                                      updated: Date()))
+        // Only unlocked notes go to widgets: a widget can sit on a desktop that other people see.
+        let open = manager.shareableNotes.sorted { $0.modifiedDate > $1.modifiedDate }
+        var tasks: [String] = []
+        for note in open.prefix(40) {
+            tasks += TaskExtractor.extract(from: note.text)
+            if tasks.count >= 12 { break }
+        }
+        func title(_ n: StickyNote) -> String { n.title.trimmed().isEmpty ? "Untitled" : n.title.trimmed() }
+        var snapshot = NoteSnapshot(preview: String(text.prefix(280)),
+                                    words: text.wordCountValue,
+                                    stickies: manager.notes.count,
+                                    secondsInApp: UsageTracker.shared.totalSeconds,
+                                    updated: Date())
+        snapshot.tasks = Array(tasks.prefix(8))
+        snapshot.pinned = open.filter { $0.isPinned }.prefix(6).map(title)
+        snapshot.recent = open.prefix(6).map(title)
+        let settings = AppSettings.shared
+        if settings.dailyBriefEnabled, settings.briefCacheKey == BriefWriter.cacheKey(now: Date()),
+           let data = settings.briefCacheJSON.data(using: .utf8),
+           let brief = try? JSONDecoder().decode(BriefText.self, from: data) {
+            snapshot.greeting = brief.greeting
+            snapshot.summary = brief.summary
+        }
+        SharedStore.save(snapshot)
         #if canImport(WidgetKit)
         WidgetCenter.shared.reloadAllTimelines()
         #endif

@@ -7,10 +7,10 @@ options:
 packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
-    from: 2.6.0
+    from: 2.11.0
   AtollExtensionKit:
-    url: https://github.com/ebullioscopic/AtollExtensionKit
-    from: 1.0.0
+    url: https://github.com/Ebullioscopic/AtollExtensionKit.git
+    revision: 23d843ef1b715bb0c2b6debca8399ab9cee306d3
 schemes:
   SwiftNote:
     build:

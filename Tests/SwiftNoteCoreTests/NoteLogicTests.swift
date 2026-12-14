@@ -277,3 +277,24 @@ final class DailyBriefTests: XCTestCase {
         XCTAssertEqual(BriefWriter.cacheKey(now: date(hour: 9), calendar: cal), BriefWriter.cacheKey(now: date(hour: 10), calendar: cal))
     }
 }
+
+final class SnapshotTests: XCTestCase {
+    func testOlderSnapshotWithoutNewFieldsStillLoads() throws {
+        let old = #"{"preview":"hi","words":2,"stickies":3,"secondsInApp":60,"updated":0}"#
+        let snapshot = try JSONDecoder().decode(NoteSnapshot.self, from: Data(old.utf8))
+        XCTAssertEqual(snapshot.preview, "hi")
+        XCTAssertEqual(snapshot.stickies, 3)
+        XCTAssertTrue(snapshot.tasks.isEmpty)
+        XCTAssertEqual(snapshot.greeting, "")
+    }
+
+    func testRoundTripKeepsListsAndBrief() throws {
+        var snapshot = NoteSnapshot.empty
+        snapshot.tasks = ["Call Sam"]
+        snapshot.pinned = ["Plan"]
+        snapshot.greeting = "Good morning, Sam"
+        snapshot.summary = "A clear day."
+        let back = try JSONDecoder().decode(NoteSnapshot.self, from: JSONEncoder().encode(snapshot))
+        XCTAssertEqual(back, snapshot)
+    }
+}

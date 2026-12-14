@@ -3,7 +3,8 @@ import SwiftUI
 import WidgetKit
 
 //
-//  SwiftNote widgets — a Quick Note widget plus two Control Center controls (macOS 26).
+//  SwiftNote widgets — Quick Note, Tasks, Pinned Notes, Recent Notes, Daily Brief and Writing Stats widgets,
+//  plus three Control Center controls (macOS 26).
 //  Build them with ./add-widgets.sh (see BUILDING.md). Needs an Apple Developer team, because widgets
 //  can only read the app's data through an App Group.
 //
@@ -12,9 +13,15 @@ import WidgetKit
 struct SwiftNoteWidgetBundle: WidgetBundle {
     var body: some Widget {
         QuickNoteWidget()
+        TasksWidget()
+        PinnedNotesWidget()
+        RecentNotesWidget()
+        DailyBriefWidget()
+        StatsWidget()
         if #available(macOS 26.0, *) {
             NewNoteControl()
             DictateControl()
+            TodayNoteControl()
         }
     }
 }
@@ -96,7 +103,237 @@ struct QuickNoteWidget: Widget {
         }
         .configurationDisplayName("Quick Note")
         .description("Your quick note at a glance. Tap to keep writing.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+// MARK: - Shared pieces for the list-style widgets
+
+/// A widget header: an icon, a title, and a link that starts dictation.
+private struct WidgetHeader: View {
+    let title: String
+    let symbol: String
+    var showMic = false
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol).foregroundStyle(.tint)
+            Text(title).font(.headline)
+            Spacer(minLength: 0)
+            if showMic {
+                Link(destination: URL(string: "swiftnote://dictate")!) { Image(systemName: "mic.fill").font(.callout) }
+            }
+        }
+    }
+}
+
+private struct EmptyHint: View {
+    let entry: NoteEntry
+    let message: String
+    var body: some View {
+        Text(entry.configured ? message : "Open SwiftNote to set up this widget.")
+            .font(.callout).foregroundStyle(.secondary)
+    }
+}
+
+private func noteURL(_ title: String) -> URL {
+    var parts = URLComponents()
+    parts.scheme = "swiftnote"
+    parts.host = "note"
+    parts.queryItems = [URLQueryItem(name: "title", value: title)]
+    return parts.url ?? URL(string: "swiftnote://manager")!
+}
+
+private func titleRows(_ titles: [String], symbol: String, limit: Int) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+        ForEach(Array(titles.prefix(limit).enumerated()), id: \.offset) { _, title in
+            Link(destination: noteURL(title)) {
+                HStack(spacing: 6) {
+                    Image(systemName: symbol).font(.caption).foregroundStyle(.tint)
+                    Text(title).font(.callout).lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Tasks
+
+struct TasksWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: NoteEntry
+    var body: some View {
+        let limit = family == .systemSmall ? 3 : (family == .systemMedium ? 4 : 8)
+        VStack(alignment: .leading, spacing: 8) {
+            WidgetHeader(title: "Tasks", symbol: "checklist")
+            if entry.snapshot.tasks.isEmpty {
+                EmptyHint(entry: entry, message: "No open tasks. Write \"- [ ] something\" in a note to see it here.")
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(entry.snapshot.tasks.prefix(limit).enumerated()), id: \.offset) { _, task in
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Image(systemName: "circle").font(.caption).foregroundStyle(.tint)
+                            Text(task).font(.callout).lineLimit(family == .systemSmall ? 1 : 2)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+                if entry.snapshot.tasks.count > limit {
+                    Text("+\(entry.snapshot.tasks.count - limit) more").font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .widgetURL(URL(string: "swiftnote://manager"))
+        .containerBackground(.fill.tertiary, for: .widget)
+    }
+}
+
+struct TasksWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "com.anaypatro.SwiftNote.tasks", provider: NoteProvider()) { TasksWidgetView(entry: $0) }
+            .configurationDisplayName("Tasks")
+            .description("Open tasks from your notes: checkboxes, \"todo:\" lines and \"remember to…\" lines.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+// MARK: - Pinned notes
+
+struct PinnedNotesWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: NoteEntry
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            WidgetHeader(title: "Pinned", symbol: "pin.fill")
+            if entry.snapshot.pinned.isEmpty {
+                EmptyHint(entry: entry, message: "Pin a note in SwiftNote and it shows up here.")
+            } else {
+                titleRows(entry.snapshot.pinned, symbol: "note.text", limit: family == .systemSmall ? 3 : 6)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .widgetURL(URL(string: "swiftnote://manager"))
+        .containerBackground(.fill.tertiary, for: .widget)
+    }
+}
+
+struct PinnedNotesWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "com.anaypatro.SwiftNote.pinned", provider: NoteProvider()) { PinnedNotesWidgetView(entry: $0) }
+            .configurationDisplayName("Pinned Notes")
+            .description("Jump straight into the notes you pinned.")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+// MARK: - Recent notes
+
+struct RecentNotesWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: NoteEntry
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            WidgetHeader(title: "Recent", symbol: "clock", showMic: family != .systemSmall)
+            if entry.snapshot.recent.isEmpty {
+                EmptyHint(entry: entry, message: "Your latest notes show up here.")
+            } else {
+                titleRows(entry.snapshot.recent, symbol: "doc.text", limit: family == .systemSmall ? 3 : 6)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .widgetURL(URL(string: "swiftnote://manager"))
+        .containerBackground(.fill.tertiary, for: .widget)
+    }
+}
+
+struct RecentNotesWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "com.anaypatro.SwiftNote.recent", provider: NoteProvider()) { RecentNotesWidgetView(entry: $0) }
+            .configurationDisplayName("Recent Notes")
+            .description("The notes you edited last, one click away.")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+// MARK: - Daily brief
+
+struct DailyBriefWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: NoteEntry
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "sun.max.fill").foregroundStyle(.tint)
+                Text(entry.snapshot.greeting.isEmpty ? "Today" : entry.snapshot.greeting).font(.headline).lineLimit(1)
+            }
+            if entry.snapshot.summary.isEmpty {
+                EmptyHint(entry: entry, message: "Open SwiftNote to write today's summary.")
+            } else {
+                Text(entry.snapshot.summary).font(.callout).lineLimit(family == .systemSmall ? 5 : 6)
+            }
+            Spacer(minLength: 0)
+            if family != .systemSmall {
+                Link(destination: URL(string: "swiftnote://daily")!) {
+                    Label("Open today's note", systemImage: "sun.max").font(.caption)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .widgetURL(URL(string: "swiftnote://daily"))
+        .containerBackground(.fill.tertiary, for: .widget)
+    }
+}
+
+struct DailyBriefWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "com.anaypatro.SwiftNote.dailyBrief", provider: NoteProvider()) { DailyBriefWidgetView(entry: $0) }
+            .configurationDisplayName("Daily Brief")
+            .description("Your greeting and the short, fun summary of the day.")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+// MARK: - Writing stats
+
+struct StatsWidgetView: View {
+    let entry: NoteEntry
+    private var time: String {
+        let s = entry.snapshot.secondsInApp
+        let h = s / 3600, m = (s % 3600) / 60
+        return h > 0 ? "\(h)h \(m)m" : "\(m)m"
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            WidgetHeader(title: "Your notes", symbol: "chart.bar.fill")
+            HStack(alignment: .top, spacing: 16) {
+                stat(time, "time in app")
+                stat("\(entry.snapshot.words)", "words in quick note")
+                stat("\(entry.snapshot.stickies)", "sticky notes")
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .widgetURL(URL(string: "swiftnote://manager"))
+        .containerBackground(.fill.tertiary, for: .widget)
+    }
+    private func stat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.title2.bold()).minimumScaleFactor(0.6).lineLimit(1)
+            Text(label).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+        }
+    }
+}
+
+struct StatsWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "com.anaypatro.SwiftNote.stats", provider: NoteProvider()) { StatsWidgetView(entry: $0) }
+            .configurationDisplayName("Writing Stats")
+            .description("Time in the app, words and sticky notes at a glance.")
+            .supportedFamilies([.systemMedium])
     }
 }
 
@@ -125,5 +362,18 @@ struct DictateControl: ControlWidget {
         }
         .displayName("Dictate a Note")
         .description("Start dictating into SwiftNote.")
+    }
+}
+
+@available(macOS 26.0, *)
+struct TodayNoteControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.anaypatro.SwiftNote.control.today") {
+            ControlWidgetButton(action: OpenURLIntent(URL(string: "swiftnote://daily")!)) {
+                Label("Today's Note", systemImage: "sun.max")
+            }
+        }
+        .displayName("Today's Note")
+        .description("Open or start today's daily note.")
     }
 }

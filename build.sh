@@ -18,7 +18,7 @@ else
   command -v npx >/dev/null || { echo "npx not found. Install Node 20+ (brew install node), or use DMG_TOOL=brew."; exit 1; }
 fi
 
-OUT="$PWD/dist"; rm -rf "$OUT" build; mkdir -p "$OUT"
+OUT="$PWD/dist"; rm -rf "$OUT"; mkdir -p "$OUT"
 
 # Sign with your Apple Development identity when there is one (free Apple IDs work), otherwise ad hoc.
 if [ -n "$TEAM" ]; then
@@ -32,7 +32,7 @@ fi
 
 echo "▶︎ Building Release app…"
 if ! xcodebuild -project SwiftNote.xcodeproj -scheme SwiftNote -configuration Release \
-  -derivedDataPath build "${SIGN[@]}" build > build.log 2>&1; then
+  -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages "${SIGN[@]}" build > build.log 2>&1; then
   echo "✖︎ Build failed. Errors:"
   grep -E "error:|\*\* BUILD FAILED" build.log | sort -u | head -n 30
   if grep -q "Sparkle-product" build.log; then echo "Hint: in Xcode choose File ▸ Packages ▸ Reset Package Caches, then Product ▸ Clean Build Folder, and run this again."; fi
