@@ -23,7 +23,7 @@ cask "swiftnote" do
   postflight_steps do
     system_command "/usr/bin/xattr",
                    args: ["-dr", "com.apple.quarantine", "#{appdir}/SwiftNote.app"],
-                   sudo: false
+                   must_succeed: false
   end
 
   # Your notes in ~/Library/Application Support/SwiftNote and ~/Desktop/Swiftnote are deliberately left alone.
