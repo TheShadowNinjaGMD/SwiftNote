@@ -1,0 +1,300 @@
+import XCTest
+@testable import SwiftNoteCore
+
+private func target(_ id: Int, _ title: String, _ text: String = "", modified: Double = 0) -> NoteLinkTarget {
+    NoteLinkTarget(id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", id))!, title: title, text: text,
+                   modified: Date(timeIntervalSince1970: modified))
+}
+
+final class NoteLinksTests: XCTestCase {
+    func testExtractFindsTitlesAndLabels() {
+        let refs = NoteLinks.extract(from: "see [[Alpha]] and [[Beta|the beta]].")
+        XCTAssertEqual(refs.map(\.title), ["Alpha", "Beta"])
+        XCTAssertEqual(refs.map(\.label), [nil, "the beta"])
+    }
+
+    func testExtractIgnoresEmptyAndBrokenLinks() {
+        XCTAssertTrue(NoteLinks.extract(from: "[[ ]] [[a[b]] []").isEmpty)
+        XCTAssertEqual(NoteLinks.extract(from: "[[  Spaced  ]]").first?.title, "Spaced")
+    }
+
+    func testKeyIgnoresCaseAndAccents() {
+        XCTAssertEqual(NoteLinks.key("  Café "), NoteLinks.key("cafe"))
+    }
+
+    func testResolvePrefersTheNewestNoteWithTheSameTitle() {
+        let notes = [target(1, "Alpha", modified: 1), target(2, "alpha", modified: 5), target(3, "Gamma", modified: 2)]
+        XCTAssertEqual(NoteLinks.resolve("ALPHA", in: notes), notes[1].id)
+        XCTAssertNil(NoteLinks.resolve("Nope", in: notes))
+    }
+
+    func testRenamingKeepsLabelsAndLeavesOtherLinks() {
+        XCTAssertEqual(NoteLinks.renaming("[[Old]] and [[old|shown]] and [[Other]]", from: "Old", to: "New"),
+                       "[[New]] and [[New|shown]] and [[Other]]")
+        XCTAssertEqual(NoteLinks.renaming("[[Old]]", from: "Old", to: "  "), "[[Old]]")
+        XCTAssertEqual(NoteLinks.renaming("[[Old]]", from: "Old", to: "A|B [x]"), "[[A B x]]")
+    }
+
+    func testBacklinksAreSortedAndExcludeTheNoteItself() {
+        let notes = [target(1, "Target"), target(2, "Zed", "see [[target]]"), target(3, "Ann", "[[Target|here]] too"), target(4, "No", "[[Other]]")]
+        XCTAssertEqual(NoteLinks.backlinks(to: notes[0], in: notes).map(\.title), ["Ann", "Zed"])
+    }
+
+    func testSnippetShowsTextAroundTheLink() {
+        let text = String(repeating: "a", count: 100) + "[[Link]]" + String(repeating: "b", count: 100)
+        let ref = NoteLinks.extract(from: text)[0]
+        let snippet = NoteLinks.snippet(around: ref.range, in: text)
+        XCTAssertTrue(snippet.hasPrefix("…") && snippet.hasSuffix("…") && snippet.contains("[[Link]]"))
+    }
+
+    func testSuggestionsMatchAndSkipTheCurrentNote() {
+        let notes = [target(1, "Garden", modified: 1), target(2, "Gardening tips", modified: 2), target(3, "Taxes", modified: 3)]
+        XCTAssertEqual(NoteLinks.suggestions(prefix: "gard", in: notes, excluding: notes[0].id).map(\.title), ["Gardening tips"])
+        XCTAssertEqual(NoteLinks.suggestions(prefix: "", in: notes).first?.title, "Taxes")
+    }
+}
+
+final class AttachmentRefsTests: XCTestCase {
+    func testMarkdownAndNamesRoundTrip() {
+        let md = AttachmentRefs.markdown(stored: "a1b2c3-My photo.png", original: "My photo.png")
+            + " and " + AttachmentRefs.markdown(stored: "ffffff-notes.pdf", original: "notes.pdf")
+        XCTAssertEqual(md, "![My photo](swiftnote-attachment://a1b2c3-My%20photo.png) and [notes](swiftnote-attachment://ffffff-notes.pdf)")
+        XCTAssertEqual(AttachmentRefs.names(in: md + md), ["a1b2c3-My photo.png", "ffffff-notes.pdf"])
+        XCTAssertEqual(AttachmentRefs.rewrite(md, toFolder: "attachments"),
+                       "![My photo](attachments/a1b2c3-My%20photo.png) and [notes](attachments/ffffff-notes.pdf)")
+    }
+
+    func testStoredNameIsSafe() {
+        XCTAssertEqual(AttachmentRefs.storedName(original: "Q4 (final)/v2.PDF", unique: "abc123"), "abc123-Q4 -final--v2.pdf")
+        XCTAssertTrue(AttachmentRefs.isImage("x.HEIC"))
+        XCTAssertFalse(AttachmentRefs.isImage("x.pdf"))
+    }
+}
+
+final class TemplateTests: XCTestCase {
+    private var calendar: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "UTC")!
+        return c
+    }()
+    private let locale = Locale(identifier: "en_US_POSIX")
+    private var now: Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 8, minute: 52))! }
+
+    func testTokensAreFilled() {
+        let r = TemplateEngine.expand("# {{title}} {{date:yyyy-MM-dd}} {{weekday}}", title: "Plan", now: now, calendar: calendar, locale: locale)
+        XCTAssertEqual(r.text, "# Plan 2026-12-10 Thursday")
+        XCTAssertEqual(r.cursor, 26)
+    }
+
+    func testCursorTokenSetsTheCaret() {
+        let r = TemplateEngine.expand("ab{{cursor}}cd{{cursor}}", title: "t", now: now, calendar: calendar, locale: locale)
+        XCTAssertEqual(r.text, "abcd")
+        XCTAssertEqual(r.cursor, 2)
+    }
+
+    func testUnknownTokensStay() {
+        XCTAssertEqual(TemplateEngine.expand("{{nope}} x", title: "t", now: now, calendar: calendar, locale: locale).text, "{{nope}} x")
+    }
+
+    func testDailyTitleUsesTheFormat() {
+        XCTAssertEqual(TemplateEngine.dailyTitle(now: now, calendar: calendar, locale: locale), "2026-12-10")
+        XCTAssertEqual(TemplateEngine.dailyTitle(now: now, format: "  ", calendar: calendar, locale: locale), "2026-12-10")
+    }
+
+    func testUserTemplatesRoundTripAndOverrideBuiltIns() {
+        let mine = NoteTemplate(id: TemplateEngine.dailyID, name: "Mine", symbol: "star", body: "x")
+        let json = TemplateEngine.encodeUser([mine])
+        XCTAssertEqual(TemplateEngine.decodeUser(json), [mine])
+        let all = TemplateEngine.all(user: [mine])
+        XCTAssertEqual(all.filter { $0.id == TemplateEngine.dailyID }.map(\.name), ["Mine"])
+        XCTAssertEqual(TemplateEngine.decodeUser("not json"), [])
+    }
+
+    func testBuiltInTemplatesExpandWithoutLeftoverTokens() {
+        for template in TemplateEngine.builtIns {
+            let r = TemplateEngine.expand(template.body, title: "T", now: now, calendar: calendar, locale: locale)
+            XCTAssertFalse(r.text.contains("{{"), template.name)
+        }
+    }
+}
+
+final class VersionPolicyTests: XCTestCase {
+    func testSnapshotRules() {
+        let now = Date(timeIntervalSince1970: 1000)
+        XCTAssertTrue(VersionPolicy.shouldSnapshot(lastSnapshot: nil, previousText: "old", newText: "new", now: now))
+        XCTAssertFalse(VersionPolicy.shouldSnapshot(lastSnapshot: Date(timeIntervalSince1970: 900), previousText: "old", newText: "new", now: now))
+        XCTAssertTrue(VersionPolicy.shouldSnapshot(lastSnapshot: Date(timeIntervalSince1970: 600), previousText: "old", newText: "new", now: now))
+        XCTAssertFalse(VersionPolicy.shouldSnapshot(lastSnapshot: nil, previousText: "same", newText: "same", now: now))
+        XCTAssertFalse(VersionPolicy.shouldSnapshot(lastSnapshot: nil, previousText: " \n", newText: "new", now: now))
+    }
+
+    func testPruningKeepsRecentThenOnePerDayThenOnePerMonth() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 12))!
+        let hour: TimeInterval = 3600
+        let dates = [1, 2, 3].map { now.addingTimeInterval(-Double($0) * hour) }
+            + [30, 31].map { now.addingTimeInterval(-Double($0) * hour) }
+            + [40, 41, 80].map { now.addingTimeInterval(-Double($0) * 86_400) }
+        let kept = VersionPolicy.keep(dates, now: now, calendar: calendar)
+        XCTAssertTrue([0, 1, 2].allSatisfy(kept.contains))
+        XCTAssertTrue(kept.contains(3))
+        XCTAssertFalse(kept.contains(4))
+    }
+
+    func testNeverKeepsMoreThanTheMaximum() {
+        let now = Date()
+        let dates = (0..<200).map { now.addingTimeInterval(-Double($0) * 60) }
+        XCTAssertEqual(VersionPolicy.keep(dates, now: now).count, VersionPolicy.maxVersions)
+    }
+
+    func testChangeSummary() {
+        XCTAssertEqual(VersionPolicy.change(from: "a b", to: "a b c d"), "+2 words")
+        XCTAssertEqual(VersionPolicy.change(from: "a b c", to: "a"), "-2 words")
+        XCTAssertEqual(VersionPolicy.change(from: "x", to: "x"), "same")
+    }
+}
+
+final class InsightTests: XCTestCase {
+    func testTasksComeFromCheckboxesLabelsAndPhrases() {
+        let text = "- [ ] Call Sam\n- [x] Done thing\nTODO: buy milk.\nremember to water plants\nnothing here\n- [ ] call sam"
+        XCTAssertEqual(TaskExtractor.extract(from: text), ["Call Sam", "buy milk", "Water plants"])
+    }
+
+    func testTagsPreferExistingThenRepeatedWords() {
+        XCTAssertEqual(TagSuggester.suggest(from: "Garden plans: tomato garden beds, tomato seeds. https://garden.example/garden also the", existing: []),
+                       ["garden", "tomato"])
+        XCTAssertEqual(TagSuggester.suggest(from: "budget review and one garden note. garden garden", existing: ["budget", "missing"]),
+                       ["budget", "garden"])
+    }
+}
+
+final class FolderSyncPlannerTests: XCTestCase {
+    private func d(_ t: Double) -> Date { Date(timeIntervalSince1970: t) }
+
+    func testBasicDecisions() {
+        XCTAssertEqual(FolderSyncPlanner.plan(local: ["a": d(100)], files: ["a": d(100.4)], known: ["a": d(100)])["a"], .nothing)
+        XCTAssertEqual(FolderSyncPlanner.plan(local: ["a": d(100)], files: ["a": d(160)], known: ["a": d(100)])["a"], .pullFile)
+        XCTAssertEqual(FolderSyncPlanner.plan(local: ["a": d(160)], files: ["a": d(100)], known: ["a": d(100)])["a"], .writeFile)
+        XCTAssertEqual(FolderSyncPlanner.plan(local: ["a": d(100)], files: [:], known: ["a": d(100)])["a"], .deleteLocal)
+        XCTAssertEqual(FolderSyncPlanner.plan(local: [:], files: ["a": d(100)], known: ["a": d(100)])["a"], .deleteFile)
+        XCTAssertEqual(FolderSyncPlanner.plan(local: [:], files: ["a": d(100)], known: [:])["a"], .addLocal)
+    }
+
+    func testUnreadFilesAreNeverTreatedAsDeleted() {
+        XCTAssertEqual(FolderSyncPlanner.plan(local: ["a": d(100)], files: [:], known: ["a": d(100)], someFilesUnread: true)["a"], FolderSyncAction.nothing)
+        XCTAssertEqual(FolderSyncPlanner.plan(local: ["a": d(150)], files: [:], known: ["a": d(100)], someFilesUnread: true)["a"], FolderSyncAction.nothing)
+        XCTAssertEqual(FolderSyncPlanner.plan(local: ["b": d(100)], files: [:], known: [:], someFilesUnread: true)["b"], FolderSyncAction.writeFile)
+    }
+
+    func testSettledFiles() {
+        XCTAssertFalse(FolderSyncPlanner.isSettled(modified: d(100), size: 0, now: d(200)))
+        XCTAssertFalse(FolderSyncPlanner.isSettled(modified: d(100), size: 10, now: d(101)))
+        XCTAssertTrue(FolderSyncPlanner.isSettled(modified: d(100), size: 10, now: d(103)))
+    }
+
+    func testMassDeleteGuard() {
+        XCTAssertTrue(FolderSyncPlanner.looksLikeMassDelete(deleting: 3, tracked: 5))
+        XCTAssertFalse(FolderSyncPlanner.looksLikeMassDelete(deleting: 2, tracked: 3))
+    }
+}
+
+final class MarkdownTests: XCTestCase {
+    func testRenderThenParseKeepsEverything() {
+        let when = Date(timeIntervalSince1970: 1_800_000_000)
+        let file = MarkdownNotes.render(title: "Plan: \"big\"", text: "line one\nline two", tags: ["a", "b"], isPinned: true,
+                                        id: "ID-1", modified: when, colorIndex: 3)
+        let parsed = MarkdownNotes.parse(fileName: "x.md", contents: file)
+        XCTAssertEqual(parsed.title, "Plan: \"big\"")
+        XCTAssertEqual(parsed.text.trimmingCharacters(in: .whitespacesAndNewlines), "line one\nline two")
+        XCTAssertEqual(parsed.tags, ["a", "b"])
+        XCTAssertTrue(parsed.isPinned)
+        XCTAssertEqual(parsed.id, "ID-1")
+        XCTAssertEqual(parsed.colorIndex, 3)
+        XCTAssertEqual(parsed.modified?.timeIntervalSince1970 ?? 0, when.timeIntervalSince1970, accuracy: 0.01)
+    }
+
+    func testFileNamesAreSafeAndUnique() {
+        XCTAssertFalse(MarkdownNotes.fileName(for: "a/b:c?").contains("/"))
+        XCTAssertEqual(MarkdownNotes.uniqueName("Note", taken: ["note", "Note 2"]), "Note 3")
+        XCTAssertEqual(MarkdownNotes.uniqueName("Plan", taken: ["Note"]), "Plan")
+    }
+}
+
+final class DailyBriefTests: XCTestCase {
+    private var cal: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "UTC")!
+        return c
+    }
+    private func date(hour: Int) -> Date {
+        cal.date(from: DateComponents(year: 2026, month: 3, day: 4, hour: hour))!
+    }
+
+    func testPartsOfTheDay() {
+        XCTAssertEqual(BriefWriter.partOfDay(hour: 4), .night)
+        XCTAssertEqual(BriefWriter.partOfDay(hour: 5), .morning)
+        XCTAssertEqual(BriefWriter.partOfDay(hour: 12), .afternoon)
+        XCTAssertEqual(BriefWriter.partOfDay(hour: 17), .evening)
+        XCTAssertEqual(BriefWriter.partOfDay(hour: 22), .night)
+    }
+
+    func testGreetingUsesFirstName() {
+        XCTAssertEqual(BriefWriter.greeting(name: "Anay Patro", part: .morning), "Good morning, Anay")
+        XCTAssertEqual(BriefWriter.greeting(name: "  ", part: .evening), "Good evening")
+    }
+
+    func testCleanTrimsAndCaps() {
+        XCTAssertEqual(BriefWriter.clean("\"Big day ahead!\"\n\nExtra"), "Big day ahead!")
+        XCTAssertNil(BriefWriter.clean("  \n "))
+        XCTAssertEqual(BriefWriter.clean("Short one. " + String(repeating: "x", count: 300)), "Short one.")
+    }
+
+    func testFallbackMentionsRealFacts() {
+        let facts = BriefFacts(name: "Sam Lee", now: date(hour: 9), openTasks: ["a", "b"], events: ["Standup at 9:30 AM"], noteCount: 4)
+        let brief = BriefWriter.fallback(facts, calendar: cal)
+        XCTAssertEqual(brief.greeting, "Good morning, Sam")
+        XCTAssertTrue(brief.summary.contains("Standup at 9:30 AM"))
+        XCTAssertTrue(brief.summary.contains("2 open tasks"))
+        XCTAssertFalse(brief.madeByAI)
+    }
+
+    func testFallbackWithNothingIsStillFriendly() {
+        let brief = BriefWriter.fallback(BriefFacts(name: "", now: date(hour: 14)), calendar: cal)
+        XCTAssertFalse(brief.summary.isEmpty)
+        XCTAssertLessThanOrEqual(brief.summary.count, BriefWriter.maxSummary)
+    }
+
+    func testPromptOnlyCarriesGivenFacts() {
+        let prompt = BriefWriter.prompt(BriefFacts(name: "Sam", now: date(hour: 9), openTasks: ["Buy milk"]), calendar: cal)
+        XCTAssertTrue(prompt.contains("Buy milk"))
+        XCTAssertFalse(prompt.contains("Calendar today"))
+        XCTAssertFalse(prompt.contains("Sam"), "the name is added by the app, not sent to the model")
+    }
+
+    func testCacheKeyChangesWithPartOfDay() {
+        XCTAssertNotEqual(BriefWriter.cacheKey(now: date(hour: 9), calendar: cal), BriefWriter.cacheKey(now: date(hour: 15), calendar: cal))
+        XCTAssertEqual(BriefWriter.cacheKey(now: date(hour: 9), calendar: cal), BriefWriter.cacheKey(now: date(hour: 10), calendar: cal))
+    }
+}
+
+final class SnapshotTests: XCTestCase {
+    func testOlderSnapshotWithoutNewFieldsStillLoads() throws {
+        let old = #"{"preview":"hi","words":2,"stickies":3,"secondsInApp":60,"updated":0}"#
+        let snapshot = try JSONDecoder().decode(NoteSnapshot.self, from: Data(old.utf8))
+        XCTAssertEqual(snapshot.preview, "hi")
+        XCTAssertEqual(snapshot.stickies, 3)
+        XCTAssertTrue(snapshot.tasks.isEmpty)
+        XCTAssertEqual(snapshot.greeting, "")
+    }
+
+    func testRoundTripKeepsListsAndBrief() throws {
+        var snapshot = NoteSnapshot.empty
+        snapshot.tasks = ["Call Sam"]
+        snapshot.pinned = ["Plan"]
+        snapshot.greeting = "Good morning, Sam"
+        snapshot.summary = "A clear day."
+        let back = try JSONDecoder().decode(NoteSnapshot.self, from: JSONEncoder().encode(snapshot))
+        XCTAssertEqual(back, snapshot)
+    }
+}
