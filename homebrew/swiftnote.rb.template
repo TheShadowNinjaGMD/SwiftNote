@@ -22,7 +22,7 @@ cask "swiftnote" do
   # SwiftNote isn't notarised yet, so macOS would otherwise refuse to open it the first time.
   postflight_steps do
     system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/SwiftNote.app"],
+                   args: ["-dr", "com.apple.quarantine", "/Applications/SwiftNote.app"],
                    must_succeed: false
   end
 

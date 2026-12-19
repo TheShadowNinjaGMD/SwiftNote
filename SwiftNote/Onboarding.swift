@@ -236,12 +236,10 @@ struct OnboardingView: View {
     private var pageHeader: some View {
         HStack(alignment: .top, spacing: 16) {
             ZStack {
-                Circle().fill(step.tint.opacity(0.45)).frame(width: 96, height: 96).blur(radius: 22)
                 Image(systemName: step.symbol)
                     .font(.system(size: 32, weight: .semibold)).foregroundStyle(.white)
                     .frame(width: 72, height: 72)
                     .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(step.tint.gradient))
-                    .shadow(color: step.tint.opacity(0.5), radius: 12, y: 6)
             }
             .frame(width: 96, height: 80)
             .accessibilityHidden(true)
@@ -724,67 +722,13 @@ private struct DragDemo: View {
     }
 }
 
-// MARK: - Onboarding backdrop: opaque frosted glass with an aurora around the edges
+// MARK: - Onboarding backdrop: calm frosted glass, no glow
 struct OnboardingBackdrop: View {
-    @ObservedObject private var settings = AppSettings.shared
-
-    private struct Blob {
-        let color: Color
-        let anchor: UnitPoint
-        let size: CGFloat
-        let speed: Double
-        let phase: Double
-    }
-
-    private var blobs: [Blob] {
-        [
-            Blob(color: settings.accentColor, anchor: .topLeading, size: 0.80, speed: 0.30, phase: 0.0),
-            Blob(color: Color(red: 0.20, green: 0.85, blue: 0.70), anchor: .topTrailing, size: 0.75, speed: 0.22, phase: 1.7),
-            Blob(color: Color(red: 0.62, green: 0.35, blue: 1.00), anchor: .bottomTrailing, size: 0.80, speed: 0.27, phase: 3.1),
-            Blob(color: Color(red: 1.00, green: 0.40, blue: 0.70), anchor: .bottomLeading, size: 0.70, speed: 0.20, phase: 4.6),
-            Blob(color: Color(red: 0.30, green: 0.65, blue: 1.00), anchor: .top, size: 0.55, speed: 0.35, phase: 2.4),
-            Blob(color: Color(red: 0.40, green: 1.00, blue: 0.55), anchor: .bottom, size: 0.55, speed: 0.25, phase: 5.2)
-        ]
-    }
-
     var body: some View {
         ZStack {
-            // Frosted base, deliberately fairly opaque.
             VisualEffectView(material: .underWindowBackground)
             Color(nsColor: .windowBackgroundColor).opacity(0.72)
-
-            if !GlassSupport.reduceTransparency {
-                TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !settings.animationsEnabled)) { context in
-                    let t = context.date.timeIntervalSinceReferenceDate
-                    GeometryReader { geo in
-                        ZStack {
-                            ForEach(0..<blobs.count, id: \.self) { i in
-                                let b = blobs[i]
-                                let d = min(geo.size.width, geo.size.height) * b.size
-                                let dx = CGFloat(sin(t * b.speed + b.phase)) * geo.size.width * 0.06
-                                let dy = CGFloat(cos(t * b.speed * 0.8 + b.phase)) * geo.size.height * 0.06
-                                Ellipse()
-                                    .fill(b.color.opacity(0.55))
-                                    .frame(width: d * 1.25, height: d)
-                                    .blur(radius: 70)
-                                    .position(point(for: b.anchor, in: geo.size, dx: dx, dy: dy))
-                            }
-                        }
-                        .frame(width: geo.size.width, height: geo.size.height)
-                    }
-                }
-                .opacity(0.55)
-                // Keep the middle calm so text stays readable; the glow lives around the edges.
-                .mask(
-                    RadialGradient(colors: [.black.opacity(0.15), .black], center: .center,
-                                   startRadius: 120, endRadius: 520)
-                )
-            }
         }
         .clipped()
-    }
-
-    private func point(for anchor: UnitPoint, in size: CGSize, dx: CGFloat, dy: CGFloat) -> CGPoint {
-        CGPoint(x: size.width * anchor.x + dx, y: size.height * anchor.y + dy)
     }
 }
