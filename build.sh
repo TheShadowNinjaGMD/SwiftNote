@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 source ./signing.sh
 source ./prereqs.sh
 ensure_git_lfs
+ensure_sparkle
 # Start from a clean build folder: a leftover build from an older project layout can leave Sparkle half-extracted
 # ("The file Sparkle-product couldn't be opened"). Packages are downloaded into the same folder the build uses.
 rm -rf build
@@ -30,12 +31,23 @@ else
   SIGN=(CODE_SIGN_IDENTITY="-" CODE_SIGNING_ALLOWED=YES)
 fi
 
+build_app() {
+  xcodebuild -project SwiftNote.xcodeproj -scheme SwiftNote -configuration Release \
+    -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages "${SIGN[@]}" build > build.log 2>&1
+}
 echo "▶︎ Building Release app…"
-if ! xcodebuild -project SwiftNote.xcodeproj -scheme SwiftNote -configuration Release \
-  -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages "${SIGN[@]}" build > build.log 2>&1; then
+if ! build_app; then
+  # A stale Swift package cache is the usual cause of odd "couldn't be opened" errors. Clear it once and try again.
+  if grep -qE "couldn.t be opened|-product" build.log; then
+    echo "↻ Clearing the Swift package caches and trying once more…"
+    rm -rf "$HOME/Library/Caches/org.swift.swiftpm" "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote-* build
+    resolve_packages SwiftNote.xcodeproj build
+    build_app || true
+  fi
+fi
+if ! grep -q "BUILD SUCCEEDED" build.log; then
   echo "✖︎ Build failed. Errors:"
   grep -E "error:|\*\* BUILD FAILED" build.log | sort -u | head -n 30
-  if grep -q "Sparkle-product" build.log; then echo "Hint: in Xcode choose File ▸ Packages ▸ Reset Package Caches, then Product ▸ Clean Build Folder, and run this again."; fi
   if grep -q "git-lfs" build.log; then echo "Hint: run ./prereqs.sh (installs git-lfs), then try again."; fi
   echo "(full log: $PWD/build.log)"
   exit 1

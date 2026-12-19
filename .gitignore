@@ -15,3 +15,4 @@ SwiftNoteWidgets.xcodeproj/
 # SwiftPM test build
 .build/
 .swiftpm/
+Vendor/

@@ -2,7 +2,7 @@
 # Notarise and staple a SwiftNote build so other Macs open it without the Gatekeeper warning.
 # Needs a paid Apple Developer ID (a free Personal Team can't notarise) and a saved notary profile:
 #   xcrun notarytool store-credentials swiftnote-notary --apple-id you@example.com --team-id TEAMID
-# Usage: ./notarize.sh dist/SwiftNote-1.5.1.dmg      (NOTARY_PROFILE=swiftnote-notary by default)
+# Usage: ./notarize.sh dist/SwiftNote-1.5.2.dmg      (NOTARY_PROFILE=swiftnote-notary by default)
 set -euo pipefail
 cd "$(dirname "$0")"
 

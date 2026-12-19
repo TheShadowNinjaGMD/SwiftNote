@@ -38,3 +38,4 @@ SwiftNote is a macOS menu bar notes app written in Swift (SwiftUI + AppKit). Sou
 - App side: `NoteSupport` (links, daily note), `NoteLock`, `VersionHistory`, `Attachments`, `NoteTools`, `DailyBrief` (greeting card).
 - Register new Swift files with `python3 tools/add-swift-file.py SwiftNote/File.swift`.
 - Minimum macOS is 27.0, so don't add `#available(macOS 27…)` checks.
+- Sparkle is vendored (`Vendor/Sparkle`, downloaded by `prereqs.sh`, git-ignored), not a Swift package. `python3 tools/check-project.py` validates the hand-edited project file.

@@ -5,7 +5,22 @@
 # so any checkout that downloads LFS files fails. The Swift sources don't need it. Skipping LFS downloads fetches the same
 # revision and leaves a small pointer file in place of the video.
 export GIT_LFS_SKIP_SMUDGE=1
-# The packages are pinned: Sparkle 2.11.0 and AtollExtensionKit at commit 23d843e (see SwiftNote.xcodeproj and Package.resolved).
+# AtollExtensionKit is pinned to commit 23d843e (see SwiftNote.xcodeproj and Package.resolved).
+# Sparkle is NOT a Swift package any more: Xcode kept failing on its package product ("Sparkle-product couldn't be opened"),
+# so the official Sparkle.framework is downloaded into Vendor/Sparkle and linked from there.
+SPARKLE_VERSION="${SPARKLE_VERSION:-2.11.0}"
+
+ensure_sparkle() {
+  cd "$(dirname "${BASH_SOURCE[0]}")"
+  if [ -f "Vendor/Sparkle/Sparkle.framework/Versions/Current/Sparkle" ] && [ "$(cat Vendor/Sparkle/.version 2>/dev/null)" = "$SPARKLE_VERSION" ]; then return 0; fi
+  echo "▶︎ Downloading Sparkle $SPARKLE_VERSION…"
+  rm -rf Vendor/Sparkle; mkdir -p Vendor/Sparkle
+  if ! curl -fL "https://github.com/sparkle-project/Sparkle/releases/download/$SPARKLE_VERSION/Sparkle-$SPARKLE_VERSION.tar.xz" | tar -xJ -C Vendor/Sparkle ./Sparkle.framework; then
+    echo "✖︎ Couldn't download Sparkle. Are you online?"; rm -rf Vendor/Sparkle; return 1
+  fi
+  echo "$SPARKLE_VERSION" > Vendor/Sparkle/.version
+  echo "✅ Sparkle $SPARKLE_VERSION ready in Vendor/Sparkle"
+}
 
 ensure_git_lfs() {
   if git lfs version >/dev/null 2>&1; then
@@ -45,7 +60,7 @@ resolve_packages() {
   rm -rf "$HOME/Library/Caches/org.swift.swiftpm/repositories"/AtollExtensionKit-* 2>/dev/null || true
   rm -rf "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote*/SourcePackages/checkouts/AtollExtensionKit \
          "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote*/SourcePackages/repositories/AtollExtensionKit-* 2>/dev/null || true
-  echo "▶︎ Downloading Swift packages (Sparkle, AtollExtensionKit), skipping the package's broken LFS video…"
+  echo "▶︎ Downloading the Swift package (AtollExtensionKit), skipping its broken LFS video…"
   if xcodebuild -resolvePackageDependencies -project "$project" -scheme SwiftNote ${extra[@]+"${extra[@]}"} >/tmp/swiftnote-resolve.log 2>&1; then
     echo "✅ Packages ready. Xcode will reuse them; if it still shows an error, choose File ▸ Packages ▸ Resolve Package Versions."
   else
@@ -55,5 +70,5 @@ resolve_packages() {
   fi
 }
 
-[ "${BASH_SOURCE[0]}" = "$0" ] && { set -euo pipefail; cd "$(dirname "$0")"; ensure_git_lfs && echo "✅ git-lfs ready"; resolve_packages; }
+[ "${BASH_SOURCE[0]}" = "$0" ] && { set -euo pipefail; cd "$(dirname "$0")"; ensure_git_lfs && echo "✅ git-lfs ready"; ensure_sparkle; resolve_packages; }
 true

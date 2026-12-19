@@ -14,7 +14,8 @@ cask "swiftnote" do
 
   # SwiftNote updates itself with Sparkle.
   auto_updates true
-  depends_on macos: :sonoma
+  # SwiftNote needs macOS 27; Homebrew only knows release names up to the one it ships with, so this is the closest floor.
+  depends_on macos: :tahoe
 
   app "SwiftNote.app"
 
