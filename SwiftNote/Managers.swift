@@ -23,7 +23,7 @@ final class ToastCenter: ObservableObject {
         task?.cancel()
         let duration = seconds ?? AppSettings.shared.toastSeconds
         task = Task {
-            try? await Task.sleep(nanoseconds: UInt64(max(0.5, duration) * 1_000_000_000))
+            try? await Task.sleep(for: .seconds(max(0.5, duration)))
             if !Task.isCancelled { self.message = nil }
         }
     }

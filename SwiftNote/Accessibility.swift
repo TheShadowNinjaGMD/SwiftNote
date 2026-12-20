@@ -317,7 +317,7 @@ private struct DragInView: View {
         .onChange(of: watcher.isOn) { _, on in
             guard on else { return }
             Task {
-                try? await Task.sleep(nanoseconds: 1_800_000_000)
+                try? await Task.sleep(for: .milliseconds(1800))
                 onClose()   // also brings SwiftNote forward, so the setup page shows its tick
             }
         }
@@ -382,7 +382,7 @@ private struct GuideCardView: View {
         .onChange(of: watcher.isOn) { _, on in
             guard on else { return }
             Task {
-                try? await Task.sleep(nanoseconds: 1_800_000_000)
+                try? await Task.sleep(for: .milliseconds(1800))
                 onClose()
             }
         }
@@ -435,7 +435,7 @@ enum SelectionCapture {
         Task { @MainActor in
             // Apps take a moment to answer ⌘C. Wait up to about 0.6 s for the clipboard to change.
             for _ in 0..<10 {
-                try? await Task.sleep(nanoseconds: 60_000_000)
+                try? await Task.sleep(for: .milliseconds(60))
                 if board.changeCount != before { break }
             }
             let copied = board.changeCount != before ? board.string(forType: .string) : nil

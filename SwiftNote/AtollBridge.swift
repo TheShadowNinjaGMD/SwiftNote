@@ -189,7 +189,7 @@ final class AtollBridge: ObservableObject {
         finishTask = Task { @MainActor in
             do {
                 try await AtollClient.shared.updateLiveActivity(descriptor(.done(words: words)))
-                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                try? await Task.sleep(for: .milliseconds(2500))
             } catch {}
             if Task.isCancelled { return }
             try? await AtollClient.shared.dismissLiveActivity(activityID: activityID)

@@ -178,7 +178,7 @@ struct OnboardingView: View {
             while !Task.isCancelled {
                 widgetProbe.refresh()
                 atoll.refresh()
-                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                try? await Task.sleep(for: .seconds(2))
             }
         }
     }
@@ -819,9 +819,9 @@ private struct DragDemo: View {
         Task { @MainActor in
             while !Task.isCancelled {
                 withAnimation(.easeInOut(duration: 1.1)) { dropped = true }
-                try? await Task.sleep(nanoseconds: 2_200_000_000)
+                try? await Task.sleep(for: .milliseconds(2200))
                 dropped = false
-                try? await Task.sleep(nanoseconds: 700_000_000)
+                try? await Task.sleep(for: .milliseconds(700))
             }
         }
     }

@@ -66,7 +66,7 @@ enum Integrations {
         if !force, Date().timeIntervalSince(lastPublish) < 5 {
             if pending == nil {
                 pending = Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 5_000_000_000)
+                    try? await Task.sleep(for: .seconds(5))
                     pending = nil
                     publish(force: true)
                 }
@@ -116,7 +116,7 @@ enum Integrations {
         let enabled = AppSettings.shared.spotlightIndexing
         let notes = NoteManager.shared.shareableNotes   // locked notes stay out of Spotlight
         indexTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            try? await Task.sleep(for: .milliseconds(1500))
             guard !Task.isCancelled else { return }
             let index = CSSearchableIndex.default()
             try? await index.deleteSearchableItems(withDomainIdentifiers: [domain])

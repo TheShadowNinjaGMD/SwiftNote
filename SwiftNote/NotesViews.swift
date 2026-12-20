@@ -290,7 +290,7 @@ struct EditorEventBar: View {
     /// Looks for a date half a second after typing stops.
     private func sniff() async {
         guard settings.suggestDates else { found = nil; return }
-        try? await Task.sleep(nanoseconds: 500_000_000)
+        try? await Task.sleep(for: .milliseconds(500))
         guard !Task.isCancelled else { return }
         let result = DateSniffer.find(in: noteText)
         guard result != found else { return }

@@ -905,8 +905,8 @@ final class DictationManager: ObservableObject {
         stop()
         // Give the engine a moment to finalise, then save what was dictated this session.
         Task {
-            try? await Task.sleep(nanoseconds: 1_200_000_000)
-            while self.isTranscribing { try? await Task.sleep(nanoseconds: 300_000_000) }
+            try? await Task.sleep(for: .milliseconds(1200))
+            while self.isTranscribing { try? await Task.sleep(for: .milliseconds(300)) }
             let after = target()
             var dictated = after
             if after.hasPrefix(before) { dictated = String(after.dropFirst(before.count)) }
@@ -1090,7 +1090,7 @@ final class DictationManager: ObservableObject {
         }
         finalizing = true
         Task {
-            try? await Task.sleep(nanoseconds: 700_000_000)
+            try? await Task.sleep(for: .milliseconds(700))
             self.finishApple()
         }
     }

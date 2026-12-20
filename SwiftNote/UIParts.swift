@@ -21,24 +21,40 @@ func animated<T>(_ body: () -> T) -> T {
 struct ToastOverlay: ViewModifier {
     @ObservedObject private var toast = ToastCenter.shared
     @ObservedObject private var settings = AppSettings.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Messages may start with a status emoji; the toast shows a matching icon instead.
+    private func parts(_ message: String) -> (symbol: String?, text: String) {
+        for (emoji, symbol) in [("\u{274C} ", "xmark.circle.fill"), ("\u{2705} ", "checkmark.circle.fill")] where message.hasPrefix(emoji) {
+            return (symbol, String(message.dropFirst(emoji.count)))
+        }
+        return (nil, message)
+    }
 
     func body(content: Content) -> some View {
         content
             .overlay(alignment: .bottom) {
                 if let message = toast.message, settings.showToasts {
-                    Text(message)
-                        .font(.system(size: 12, weight: .medium))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .frame(maxWidth: 380)
-                        .glassControl(in: Capsule(), interactive: false)
-                        .padding(.bottom, 64)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                        .allowsHitTesting(false)
+                    let shown = parts(message)
+                    HStack(spacing: 8) {
+                        if let symbol = shown.symbol {
+                            Image(systemName: symbol)
+                                .foregroundStyle(symbol.hasPrefix("xmark") ? Color.red : Color.green)
+                                .accessibilityHidden(true)
+                        }
+                        Text(shown.text).multilineTextAlignment(.leading)
+                    }
+                    .font(.system(size: 12, weight: .medium))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: 380)
+                    .glassControl(in: Capsule(), interactive: false)
+                    .padding(.bottom, 64)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    .allowsHitTesting(false)
                 }
             }
-            .animation(.easeInOut(duration: 0.2), value: toast.message)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: toast.message)
     }
 }
 
