@@ -298,3 +298,64 @@ final class SnapshotTests: XCTestCase {
         XCTAssertEqual(back, snapshot)
     }
 }
+
+final class OnboardingTests: XCTestCase {
+    func testBackupsAreAlwaysSuggested() {
+        XCTAssertEqual(OnboardingAnswers().suggestedFeatures, [.backups])
+    }
+
+    func testAnswersFeedTheSuggestions() {
+        var answers = OnboardingAnswers()
+        answers.goal = .dictation
+        answers.toggle(OnboardingPain.missedDates)
+        answers.decide(.fivePlaces, agree: true)
+        XCTAssertEqual(answers.suggestedFeatures, [.backups, .dictation, .smart, .capture])
+    }
+
+    func testDisagreeingRemovesAnEarlierAgreement() {
+        var answers = OnboardingAnswers()
+        answers.decide(.talkNotType, agree: true)
+        answers.decide(.talkNotType, agree: false)
+        XCTAssertTrue(answers.agreed.isEmpty)
+        XCTAssertTrue(answers.reviewed.contains(.talkNotType))
+    }
+
+    func testEditedSwitchesAreNotOverridden() {
+        var answers = OnboardingAnswers()
+        answers.applySuggestions()
+        answers.toggle(.backups)
+        answers.goal = .clipping
+        answers.applySuggestions()
+        XCTAssertFalse(answers.features.contains(.backups))
+        XCTAssertFalse(answers.features.contains(.capture))
+    }
+
+    func testSolutionsDefaultToThreeCommonOnes() {
+        XCTAssertEqual(OnboardingAnswers().solutionPains.count, 3)
+        var answers = OnboardingAnswers()
+        for pain in OnboardingPain.allCases { answers.toggle(pain) }
+        XCTAssertEqual(answers.solutionPains.count, 4)
+    }
+
+    func testAnswersSurviveStorage() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "onboarding-test"))
+        defaults.removePersistentDomain(forName: "onboarding-test")
+        var answers = OnboardingAnswers()
+        answers.goal = .tasks
+        answers.toggle(OnboardingPain.typing)
+        answers.save(to: defaults)
+        XCTAssertEqual(OnboardingAnswers.load(from: defaults), answers)
+    }
+
+    func testDemoNoteTurnsTaskLinesIntoCheckboxes() {
+        let note = OnboardingDemo.note(from: ["To do: send the invoice", "Idea: a weekly review", "Remember to call Sam"])
+        XCTAssertEqual(note.body, "- [ ] send the invoice\n- Idea: a weekly review\n- [ ] Remember to call Sam")
+        XCTAssertEqual(TaskExtractor.extract(from: note.body).count, 2)
+    }
+
+    func testEveryGoalHasThreeOrMoreSuggestions() {
+        for goal in OnboardingGoal.allCases {
+            XCTAssertGreaterThanOrEqual(OnboardingDemo.suggestions(for: goal).count, OnboardingDemo.linesNeeded)
+        }
+    }
+}

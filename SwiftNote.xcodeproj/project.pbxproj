@@ -30,6 +30,17 @@
 		B20000000000000000000012 /* SwiftNoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* SwiftNoteApp.swift */; };
 		B20000000000000000000013 /* UIParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* UIParts.swift */; };
 		B20000000000000000000014 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* Updates.swift */; };
+		B20000000000000000000039 /* OnboardingDemoPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000039 /* OnboardingDemoPage.swift */; };
+		B20000000000000000000038 /* OnboardingProcessingPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000038 /* OnboardingProcessingPage.swift */; };
+		B20000000000000000000037 /* OnboardingFeaturesPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000037 /* OnboardingFeaturesPage.swift */; };
+		B20000000000000000000036 /* OnboardingSolutionPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000036 /* OnboardingSolutionPage.swift */; };
+		B20000000000000000000035 /* OnboardingRelatePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000035 /* OnboardingRelatePage.swift */; };
+		B20000000000000000000034 /* OnboardingPainsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000034 /* OnboardingPainsPage.swift */; };
+		B20000000000000000000033 /* OnboardingGoalPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000033 /* OnboardingGoalPage.swift */; };
+		B20000000000000000000032 /* OnboardingPreviewCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000032 /* OnboardingPreviewCard.swift */; };
+		B20000000000000000000031 /* OnboardingProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000031 /* OnboardingProgressBar.swift */; };
+		B20000000000000000000030 /* OnboardingChoiceRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000030 /* OnboardingChoiceRow.swift */; };
+		B2000000000000000000002F /* OnboardingCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002F /* OnboardingCore.swift */; };
 		B2000000000000000000002E /* DailyBrief.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002E /* DailyBrief.swift */; };
 		B2000000000000000000002D /* DailyBriefCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002D /* DailyBriefCore.swift */; };
 		B2000000000000000000002C /* NoteTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002C /* NoteTools.swift */; };
@@ -99,6 +110,17 @@
 		B10000000000000000000012 /* SwiftNoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftNoteApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* UIParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIParts.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+		B10000000000000000000039 /* OnboardingDemoPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingDemoPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000038 /* OnboardingProcessingPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingProcessingPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000037 /* OnboardingFeaturesPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFeaturesPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000036 /* OnboardingSolutionPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingSolutionPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000035 /* OnboardingRelatePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingRelatePage.swift; sourceTree = "<group>"; };
+		B10000000000000000000034 /* OnboardingPainsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingPainsPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000033 /* OnboardingGoalPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingGoalPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000032 /* OnboardingPreviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingPreviewCard.swift; sourceTree = "<group>"; };
+		B10000000000000000000031 /* OnboardingProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingProgressBar.swift; sourceTree = "<group>"; };
+		B10000000000000000000030 /* OnboardingChoiceRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingChoiceRow.swift; sourceTree = "<group>"; };
+		B1000000000000000000002F /* OnboardingCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCore.swift; sourceTree = "<group>"; };
 		B1000000000000000000002E /* DailyBrief.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBrief.swift; sourceTree = "<group>"; };
 		B1000000000000000000002D /* DailyBriefCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBriefCore.swift; sourceTree = "<group>"; };
 		B1000000000000000000002C /* NoteTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTools.swift; sourceTree = "<group>"; };
@@ -180,6 +202,17 @@
 				B10000000000000000000012 /* SwiftNoteApp.swift */,
 				B10000000000000000000013 /* UIParts.swift */,
 				B10000000000000000000014 /* Updates.swift */,
+				B10000000000000000000039 /* OnboardingDemoPage.swift */,
+				B10000000000000000000038 /* OnboardingProcessingPage.swift */,
+				B10000000000000000000037 /* OnboardingFeaturesPage.swift */,
+				B10000000000000000000036 /* OnboardingSolutionPage.swift */,
+				B10000000000000000000035 /* OnboardingRelatePage.swift */,
+				B10000000000000000000034 /* OnboardingPainsPage.swift */,
+				B10000000000000000000033 /* OnboardingGoalPage.swift */,
+				B10000000000000000000032 /* OnboardingPreviewCard.swift */,
+				B10000000000000000000031 /* OnboardingProgressBar.swift */,
+				B10000000000000000000030 /* OnboardingChoiceRow.swift */,
+				B1000000000000000000002F /* OnboardingCore.swift */,
 				B1000000000000000000002E /* DailyBrief.swift */,
 				B1000000000000000000002D /* DailyBriefCore.swift */,
 				B1000000000000000000002C /* NoteTools.swift */,
@@ -298,6 +331,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				B20000000000000000000014 /* Updates.swift in Sources */,
+				B20000000000000000000039 /* OnboardingDemoPage.swift in Sources */,
+				B20000000000000000000038 /* OnboardingProcessingPage.swift in Sources */,
+				B20000000000000000000037 /* OnboardingFeaturesPage.swift in Sources */,
+				B20000000000000000000036 /* OnboardingSolutionPage.swift in Sources */,
+				B20000000000000000000035 /* OnboardingRelatePage.swift in Sources */,
+				B20000000000000000000034 /* OnboardingPainsPage.swift in Sources */,
+				B20000000000000000000033 /* OnboardingGoalPage.swift in Sources */,
+				B20000000000000000000032 /* OnboardingPreviewCard.swift in Sources */,
+				B20000000000000000000031 /* OnboardingProgressBar.swift in Sources */,
+				B20000000000000000000030 /* OnboardingChoiceRow.swift in Sources */,
+				B2000000000000000000002F /* OnboardingCore.swift in Sources */,
 				B2000000000000000000002E /* DailyBrief.swift in Sources */,
 				B2000000000000000000002D /* DailyBriefCore.swift in Sources */,
 				B2000000000000000000002C /* NoteTools.swift in Sources */,
@@ -465,7 +509,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -496,7 +540,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.5.5;
+				MARKETING_VERSION = 1.5.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

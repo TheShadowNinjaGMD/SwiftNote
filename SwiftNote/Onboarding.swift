@@ -12,12 +12,29 @@ import WidgetKit
 
 // MARK: - Steps
 private enum OnboardingStep: Int, CaseIterable, Identifiable {
-    case welcome, permissions, accessibility, dictation, smart, widgets, shortcuts, look, backups, ready
+    case welcome, goal, pains, relate, solution, features
+    case permissions, accessibility, dictation, smart, widgets, shortcuts, look, backups
+    case processing, demo, ready
     var id: Int { rawValue }
+
+    /// The pages that set things up show the sidebar; the questions and the finale use the full width.
+    var isSetup: Bool {
+        switch self {
+        case .permissions, .accessibility, .dictation, .smart, .widgets, .shortcuts, .look, .backups: return true
+        default: return false
+        }
+    }
 
     var title: String {
         switch self {
         case .welcome: return "Welcome"
+        case .goal: return "Your goal"
+        case .pains: return "What gets in the way"
+        case .relate: return "Sound familiar"
+        case .solution: return "How it helps"
+        case .features: return "What to switch on"
+        case .processing: return "Setting up"
+        case .demo: return "First capture"
         case .permissions: return "Permissions"
         case .accessibility: return PrivacyPane.current().shortName
         case .dictation: return "Dictation"
@@ -33,6 +50,13 @@ private enum OnboardingStep: Int, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .welcome: return "bolt.fill"
+        case .goal: return "target"
+        case .pains: return "exclamationmark.bubble.fill"
+        case .relate: return "hand.draw.fill"
+        case .solution: return "checkmark.circle.fill"
+        case .features: return "switch.2"
+        case .processing: return "gearshape.2.fill"
+        case .demo: return "square.and.pencil"
         case .permissions: return "hand.raised.fill"
         case .accessibility: return "accessibility"
         case .dictation: return "mic.fill"
@@ -48,6 +72,13 @@ private enum OnboardingStep: Int, CaseIterable, Identifiable {
     var tint: Color {
         switch self {
         case .welcome: return .blue
+        case .goal: return .blue
+        case .pains: return .orange
+        case .relate: return .pink
+        case .solution: return .green
+        case .features: return .teal
+        case .processing: return .gray
+        case .demo: return .blue
         case .permissions: return .indigo
         case .accessibility: return .purple
         case .dictation: return .red
@@ -82,6 +113,7 @@ struct OnboardingView: View {
     @StateObject private var widgetProbe = WidgetProbe()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step: OnboardingStep = .welcome
+    @State private var answers = OnboardingAnswers.load()
     @State private var visited: Set<OnboardingStep> = []
     @State private var forward = true
     @State private var micOK = Permissions.microphoneGranted
@@ -92,19 +124,39 @@ struct OnboardingView: View {
     @State private var tick = 0
 
     private let accents: [String] = ["#4A90E2", "#7C5CFF", "#FF5C8A", "#FF9F1C", "#2EC4B6", "#34C759"]
-    private var steps: [OnboardingStep] { OnboardingStep.allCases }
+    /// Every page this person will see: pages for a feature they didn't pick are left out.
+    private var steps: [OnboardingStep] {
+        OnboardingStep.allCases.filter { item in
+            switch item {
+            case .accessibility: return answers.features.contains(.capture)
+            case .dictation: return answers.features.contains(.dictation)
+            case .smart: return answers.features.contains(.smart)
+            case .widgets: return answers.features.contains(.widgets)
+            default: return true
+            }
+        }
+    }
+    private var progress: Double {
+        let all = steps
+        guard let index = all.firstIndex(of: step), all.count > 1 else { return 0 }
+        return Double(index) / Double(all.count - 1)
+    }
     private var pane: PrivacyPane { PrivacyPane.current() }
     private var isLast: Bool { step == .ready }
 
     var body: some View {
         HStack(spacing: 0) {
-            sidebar
-            Divider().opacity(0.4)
+            if step.isSetup {
+                sidebar
+                Divider().opacity(0.4)
+            }
             VStack(spacing: 0) {
+                OnboardingProgressBar(value: progress)
+                    .padding(.horizontal, 36).padding(.top, 40)
                 ZStack {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) { pageHeader; page }
-                            .padding(.horizontal, 36).padding(.top, 44).padding(.bottom, 24)
+                            .padding(.horizontal, 36).padding(.top, 28).padding(.bottom, 24)
                             .frame(maxWidth: 640, alignment: .leading)
                             .frame(maxWidth: .infinity)
                     }
@@ -142,7 +194,7 @@ struct OnboardingView: View {
                 }
             }
             .padding(.bottom, 14)
-            ForEach(steps) { item in sidebarRow(item) }
+            ForEach(steps.filter(\.isSetup)) { item in sidebarRow(item) }
             Spacer(minLength: 8)
             Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                 .font(.caption2).foregroundStyle(.secondary)
@@ -186,6 +238,9 @@ struct OnboardingView: View {
     private var nextLabel: String {
         switch step {
         case .ready: return "Start using SwiftNote"
+        case .welcome: return "Get started"
+        case .features: return "Set it up for me"
+        case .processing: return "Setting up\u{2026}"
         case .accessibility: return access.isOn ? "Continue" : "Skip for now"
         case .permissions: return grantedCount == 0 ? "Skip for now" : "Continue"
         default: return "Continue"
@@ -200,17 +255,38 @@ struct OnboardingView: View {
             if step != .welcome {
                 Button("Back") { go(to: previous) }.keyboardShortcut("[", modifiers: .command)
             }
-            Button { isLast ? finish() : go(to: next) } label: {
-                HStack(spacing: 6) { Text(nextLabel); Text("↩").font(.caption).opacity(0.7) }
-            }
-            .buttonStyle(SoftButtonStyle(tint: settings.accentColor, prominent: true))
-            .keyboardShortcut(.defaultAction)
+            nextButton
         }
         .padding(.horizontal, 24).padding(.vertical, 14)
     }
 
-    private var previous: OnboardingStep { OnboardingStep(rawValue: step.rawValue - 1) ?? step }
-    private var next: OnboardingStep { OnboardingStep(rawValue: step.rawValue + 1) ?? step }
+    /// The goal has to be picked before moving on, and the setup pause moves on by itself.
+    private var nextDisabled: Bool {
+        (step == .goal && answers.goal == nil) || step == .processing
+    }
+
+    @ViewBuilder private var nextButton: some View {
+        let button = Button { isLast ? finish() : go(to: next) } label: {
+            HStack(spacing: 6) { Text(nextLabel); Text("↩").font(.caption).opacity(0.7) }
+        }
+        .buttonStyle(SoftButtonStyle(tint: settings.accentColor, prominent: true))
+        .disabled(nextDisabled)
+        // The demo has a text field where Return adds a line, so it must not also move on.
+        if step == .demo { button } else { button.keyboardShortcut(.defaultAction) }
+    }
+
+    private var previous: OnboardingStep {
+        let all = steps
+        guard let index = all.firstIndex(of: step), index > 0 else { return step }
+        // The setup pause isn't somewhere to come back to.
+        return all[index - 1] == .processing ? all[max(index - 2, 0)] : all[index - 1]
+    }
+
+    private var next: OnboardingStep {
+        let all = steps
+        guard let index = all.firstIndex(of: step), index + 1 < all.count else { return step }
+        return all[index + 1]
+    }
 
     private var movesWithAnimation: Bool { settings.animationsEnabled && !reduceMotion }
 
@@ -223,7 +299,12 @@ struct OnboardingView: View {
 
     private func go(to target: OnboardingStep) {
         guard target != step else { return }
-        forward = target.rawValue > step.rawValue
+        let all = steps
+        let from = all.firstIndex(of: step) ?? 0
+        let to = all.firstIndex(of: target) ?? from
+        forward = to > from
+        if forward, step == .features { applyAnswers() }
+        if target == .features { answers.applySuggestions() }
         visited.insert(step)
         if movesWithAnimation {
             withAnimation(.spring(duration: 0.38, bounce: 0)) { step = target }
@@ -252,7 +333,14 @@ struct OnboardingView: View {
 
     private var headline: String {
         switch step {
-        case .welcome: return "Welcome to SwiftNote"
+        case .welcome: return "Catch every thought before it's gone"
+        case .goal: return "What will you use SwiftNote for most?"
+        case .pains: return "What gets in your way today?"
+        case .relate: return "Which of these sound like you?"
+        case .solution: return "Here's how SwiftNote handles that"
+        case .features: return "Choose what to switch on"
+        case .processing: return "Setting things up"
+        case .demo: return "Try your first capture"
         case .permissions: return "Allow what you'll use"
         case .accessibility: return "Capture text from any app"
         case .dictation: return "Talk, it types"
@@ -267,7 +355,14 @@ struct OnboardingView: View {
 
     private var subtitle: String {
         switch step {
-        case .welcome: return "A quick note app that lives in your menu bar. This takes about a minute, and everything can be changed later."
+        case .welcome: return "SwiftNote lives in your menu bar. Answer a few questions and it sets itself up around you. It takes about two minutes, and you can change everything later."
+        case .goal: return "Pick one. It decides what we turn on first."
+        case .pains: return "Pick any that sound like you, or none."
+        case .relate: return "Drag the card, or use the buttons."
+        case .solution: return "Based on what you told us."
+        case .features: return "We picked these from your answers. Change anything."
+        case .processing: return "One moment."
+        case .demo: return "Add three quick lines. SwiftNote turns them into a note."
         case .permissions: return "All optional. Nothing leaves your Mac."
         case .accessibility: return "Select text anywhere, press a shortcut, and it lands in your quick note. macOS needs your say-so first."
         case .dictation: return "Pick how SwiftNote turns your voice into text."
@@ -282,7 +377,14 @@ struct OnboardingView: View {
 
     @ViewBuilder private var page: some View {
         switch step {
-        case .welcome: welcome
+        case .welcome: OnboardingPreviewCard()
+        case .goal: OnboardingGoalPage(answers: $answers)
+        case .pains: OnboardingPainsPage(answers: $answers)
+        case .relate: OnboardingRelatePage(answers: $answers)
+        case .solution: OnboardingSolutionPage(answers: answers)
+        case .features: OnboardingFeaturesPage(answers: $answers)
+        case .processing: OnboardingProcessingPage(lines: processingLines) { go(to: .demo) }
+        case .demo: OnboardingDemoPage(goal: answers.goal)
         case .permissions: permissions
         case .accessibility: accessibilityPage
         case .dictation: dictation
@@ -295,28 +397,7 @@ struct OnboardingView: View {
         }
     }
 
-    // MARK: Welcome
-    private var welcome: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                bullet("menubar.rectangle", "Click the menu bar icon to open your notes instantly")
-                bullet("mic.fill", "Dictate with Apple speech or whisper.cpp, tidied up when you stop")
-                bullet("sparkles", "Fix grammar and spot dates with Apple Intelligence, all on your Mac")
-                bullet("text.viewfinder", "Capture selected text from any app with one shortcut")
-                bullet("keyboard", "Global shortcuts work from any app")
-                bullet("rectangle.3.group", "A desktop widget, Control Center buttons and an Atoll live activity")
-                bullet("icloud", "Automatic backups, mirrored to a Desktop folder")
-            }
-        }
-    }
-
-    private func bullet(_ symbol: String, _ text: String) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: symbol).frame(width: 22).foregroundStyle(settings.accentColor).accessibilityHidden(true)
-            Text(text)
-        }
-    }
-
+    // MARK: Questions, setup pause and demo
     // MARK: Permissions
     private enum PermState { case granted, ask, denied(String) }
 
@@ -655,7 +736,31 @@ struct OnboardingView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Switches on what the person chose. Runs once, as they leave the "what to switch on" page.
+    private func applyAnswers() {
+        let chosen = answers.features
+        settings.dictationEnabled = chosen.contains(.dictation)
+        settings.assistEnabled = chosen.contains(.smart)
+        settings.smartCalendar = chosen.contains(.smart)
+        settings.atollEnabled = chosen.contains(.widgets)
+        settings.autoBackupEnabled = chosen.contains(.backups)
+        answers.save()
+    }
+
+    /// What the setup pause lists: only things that really were switched on.
+    private var processingLines: [String] {
+        var out: [String] = []
+        if answers.features.contains(.dictation) { out.append("Dictation is switched on") }
+        if answers.features.contains(.capture) { out.append("Capture from other apps is switched on") }
+        if answers.features.contains(.smart) { out.append("Writing help and date chips are switched on") }
+        if answers.features.contains(.widgets) { out.append("Widgets and Atoll are switched on") }
+        if answers.features.contains(.backups) { out.append("Automatic backups are switched on") }
+        out.append("Your first note is ready to write")
+        return out
+    }
+
     private func finish() {
+        answers.save()
         settings.onboardingCompleted = true
         BackupManager.shared.configure()
         _ = BackupManager.shared.runBackup(manual: false)

@@ -24,6 +24,7 @@ let package = Package(
                 "FolderSyncPlanner.swift",
                 "DailyBriefCore.swift",
                 "SharedSnapshot.swift",
+                "OnboardingCore.swift",
             ]
         ),
         .testTarget(

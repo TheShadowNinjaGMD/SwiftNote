@@ -454,4 +454,31 @@ eq("greeting without a name", greeting("  ", "evening"), "Good evening")
 eq("clean: strips quotes and takes first paragraph", clean_brief("\"Big day ahead!\"\n\nExtra"), "Big day ahead!")
 eq("clean: empty reply is rejected", clean_brief("  \n "), None)
 eq("clean: long reply stops at a sentence", clean_brief("Short one. " + "x" * 300), "Short one.")
+
+# --- Onboarding answers (mirror of OnboardingCore) ---
+GOAL_FEATURES = {"quickCapture": {"widgets"}, "clipping": {"capture"}, "dictation": {"dictation"}, "tasks": {"smart"}, "writing": {"smart"}}
+PAIN_FEATURES = {"slowToOpen": {"widgets"}, "scattered": {"capture"}, "typing": {"dictation"}, "buriedTasks": {"smart"}, "missedDates": {"smart"}, "fearOfLoss": {"backups"}}
+STATEMENT_FEATURES = {"lostThought": {"widgets"}, "fivePlaces": {"capture"}, "forgottenFriday": {"smart"}, "talkNotType": {"dictation"}}
+def suggested(goal, pains, agreed):
+    out = {"backups"}
+    if goal: out |= GOAL_FEATURES[goal]
+    for p in pains: out |= PAIN_FEATURES[p]
+    for a in agreed: out |= STATEMENT_FEATURES[a]
+    return out
+def demo_note(lines):
+    out = []
+    for raw in lines:
+        line = raw.strip()
+        if not line: continue
+        low = line.lower()
+        if low.startswith("to do:") or low.startswith("todo:") or low.startswith("remember to"):
+            item = line if low.startswith("remember to") else line.split(":", 1)[1].strip()
+            out.append("- [ ] " + item)
+        else:
+            out.append("- " + line)
+    return "\n".join(out)
+eq("onboarding: backups always suggested", suggested(None, [], []), {"backups"})
+eq("onboarding: answers feed suggestions", suggested("dictation", ["missedDates"], ["fivePlaces"]), {"backups", "dictation", "smart", "capture"})
+eq("onboarding: demo note checkboxes", demo_note(["To do: send the invoice", "Idea: a weekly review", "Remember to call Sam"]),
+   "- [ ] send the invoice\n- Idea: a weekly review\n- [ ] Remember to call Sam")
 sys.exit(1 if fails else 0)
