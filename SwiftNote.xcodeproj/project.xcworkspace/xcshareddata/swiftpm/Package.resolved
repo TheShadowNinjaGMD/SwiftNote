@@ -1,0 +1,23 @@
+{
+  "originHash" : "bae8a17f65bd440bec90408fea19c4722d453de7781bf884b1a42f7c389420a5",
+  "pins" : [
+    {
+      "identity" : "atollextensionkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Ebullioscopic/AtollExtensionKit.git",
+      "state" : {
+        "revision" : "23d843ef1b715bb0c2b6debca8399ab9cee306d3"
+      }
+    },
+    {
+      "identity" : "sparkle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sparkle-project/Sparkle",
+      "state" : {
+        "revision" : "bef2743ccad93e1c04e70c44cd80252d90d2637f",
+        "version" : "2.11.0"
+      }
+    }
+  ],
+  "version" : 3
+}
