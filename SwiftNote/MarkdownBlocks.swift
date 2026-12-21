@@ -24,6 +24,10 @@ enum MarkdownBlock: Equatable {
     case rule
     case table(header: [String], rows: [[String]])
     case image(alt: String, source: String)
+    /// A `$$ … $$` formula (LaTeX source).
+    case math(String)
+    /// `<details><summary>…</summary> … </details>`, with its content already parsed.
+    case details(summary: String, blocks: [MarkdownBlock])
     case blank
 }
 
@@ -82,10 +86,13 @@ enum MarkdownBlocks {
     }
 
     // MARK: Parsing
-    static func parse(_ text: String) -> [MarkdownBlock] {
+    static func parse(_ text: String) -> [MarkdownBlock] { parse(text, baseOffset: 0) }
+
+    /// `baseOffset` is where `text` starts in the whole note, so task offsets stay right inside <details>.
+    private static func parse(_ text: String, baseOffset: Int) -> [MarkdownBlock] {
         let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
         var blocks: [MarkdownBlock] = []
-        var offset = 0
+        var offset = baseOffset
         var i = 0
         while i < lines.count {
             let line = lines[i]
@@ -107,7 +114,77 @@ enum MarkdownBlocks {
                 continue
             }
 
-            if line.trimmingCharacters(in: .whitespaces).isEmpty {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+
+            // $$ formula $$ on one line, or $$ on its own line ... $$
+            if trimmed.hasPrefix("$$") {
+                if trimmed.count > 4, trimmed.hasSuffix("$$") {
+                    blocks.append(.math(String(trimmed.dropFirst(2).dropLast(2)).trimmingCharacters(in: .whitespaces)))
+                    i += 1
+                    continue
+                }
+                var body: [String] = [String(trimmed.dropFirst(2))]
+                var j = i + 1
+                var closed = false
+                while j < lines.count {
+                    offset += (lines[j] as NSString).length + 1
+                    let t = lines[j].trimmingCharacters(in: .whitespaces)
+                    if t.hasSuffix("$$") { body.append(String(t.dropLast(2))); closed = true; j += 1; break }
+                    body.append(lines[j])
+                    j += 1
+                }
+                if closed {
+                    blocks.append(.math(body.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)))
+                    i = j
+                    continue
+                }
+                offset = lineStart + (line as NSString).length + 1   // never closed: an ordinary line
+            }
+
+            // <details><summary>…</summary> … </details>
+            if trimmed.lowercased().hasPrefix("<details") {
+                var depth = 0
+                var summary = ""
+                var body: [String] = []
+                var bodyStart: Int? = nil
+                var j = i
+                var running = lineStart
+                var closed = false
+                while j < lines.count {
+                    let raw = lines[j]
+                    let low = raw.lowercased()
+                    let lineLength = (raw as NSString).length
+                    depth += low.components(separatedBy: "<details").count - 1
+                    depth -= low.components(separatedBy: "</details>").count - 1
+                    var content = raw
+                    if j == i, let r = content.range(of: "<details[^>]*>", options: [.regularExpression, .caseInsensitive]) {
+                        content.removeSubrange(content.startIndex..<r.upperBound)
+                    }
+                    if depth == 0 { if let r = content.range(of: "</details>", options: .caseInsensitive) { content.removeSubrange(r.lowerBound..<content.endIndex) } }
+                    if summary.isEmpty, let r = content.range(of: "<summary>(.*?)</summary>", options: [.regularExpression, .caseInsensitive]) {
+                        let inner = String(content[r]).replacingOccurrences(of: "</?summary>", with: "", options: [.regularExpression, .caseInsensitive])
+                        summary = inner.trimmingCharacters(in: .whitespaces)
+                        content.removeSubrange(r)
+                    }
+                    if !content.trimmingCharacters(in: .whitespaces).isEmpty || bodyStart != nil {
+                        if bodyStart == nil { bodyStart = running + (j == i || content == raw ? 0 : 0) }
+                        body.append(content)
+                    }
+                    running += lineLength + 1
+                    if depth == 0 { closed = true; j += 1; break }
+                    j += 1
+                }
+                if closed {
+                    offset = running
+                    let inner = body.joined(separator: "\n")
+                    blocks.append(.details(summary: summary.isEmpty ? "Details" : summary,
+                                           blocks: parse(inner, baseOffset: bodyStart ?? running)))
+                    i = j
+                    continue
+                }
+            }
+
+            if trimmed.isEmpty {
                 blocks.append(.blank)
             } else if let h = match(headingRx, line) {
                 blocks.append(.heading(level: group(h, 1).count, text: group(h, 2).trimmingCharacters(in: .whitespaces)))
@@ -548,4 +625,184 @@ enum MarkdownSymbols {
         "location", "airplane", "car", "bicycle", "music.note", "mic", "camera", "photo", "play.fill", "pause.fill",
         "envelope", "phone", "bubble.left", "paperplane", "globe", "wifi", "battery.100", "cpu", "terminal", "chevron.left.forwardslash.chevron.right"
     ]
+}
+
+
+// MARK: - LaTeX math
+/// Turns `$x^2$` and `$$\frac{a}{b}$$` into readable Unicode (x², a⁄b). No web view, nothing to download.
+enum MarkdownMath {
+    enum Segment: Equatable {
+        case text(String)
+        case math(String)
+    }
+
+    private static let inlineRx = try! NSRegularExpression(pattern: "(?<![\\\\$])\\$(?![\\s$])([^$\\n]+?)(?<![\\s\\\\])\\$(?![\\d$])")
+
+    /// Splits text into plain parts and `$…$` formulas.
+    static func segments(_ text: String) -> [Segment] {
+        guard text.contains("$") else { return [.text(text)] }
+        let ns = text as NSString
+        var out: [Segment] = []
+        var last = 0
+        for m in inlineRx.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            if m.range.location > last { out.append(.text(ns.substring(with: NSRange(location: last, length: m.range.location - last)))) }
+            out.append(.math(ns.substring(with: m.range(at: 1))))
+            last = NSMaxRange(m.range)
+        }
+        if last < ns.length { out.append(.text(ns.substring(from: last))) }
+        return out
+    }
+
+    private static func pairs(_ a: String, _ b: String) -> [Character: Character] {
+        Dictionary(uniqueKeysWithValues: zip(Array(a), Array(b)))
+    }
+
+    private static let superscripts = pairs("0123456789+-=()nixyabcdefghjklmoprstuvwz", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱˣʸᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷᶻ")
+    private static let subscripts = pairs("0123456789+-=()aehijklmnoprstuvx", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ")
+
+    private static let symbols: [String: String] = [
+        "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε", "varepsilon": "ε", "zeta": "ζ", "eta": "η",
+        "theta": "θ", "iota": "ι", "kappa": "κ", "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ", "pi": "π", "rho": "ρ",
+        "sigma": "σ", "tau": "τ", "upsilon": "υ", "phi": "φ", "varphi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
+        "Gamma": "Γ", "Delta": "Δ", "Theta": "Θ", "Lambda": "Λ", "Xi": "Ξ", "Pi": "Π", "Sigma": "Σ", "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω",
+        "infty": "∞", "partial": "∂", "nabla": "∇", "sum": "∑", "prod": "∏", "int": "∫", "oint": "∮", "sqrt": "√",
+        "times": "×", "cdot": "·", "div": "÷", "pm": "±", "mp": "∓", "ast": "∗", "circ": "∘", "bullet": "•",
+        "leq": "≤", "le": "≤", "geq": "≥", "ge": "≥", "neq": "≠", "ne": "≠", "approx": "≈", "equiv": "≡", "sim": "∼", "propto": "∝",
+        "ll": "≪", "gg": "≫", "to": "→", "rightarrow": "→", "leftarrow": "←", "leftrightarrow": "↔", "Rightarrow": "⇒",
+        "Leftarrow": "⇐", "Leftrightarrow": "⇔", "implies": "⟹", "iff": "⟺", "mapsto": "↦", "uparrow": "↑", "downarrow": "↓",
+        "in": "∈", "notin": "∉", "subset": "⊂", "subseteq": "⊆", "supset": "⊃", "supseteq": "⊇", "cup": "∪", "cap": "∩",
+        "emptyset": "∅", "varnothing": "∅", "forall": "∀", "exists": "∃", "neg": "¬", "lnot": "¬", "land": "∧", "lor": "∨",
+        "ldots": "…", "cdots": "⋯", "dots": "…", "vdots": "⋮", "ddots": "⋱", "angle": "∠", "degree": "°", "prime": "′",
+        "hbar": "ℏ", "ell": "ℓ", "Re": "ℜ", "Im": "ℑ", "aleph": "ℵ", "perp": "⊥", "parallel": "∥", "therefore": "∴", "because": "∵",
+        "langle": "⟨", "rangle": "⟩", "lfloor": "⌊", "rfloor": "⌋", "lceil": "⌈", "rceil": "⌉", "quad": "  ", "qquad": "    ",
+        "sin": "sin", "cos": "cos", "tan": "tan", "log": "log", "ln": "ln", "exp": "exp", "lim": "lim", "min": "min", "max": "max",
+        "det": "det", "dim": "dim", "gcd": "gcd", "arcsin": "arcsin", "arccos": "arccos", "arctan": "arctan", "sinh": "sinh", "cosh": "cosh", "tanh": "tanh"
+    ]
+
+    private static let doubleStruck: [Character: String] = ["R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "C": "ℂ", "P": "ℙ", "H": "ℍ"]
+    private static let passThrough: Set<String> = ["text", "mathrm", "mathbf", "mathit", "mathsf", "mathtt", "mathcal", "boldsymbol", "operatorname", "textbf", "textit", "displaystyle", "textstyle"]
+    private static let dropped: Set<String> = ["left", "right", "big", "Big", "bigg", "Bigg", "limits", "nolimits"]
+
+    /// The formula as Unicode text.
+    static func unicode(_ latex: String) -> String {
+        var parser = Parser(chars: Array(latex))
+        return parser.sequence(until: nil).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func script(_ text: String, superscript: Bool) -> String {
+        let table = superscript ? superscripts : subscripts
+        let mapped = text.map { table[$0] }
+        if !text.isEmpty, !mapped.contains(where: { $0 == nil }) { return String(mapped.map { $0! }) }
+        if text.count <= 1 { return (superscript ? "^" : "_") + text }
+        return (superscript ? "^(" : "_(") + text + ")"
+    }
+
+    private struct Parser {
+        let chars: [Character]
+        var i = 0
+
+        init(chars: [Character]) { self.chars = chars }
+
+        /// Reads until `close` (not consumed) or the end.
+        mutating func sequence(until close: Character?) -> String {
+            var out = ""
+            while i < chars.count {
+                let c = chars[i]
+                if let close, c == close { break }
+                switch c {
+                case "\\": out += command()
+                case "^": i += 1; out += MarkdownMath.script(argument(), superscript: true)
+                case "_": i += 1; out += MarkdownMath.script(argument(), superscript: false)
+                case "{": i += 1; out += sequence(until: "}"); if i < chars.count { i += 1 }
+                case "}": i += 1
+                case "~": out += " "; i += 1
+                case "&": out += "  "; i += 1
+                default: out.append(c); i += 1
+                }
+            }
+            return out
+        }
+
+        /// One argument: a {group}, a \command or a single character.
+        mutating func argument() -> String {
+            while i < chars.count, chars[i] == " " { i += 1 }
+            guard i < chars.count else { return "" }
+            if chars[i] == "{" {
+                i += 1
+                let inner = sequence(until: "}")
+                if i < chars.count { i += 1 }
+                return inner
+            }
+            if chars[i] == "\\" { return command() }
+            let c = chars[i]
+            i += 1
+            return String(c)
+        }
+
+        /// `[n]` right after \\sqrt, or an empty string.
+        mutating func optionalBracketArgument() -> String {
+            guard i < chars.count, chars[i] == "[" else { return "" }
+            i += 1
+            var text = ""
+            while i < chars.count {
+                if chars[i] == "]" { i += 1; break }
+                text.append(chars[i])
+                i += 1
+            }
+            return text
+        }
+
+        private func isLetter(_ c: Character) -> Bool { c.isLetter }
+
+        mutating func command() -> String {
+            i += 1   // the backslash
+            guard i < chars.count else { return "" }
+            if !isLetter(chars[i]) {
+                let c = chars[i]
+                i += 1
+                switch c {
+                case ",", ";", ":": return " "
+                case "!": return ""
+                case "\\": return "\n"
+                case " ": return " "
+                default: return String(c)   // \{ \} \% \$ \# \_ \&
+                }
+            }
+            var name = ""
+            while i < chars.count, isLetter(chars[i]) { name.append(chars[i]); i += 1 }
+            switch name {
+            case "frac", "dfrac", "tfrac":
+                let a = argument(), b = argument()
+                let simple: (String) -> Bool = { $0.count <= 1 || $0.allSatisfy { $0.isLetter || $0.isNumber } }
+                return (simple(a) ? a : "(" + a + ")") + "⁄" + (simple(b) ? b : "(" + b + ")")
+            case "sqrt":
+                let root = optionalBracketArgument()
+                let body = argument()
+                var lead = "√"
+                if root == "3" { lead = "∛" }
+                else if root == "4" { lead = "∜" }
+                else if !root.isEmpty { lead = MarkdownMath.script(root, superscript: true) + "√" }
+                let wrapped = body.count <= 1 ? body : "(\(body))"
+                return lead + wrapped
+            case "binom":
+                let a = argument(), b = argument()
+                return "(" + a + " choose " + b + ")"
+            case "overline", "bar": return argument() + "\u{0305}"
+            case "hat": return argument() + "\u{0302}"
+            case "vec": return argument() + "\u{20D7}"
+            case "tilde": return argument() + "\u{0303}"
+            case "dot": return argument() + "\u{0307}"
+            case "mathbb":
+                let a = argument()
+                return a.count == 1 ? (MarkdownMath.doubleStruck[a.first!] ?? a) : a
+            default:
+                if MarkdownMath.passThrough.contains(name) { return argument() }
+                if MarkdownMath.dropped.contains(name) {
+                    if i < chars.count, chars[i] == "." { i += 1 }
+                    return ""
+                }
+                return MarkdownMath.symbols[name] ?? name
+            }
+        }
+    }
 }

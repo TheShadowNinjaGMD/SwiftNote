@@ -142,6 +142,8 @@ enum MarkdownStyler {
     private static let image = rx("(!)\\[([^\\]\\n]*)\\]\\(([^)\\n]+)\\)")
     private static let tag = rx("(?<![\\w#&/\\\\])#([\\p{L}][\\p{L}\\p{N}_/-]*)")
     private static let highlight = rx("(?<!sf)==(?=\\S)((?:(?!sf==).)+?)(?<=\\S)==")
+    private static let mathBlock = rx("\\$\\$.+?\\$\\$", [.dotMatchesLineSeparators])
+    private static let mathInline = rx("(?<![\\\\$])\\$(?![\\s$])[^$\\n]+?(?<![\\s\\\\])\\$(?![\\d$])")
     private static let symbolRef = rx("(sf==)([A-Za-z0-9][A-Za-z0-9.]*)")
     private static let alertMark = rx("^[ \\t]*>[ \\t]*(\\[![A-Za-z]+\\])", [.anchorsMatchLines])
     private static let bareURL = rx("(?<![(<\\[\"'])\\bhttps?://[^\\s<>)\\]]+")
@@ -222,6 +224,13 @@ enum MarkdownStyler {
         }
         each(rule) { m in
             storage.addAttribute(.foregroundColor, value: dim, range: m.range)
+        }
+        each(mathBlock) { m in
+            storage.addAttribute(.foregroundColor, value: accent, range: m.range)
+            storage.addAttribute(.font, value: monoFont, range: m.range)
+        }
+        each(mathInline) { m in
+            storage.addAttribute(.foregroundColor, value: accent, range: m.range)
         }
         each(symbolRef) { m in
             storage.addAttribute(.foregroundColor, value: dim, range: m.range(at: 1))

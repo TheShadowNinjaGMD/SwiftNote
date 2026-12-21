@@ -71,14 +71,46 @@ struct MarkdownPreviewView: View {
             .background(RoundedRectangle(cornerRadius: 8).fill(look.color.opacity(0.10)))
             .overlay(alignment: .leading) { Rectangle().fill(look.color).frame(width: 3) }
             .clipShape(RoundedRectangle(cornerRadius: 8))
-        case .code(_, let content):
-            ScrollView(.horizontal) {
-                Text(content.isEmpty ? " " : content)
-                    .font(.system(.callout, design: .monospaced))
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        case .code(let language, let content):
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text(language.isEmpty ? "Code" : language).font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    Button {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(content, forType: .string)
+                        ToastCenter.shared.show("Copied the code")
+                    } label: { Label("Copy", systemImage: "doc.on.doc").font(.caption) }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                        .help("Copy this code")
+                }
+                .padding(.horizontal, 10)
+                .padding(.top, 6)
+                ScrollView(.horizontal) {
+                    Text(content.isEmpty ? " " : content)
+                        .font(.system(.callout, design: .monospaced))
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.06)))
+        case .math(let tex):
+            Text(MarkdownMath.unicode(tex))
+                .font(.system(.title3, design: .serif))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+        case .details(let summary, let children):
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(children.enumerated()), id: \.offset) { _, child in
+                        AnyView(row(child))   // AnyView breaks the type cycle of a view that contains itself
+                    }
+                }
+                .padding(.top, 4)
+            } label: {
+                inline(summary).fontWeight(.medium)
+            }
         case .rule:
             Divider().padding(.vertical, 4)
         case .table(let header, let rows):
@@ -137,17 +169,26 @@ struct MarkdownPreviewView: View {
             ?? AttributedString(raw)
     }
 
-    /// Markdown inline styles, <u>underline</u>, :emoji: and sf==symbol.name.
+    private func join(_ head: Text?, _ tail: Text) -> Text {
+        // Text values are joined by interpolation, because + is deprecated on macOS 26.
+        head.map { Text("\($0)\(tail)") } ?? tail
+    }
+
+    /// Markdown inline styles, <u>underline</u>, :emoji:, sf==symbol.name and $math$.
     private func inline(_ raw: String) -> Text {
         var result: Text?
-        for segment in MarkdownSymbols.segments(EmojiData.replaceShortcodes(in: raw)) {
-            let piece: Text
-            switch segment {
-            case .text(let t): piece = styled(t)
-            case .symbol(let name): piece = Text(Image(systemName: name))
+        for outer in MarkdownMath.segments(EmojiData.replaceShortcodes(in: raw)) {
+            switch outer {
+            case .math(let tex):
+                result = join(result, Text(MarkdownMath.unicode(tex)).font(.system(.body, design: .serif)))
+            case .text(let plain):
+                for segment in MarkdownSymbols.segments(plain) {
+                    switch segment {
+                    case .text(let t): result = join(result, styled(t))
+                    case .symbol(let name): result = join(result, Text(Image(systemName: name)))
+                    }
+                }
             }
-            // Text values are joined by interpolation, because + is deprecated on macOS 26.
-            result = result.map { Text("\($0)\(piece)") } ?? piece
         }
         return result ?? Text("")
     }

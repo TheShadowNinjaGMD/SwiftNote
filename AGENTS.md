@@ -45,3 +45,8 @@ SwiftNote is a macOS menu bar notes app written in Swift (SwiftUI + AppKit). Sou
 - Dates already sent to Calendar or Reminders are remembered (`AppSettings.markDatesHandled`) and Calendar is checked, so the chip never offers them twice.
 - `EventKitManager.createSwiftNoteCalendar()` makes the "SwiftNote" calendar. Widgets: Tasks is interactive (`CompleteTaskIntent` queues a tick in the App Group, `Integrations.applyWidgetCompletions` applies it), plus a Countdown widget and more Control Center buttons. The menu bar item shows a red mic and timer while dictating.
 - Tables keep their columns aligned (`MarkdownTables`): Tab and Shift-Tab move between cells, Enter adds a row. Tasks work as `[ ]` with or without a dash; typing `[x] ` gives ✅ and `[xx] ` gives ❌ (`MarkdownEdit.autoMark`), and `:shortcodes:` turn into emoji (`EmojiData`). `sf==name` is an SF Symbol, drawn in the preview. The format bar has to-do, table, emoji and symbol buttons (`InsertPickers.swift`); GitHub alerts (`> [!NOTE]`) render as callouts.
+
+## v1.6.1 notes
+- `MarkdownMath` (pure, in MarkdownBlocks.swift) turns LaTeX into Unicode text: no web view, no download. Block `$$…$$` and inline `$…$`. The regex is mirrored in `tools/test-logic.py`.
+- `<details><summary>` parses to `MarkdownBlock.details` (recursive). The preview wraps children in `AnyView` to avoid a recursive opaque type.
+- Code blocks in the preview have a Copy button. `MarkdownHelpView` is the "?" popover in `EditorInsertButtons`; update it when syntax is added.

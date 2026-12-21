@@ -11,6 +11,7 @@ struct EditorInsertButtons: View {
     @ObservedObject var editor: EditorController
     @State private var showEmoji = false
     @State private var showSymbols = false
+    @State private var showHelp = false
 
     var body: some View {
         Button { editor.prefixLines("- [ ] ") } label: { Image(systemName: "checklist") }
@@ -37,6 +38,10 @@ struct EditorInsertButtons: View {
                     showSymbols = false
                 }
             }
+        Button { showHelp.toggle() } label: { Image(systemName: "questionmark.circle") }
+            .buttonStyle(IconButtonStyle(size: 26))
+            .help("Markdown help")
+            .popover(isPresented: $showHelp, arrowEdge: .bottom) { MarkdownHelpView() }
     }
 }
 

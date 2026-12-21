@@ -361,6 +361,19 @@ final class OnboardingTests: XCTestCase {
 }
 
 final class MarkdownBlocksTests: XCTestCase {
+    func testMathAndDetails() {
+        XCTAssertEqual(MarkdownMath.unicode("x^2"), "x²")
+        XCTAssertEqual(MarkdownMath.unicode("\\frac{a}{b}"), "a⁄b")
+        XCTAssertEqual(MarkdownMath.unicode("\\alpha"), "α")
+        XCTAssertEqual(MarkdownMath.segments("cost $5 and $x^2$ ok"),
+                       [.text("cost $5 and "), .math("x^2"), .text(" ok")])
+        let blocks = MarkdownBlocks.parse("$$E = mc^2$$\n<details><summary>More</summary>\nhidden\n</details>")
+        XCTAssertEqual(blocks.first, .math("E = mc^2"))
+        guard case .details(let summary, let inner)? = blocks.last else { return XCTFail("expected details") }
+        XCTAssertEqual(summary, "More")
+        XCTAssertEqual(inner, [.paragraph("hidden")])
+    }
+
     func testParsesEveryBlockKind() {
         let md = "# Title\n- [ ] open\n- [x] done\n  - nested\n1. one\n> quote\n---\n![pic](swiftnote-attachment://a.png)\n```swift\nlet x = 1\n```\n| a | b |\n|---|---|\n| 1 | 2 |\nplain"
         let blocks = MarkdownBlocks.parse(md)
