@@ -365,9 +365,9 @@ final class MarkdownBlocksTests: XCTestCase {
         let md = "# Title\n- [ ] open\n- [x] done\n  - nested\n1. one\n> quote\n---\n![pic](swiftnote-attachment://a.png)\n```swift\nlet x = 1\n```\n| a | b |\n|---|---|\n| 1 | 2 |\nplain"
         let blocks = MarkdownBlocks.parse(md)
         XCTAssertEqual(blocks[0], .heading(level: 1, text: "Title"))
-        XCTAssertEqual(blocks[1], .task(indent: 0, checked: false, text: "open", offset: 11))
-        guard case .task(_, let checked, _, _) = blocks[2] else { return XCTFail("expected a task") }
-        XCTAssertTrue(checked)
+        XCTAssertEqual(blocks[1], .task(indent: 0, state: .open, text: "open", offset: 10))
+        guard case .task(_, let state, _, _) = blocks[2] else { return XCTFail("expected a task") }
+        XCTAssertEqual(state, .done)
         XCTAssertEqual(blocks[3], .bullet(indent: 1, text: "nested"))
         XCTAssertEqual(blocks[4], .numbered(indent: 0, number: "1", text: "one"))
         XCTAssertEqual(blocks[5], .quote("quote"))
@@ -433,6 +433,55 @@ final class HandledDatesTests: XCTestCase {
         guard let first = DateSniffer.find(in: text, now: now) else { return XCTFail("no date found") }
         let next = DateSniffer.find(in: text, now: now, skipping: { $0.date == first.date })
         XCTAssertNotEqual(next?.date, first.date)
+    }
+}
+
+final class MarkdownEditingTests: XCTestCase {
+    func testTasksWorkWithoutADashAndWithEmoji() {
+        let blocks = MarkdownBlocks.parse("[ ] plain\n✅ done\n❌ dropped\n[x](https://example.com)")
+        guard case .task(_, let a, let ta, _) = blocks[0], case .task(_, let b, _, _) = blocks[1], case .task(_, let c, _, _) = blocks[2] else {
+            return XCTFail("expected three tasks")
+        }
+        XCTAssertEqual([a, b, c], [.open, .done, .cancelled])
+        XCTAssertEqual(ta, "plain")
+        XCTAssertEqual(blocks[3], .paragraph("[x](https://example.com)"))
+        XCTAssertEqual(MarkdownEdit.toggleTask(in: "✅ done", at: 0)?.replacement, "[ ]")
+        XCTAssertEqual(MarkdownEdit.toggleTask(in: "[ ] a", at: 1)?.replacement, "x")
+    }
+
+    func testTypedMarksTurnIntoEmoji() {
+        XCTAssertEqual(MarkdownEdit.autoMark(linePrefix: "[x] ")?.replacement, "✅")
+        XCTAssertEqual(MarkdownEdit.autoMark(linePrefix: "[xx] ")?.replacement, "❌")
+        XCTAssertEqual(MarkdownEdit.autoMark(linePrefix: "- [xx] ")?.replacement, "❌")
+        XCTAssertNil(MarkdownEdit.autoMark(linePrefix: "- [x] "))
+        XCTAssertNil(MarkdownEdit.autoMark(linePrefix: "[ ] "))
+        XCTAssertEqual(MarkdownEdit.autoMark(linePrefix: "great :tada:")?.replacement, "🎉")
+        XCTAssertNil(MarkdownEdit.autoMark(linePrefix: "at 10:30:"))
+    }
+
+    func testTablesAlignTheirColumns() {
+        let lines = MarkdownTables.format(["| a | bb |", "|---|---|", "| long cell | x |"])
+        XCTAssertEqual(lines, ["| a         | bb  |", "| --------- | --- |", "| long cell | x   |"])
+        XCTAssertEqual(MarkdownTables.displayWidth("✅ ok"), 5)
+    }
+
+    func testTabAndEnterInTables() {
+        let text = "| a | b |\n| --- | --- |\n| 1 | 2 |"
+        let tab = MarkdownTables.tab(in: text, caret: 2, backwards: false)
+        XCTAssertNotNil(tab)
+        let end = (text as NSString).length
+        let enter = MarkdownTables.enter(in: text, caret: end)
+        XCTAssertTrue(enter?.replacement.hasSuffix("|     |     |") ?? false)
+        XCTAssertNil(MarkdownTables.enter(in: "no table here", caret: 3))
+        XCTAssertNil(MarkdownTables.enter(in: text + "\n", caret: end + 1))
+    }
+
+    func testAlertsAndSymbols() {
+        let blocks = MarkdownBlocks.parse("> [!WARNING]\n> careful\n> now\n\nplain")
+        XCTAssertEqual(blocks[0], .alert(kind: "WARNING", text: "careful\nnow"))
+        XCTAssertEqual(MarkdownSymbols.segments("hi sf==pencil.fill there"),
+                       [.text("hi "), .symbol("pencil.fill"), .text(" there")])
+        XCTAssertEqual(EmojiData.replaceShortcodes(in: "go :rocket: now :nope:"), "go 🚀 now :nope:")
     }
 }
 

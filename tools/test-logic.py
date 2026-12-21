@@ -511,4 +511,17 @@ def snippet(t):
     return (parts[0].strip().lower()[:60]) if parts else ""
 eq("dates: same note same key", snippet("Lunch with Sam\nmore"), snippet("lunch with sam"))
 eq("dates: different notes differ", snippet("Lunch") != snippet("Dentist"), True)
+
+# --- typed marks (mirror of MarkdownEdit.autoMark) ---
+AM = re.compile(r"^([ \t]*)([-*+][ \t]+)?(\[(?:xx|XX|x|X)\]) $")
+def auto(prefix):
+    m = AM.match(prefix)
+    if not m: return None
+    if m.group(3).lower() == "[xx]": return "❌"
+    return None if m.group(2) else "✅"
+eq("marks: [x] becomes ✅", auto("[x] "), "✅")
+eq("marks: [xx] becomes ❌", auto("[xx] "), "❌")
+eq("marks: dashed [x] is left alone", auto("- [x] "), None)
+SF = re.compile(r"sf==([A-Za-z0-9][A-Za-z0-9.]*)")
+eq("symbols: sf==name found", SF.findall("hi sf==pencil.fill there sf==star"), ["pencil.fill", "star"])
 sys.exit(1 if fails else 0)

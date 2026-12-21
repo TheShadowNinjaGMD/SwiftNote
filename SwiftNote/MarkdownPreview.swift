@@ -41,18 +41,18 @@ struct MarkdownPreviewView: View {
                 inline(content)
             }
             .padding(.leading, CGFloat(indent) * 16)
-        case .task(let indent, let checked, let content, let offset):
+        case .task(let indent, let state, let content, let offset):
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Button { toggle(at: offset) } label: {
-                    Image(systemName: checked ? "checkmark.square.fill" : "square")
-                        .foregroundStyle(checked ? settings.accentColor : Color.secondary)
+                    Image(systemName: state == .done ? "checkmark.square.fill" : (state == .cancelled ? "xmark.square.fill" : "square"))
+                        .foregroundStyle(state == .done ? settings.accentColor : (state == .cancelled ? Color.red : Color.secondary))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(content.isEmpty ? "Task" : content)
-                .accessibilityValue(checked ? "Done" : "Not done")
+                .accessibilityValue(state == .done ? "Done" : (state == .cancelled ? "Cancelled" : "Not done"))
                 inline(content)
-                    .strikethrough(checked)
-                    .foregroundStyle(checked ? Color.secondary : Color.primary)
+                    .strikethrough(state != .open)
+                    .foregroundStyle(state == .open ? Color.primary : Color.secondary)
             }
             .padding(.leading, CGFloat(indent) * 16)
         case .quote(let content):
@@ -60,6 +60,17 @@ struct MarkdownPreviewView: View {
                 Rectangle().fill(settings.accentColor).frame(width: 3)
                 inline(content).foregroundStyle(.secondary)
             }
+        case .alert(let kind, let content):
+            let look = alertLook(kind)
+            VStack(alignment: .leading, spacing: 4) {
+                Label(kind.capitalized, systemImage: look.symbol).font(.callout.weight(.semibold)).foregroundStyle(look.color)
+                ForEach(Array(content.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in inline(line) }
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 8).fill(look.color.opacity(0.10)))
+            .overlay(alignment: .leading) { Rectangle().fill(look.color).frame(width: 3) }
+            .clipShape(RoundedRectangle(cornerRadius: 8))
         case .code(_, let content):
             ScrollView(.horizontal) {
                 Text(content.isEmpty ? " " : content)
@@ -97,6 +108,16 @@ struct MarkdownPreviewView: View {
         }
     }
 
+    private func alertLook(_ kind: String) -> (symbol: String, color: Color) {
+        switch kind {
+        case "TIP": return ("lightbulb", .green)
+        case "IMPORTANT": return ("exclamationmark.bubble", .purple)
+        case "WARNING": return ("exclamationmark.triangle", .orange)
+        case "CAUTION": return ("exclamationmark.octagon", .red)
+        default: return ("info.circle", .blue)
+        }
+    }
+
     private func headingFont(_ level: Int) -> Font {
         switch level {
         case 1: return .system(size: 20, weight: .bold)
@@ -116,9 +137,22 @@ struct MarkdownPreviewView: View {
             ?? AttributedString(raw)
     }
 
-    /// Markdown inline styles plus <u>underline</u>.
+    /// Markdown inline styles, <u>underline</u>, :emoji: and sf==symbol.name.
     private func inline(_ raw: String) -> Text {
-        // Built as one AttributedString, because joining Text values with + is deprecated on macOS 26.
+        var result: Text?
+        for segment in MarkdownSymbols.segments(EmojiData.replaceShortcodes(in: raw)) {
+            let piece: Text
+            switch segment {
+            case .text(let t): piece = styled(t)
+            case .symbol(let name): piece = Text(Image(systemName: name))
+            }
+            // Text values are joined by interpolation, because + is deprecated on macOS 26.
+            result = result.map { Text("\($0)\(piece)") } ?? piece
+        }
+        return result ?? Text("")
+    }
+
+    private func styled(_ raw: String) -> Text {
         let parts = raw.components(separatedBy: "<u>")
         var result = parse(parts[0])
         for part in parts.dropFirst() {

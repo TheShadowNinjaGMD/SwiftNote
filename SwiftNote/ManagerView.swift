@@ -108,6 +108,7 @@ struct ManagerWriteView: View {
                 fmt("strikethrough") { editor.wrap("~~") }
                 fmt("list.bullet") { editor.prefixLines("- ") }
                 fmt("text.quote") { editor.prefixLines("> ") }
+                EditorInsertButtons(editor: editor)
                 Spacer()
                 DictationControls(getText: { NoteManager.shared.noteText }, setText: { NoteManager.shared.noteText = $0 })
             }

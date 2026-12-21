@@ -28,6 +28,24 @@ final class EditorController: ObservableObject {
         focus()
     }
 
+    /// Starts a new table at the caret, with the first heading selected so you can type over it.
+    func insertTable() {
+        guard let tv = textView else { return }
+        let range = tv.selectedRange()
+        guard range.location != NSNotFound else { return }
+        let ns = tv.string as NSString
+        let lineStart = ns.lineRange(for: NSRange(location: min(range.location, ns.length), length: 0)).location
+        let atLineStart = range.location == lineStart
+        let table = MarkdownTables.template()
+        let text = (atLineStart ? "" : "\n") + table + "\n"
+        guard tv.shouldChangeText(in: range, replacementString: text) else { return }
+        tv.replaceCharacters(in: range, with: text)
+        tv.didChangeText()
+        let first = range.location + (atLineStart ? 0 : 1) + 2
+        tv.setSelectedRange(NSRange(location: first, length: "Column 1".count))
+        focus()
+    }
+
     /// Puts the caret at a UTF-16 offset (used when a template says where to start typing).
     func placeCaret(at offset: Int) {
         guard let tv = textView else { return }
@@ -117,13 +135,15 @@ enum MarkdownStyler {
     private static let quote = rx("^(>[ \\t]?)(.*)$", [.anchorsMatchLines])
     private static let bullet = rx("^([ \\t]*(?:[-*+]|\\d+\\.)[ \\t]+)", [.anchorsMatchLines])
     private static let link = rx("\\[([^\\]\\n]+)\\]\\(([^)\\n]+)\\)")
-    private static let taskItem = rx("^([ \\t]*[-*+][ \\t]+)(\\[[ xX]\\])(?:([ \\t]+)(.*))?$", [.anchorsMatchLines])
+    private static let taskItem = rx("^([ \\t]*(?:[-*+][ \\t]+)?)(\\[[ xX]\\]|✅|❌)(?!\\()(?:([ \\t]+)(.*))?$", [.anchorsMatchLines])
     private static let rule = rx("^[ \\t]*([-*_])(?:[ \\t]*\\1){2,}[ \\t]*$", [.anchorsMatchLines])
     private static let tableRow = rx("^[ \\t]*\\|.*$", [.anchorsMatchLines])
     private static let tableDivider = rx("^[ \\t]*\\|?[ \\t:]*-{3,}[-|\\t :]*$", [.anchorsMatchLines])
     private static let image = rx("(!)\\[([^\\]\\n]*)\\]\\(([^)\\n]+)\\)")
     private static let tag = rx("(?<![\\w#&/\\\\])#([\\p{L}][\\p{L}\\p{N}_/-]*)")
-    private static let highlight = rx("==(?=\\S)(.+?)(?<=\\S)==")
+    private static let highlight = rx("(?<!sf)==(?=\\S)((?:(?!sf==).)+?)(?<=\\S)==")
+    private static let symbolRef = rx("(sf==)([A-Za-z0-9][A-Za-z0-9.]*)")
+    private static let alertMark = rx("^[ \\t]*>[ \\t]*(\\[![A-Za-z]+\\])", [.anchorsMatchLines])
     private static let bareURL = rx("(?<![(<\\[\"'])\\bhttps?://[^\\s<>)\\]]+")
     private static let htmlComment = rx("<!--.*?-->")
     private static let footnote = rx("\\[\\^[^\\]\\n]+\\](:?)")
@@ -190,10 +210,10 @@ enum MarkdownStyler {
         }
         each(taskItem) { m in
             let box = m.range(at: 2)
-            let checked = (text as NSString).substring(with: NSRange(location: box.location + 1, length: 1)).lowercased() == "x"
+            let checked = (text as NSString).substring(with: box) != "[ ]"
             storage.addAttribute(.foregroundColor, value: accent, range: box)
             // Clicking the box flips it (handled in the coordinator).
-            if let url = MarkdownEdit.taskURL(offset: box.location + 1) { storage.addAttribute(.link, value: url, range: box) }
+            if let url = MarkdownEdit.taskURL(offset: box.location) { storage.addAttribute(.link, value: url, range: box) }
             let rest = m.range(at: 4)
             if checked, rest.location != NSNotFound, rest.length > 0 {
                 storage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: rest)
@@ -203,8 +223,16 @@ enum MarkdownStyler {
         each(rule) { m in
             storage.addAttribute(.foregroundColor, value: dim, range: m.range)
         }
+        each(symbolRef) { m in
+            storage.addAttribute(.foregroundColor, value: dim, range: m.range(at: 1))
+            storage.addAttribute(.foregroundColor, value: accent, range: m.range(at: 2))
+        }
+        each(alertMark) { m in
+            storage.addAttribute(.foregroundColor, value: accent, range: m.range(at: 1))
+            storage.addAttribute(.font, value: fm.convert(baseFont, toHaveTrait: .boldFontMask), range: m.range(at: 1))
+        }
         each(tableRow) { m in
-            storage.addAttribute(.font, value: monoFont, range: m.range)
+            storage.addAttribute(.font, value: NSFont.monospacedSystemFont(ofSize: baseFont.pointSize * 0.88, weight: .regular), range: m.range)
         }
         each(tableDivider) { m in
             storage.addAttribute(.foregroundColor, value: dim, range: m.range)
@@ -470,10 +498,30 @@ struct NoteTextEditor: NSViewRepresentable {
         }
 
         /// Enter keeps a list going: the next bullet, number, checkbox or quote mark; Enter on an empty one ends the list.
+        /// Replaces a table with its tidied version and puts the caret where the edit says.
+        private func apply(_ edit: MarkdownTables.Edit, in tv: NSTextView) {
+            guard tv.shouldChangeText(in: edit.range, replacementString: edit.replacement) else { return }
+            tv.replaceCharacters(in: edit.range, with: edit.replacement)
+            tv.didChangeText()
+            tv.setSelectedRange(NSRange(location: edit.caret, length: edit.selectionLength))
+            tv.scrollRangeToVisible(tv.selectedRange())
+        }
+
         func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            guard selector == #selector(NSResponder.insertNewline(_:)) else { return false }
             let selection = textView.selectedRange()
             guard selection.length == 0, !textView.hasMarkedText() else { return false }
+            // Tables: Tab and Shift-Tab move between cells, Enter adds a row.
+            if selector == #selector(NSResponder.insertTab(_:)) || selector == #selector(NSResponder.insertBacktab(_:)) {
+                guard let edit = MarkdownTables.tab(in: textView.string, caret: selection.location,
+                                                    backwards: selector == #selector(NSResponder.insertBacktab(_:))) else { return false }
+                apply(edit, in: textView)
+                return true
+            }
+            guard selector == #selector(NSResponder.insertNewline(_:)) else { return false }
+            if let edit = MarkdownTables.enter(in: textView.string, caret: selection.location) {
+                apply(edit, in: textView)
+                return true
+            }
             let ns = textView.string as NSString
             let lineRange = ns.lineRange(for: selection)
             var end = NSMaxRange(lineRange)
@@ -491,8 +539,25 @@ struct NoteTextEditor: NSViewRepresentable {
             }
         }
 
+        /// `[x] ` at the start of a line becomes ✅, `[xx] ` becomes ❌ and `:tada:` becomes 🎉 as you type.
+        private func convertTypedMark(in tv: NSTextView) -> Bool {
+            if let undo = tv.undoManager, undo.isUndoing || undo.isRedoing { return false }
+            let selection = tv.selectedRange()
+            guard selection.length == 0, selection.location > 0, !tv.hasMarkedText() else { return false }
+            let ns = tv.string as NSString
+            let lineStart = ns.lineRange(for: NSRange(location: selection.location - 1, length: 0)).location
+            let prefix = ns.substring(with: NSRange(location: lineStart, length: selection.location - lineStart))
+            guard let change = MarkdownEdit.autoMark(linePrefix: prefix) else { return false }
+            let range = NSRange(location: lineStart + change.range.location, length: change.range.length)
+            guard tv.shouldChangeText(in: range, replacementString: change.replacement) else { return false }
+            tv.replaceCharacters(in: range, with: change.replacement)
+            tv.didChangeText()
+            return true
+        }
+
         func textDidChange(_ notification: Notification) {
             guard let tv = notification.object as? NSTextView else { return }
+            if convertTypedMark(in: tv) { return }   // the edit it made comes back through here
             lastSent = tv.string
             if parent.text != tv.string { parent.text = tv.string }
             parent.restyle(tv)

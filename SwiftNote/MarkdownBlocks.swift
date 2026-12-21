@@ -6,14 +6,20 @@
 
 import Foundation
 
+enum MarkdownTaskState: Equatable {
+    case open, done, cancelled
+}
+
 enum MarkdownBlock: Equatable {
     case heading(level: Int, text: String)
     case paragraph(String)
     case bullet(indent: Int, text: String)
     case numbered(indent: Int, number: String, text: String)
-    /// `offset` is the UTF-16 offset of the character inside `[ ]`, which is what `MarkdownEdit.toggleTask` takes.
-    case task(indent: Int, checked: Bool, text: String, offset: Int)
+    /// `offset` is a UTF-16 offset on the task's line, which is what `MarkdownEdit.toggleTask` takes.
+    case task(indent: Int, state: MarkdownTaskState, text: String, offset: Int)
     case quote(String)
+    /// GitHub-style alert: `> [!NOTE]`, TIP, IMPORTANT, WARNING or CAUTION, followed by quoted lines.
+    case alert(kind: String, text: String)
     case code(language: String, text: String)
     case rule
     case table(header: [String], rows: [[String]])
@@ -27,8 +33,9 @@ enum MarkdownBlocks {
         try! NSRegularExpression(pattern: pattern)
     }
 
+    private static let alertRx = try! NSRegularExpression(pattern: "^\\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\\][ \\t]*$", options: [.caseInsensitive])
     private static let headingRx = rx("^(#{1,6})[ \\t]+(.*)$")
-    private static let taskRx = rx("^([ \\t]*)[-*+][ \\t]+\\[([ xX])\\](?:[ \\t]+(.*))?$")
+    private static let taskRx = rx("^([ \\t]*)(?:[-*+][ \\t]+)?(\\[[ xX]\\]|✅|❌)(?!\\()(?:[ \\t]+(.*))?$")
     private static let bulletRx = rx("^([ \\t]*)[-*+][ \\t]+(.*)$")
     private static let numberedRx = rx("^([ \\t]*)(\\d+)[.)][ \\t]+(.*)$")
     private static let quoteRx = rx("^[ \\t]*>[ \\t]?(.*)$")
@@ -109,14 +116,28 @@ enum MarkdownBlocks {
             } else if let img = match(imageRx, line) {
                 blocks.append(.image(alt: group(img, 1), source: imageSource(group(img, 2))))
             } else if let t = match(taskRx, line) {
-                let box = t.result.range(at: 2)
-                blocks.append(.task(indent: level(of: group(t, 1)), checked: group(t, 2) != " ",
-                                    text: group(t, 3), offset: lineStart + box.location))
+                let mark = t.result.range(at: 2)
+                let markText = group(t, 2)
+                let state: MarkdownTaskState = markText == "[ ]" ? .open : (markText == "❌" ? .cancelled : .done)
+                blocks.append(.task(indent: level(of: String(line.prefix { $0 == " " || $0 == "\t" })), state: state,
+                                    text: group(t, 3), offset: lineStart + mark.location))
             } else if let b = match(bulletRx, line) {
                 blocks.append(.bullet(indent: level(of: group(b, 1)), text: group(b, 2)))
             } else if let n = match(numberedRx, line) {
                 blocks.append(.numbered(indent: level(of: group(n, 1)), number: group(n, 2), text: group(n, 3)))
             } else if let q = match(quoteRx, line) {
+                if let a = match(alertRx, group(q, 1)) {
+                    var body: [String] = []
+                    var j = i + 1
+                    while j < lines.count, let next = match(quoteRx, lines[j]) {
+                        body.append(group(next, 1))
+                        offset += (lines[j] as NSString).length + 1
+                        j += 1
+                    }
+                    blocks.append(.alert(kind: group(a, 1).uppercased(), text: body.joined(separator: "\n")))
+                    i = j
+                    continue
+                }
                 blocks.append(.quote(group(q, 1)))
             } else if line.contains("|"), i + 1 < lines.count, match(tableSeparatorRx, lines[i + 1]) != nil {
                 let header = tableCells(line)
@@ -181,7 +202,7 @@ enum ListContinuation: Equatable {
 enum MarkdownEdit {
     static let taskPrefix = "swiftnote-task://"
 
-    private static let taskLineRx = try! NSRegularExpression(pattern: "^([ \\t]*[-*+][ \\t]+\\[)([ xX])\\]")
+    private static let taskLineRx = try! NSRegularExpression(pattern: "^([ \\t]*(?:[-*+][ \\t]+)?)(\\[[ xX]\\]|✅|❌)(?!\\()")
     private static let bulletLineRx = try! NSRegularExpression(pattern: "^([ \\t]*)([-*+])[ \\t]+(\\[[ xX]\\][ \\t]+)?(.*)$")
     private static let numberedLineRx = try! NSRegularExpression(pattern: "^([ \\t]*)(\\d+)([.)])[ \\t]+(.*)$")
     private static let quoteLineRx = try! NSRegularExpression(pattern: "^([ \\t]*>[ \\t]?)(.*)$")
@@ -203,12 +224,17 @@ enum MarkdownEdit {
         let lineRange = ns.lineRange(for: NSRange(location: min(offset, max(ns.length - 1, 0)), length: 0))
         let line = ns.substring(with: lineRange)
         guard let m = taskLineRx.firstMatch(in: line, range: NSRange(location: 0, length: (line as NSString).length)) else { return nil }
-        let box = m.range(at: 2)
-        let current = (line as NSString).substring(with: box)
-        return (NSRange(location: lineRange.location + box.location, length: 1), current == " " ? "x" : " ")
+        let mark = m.range(at: 2)
+        let markText = (line as NSString).substring(with: mark)
+        if markText.hasPrefix("[") {
+            // [ ] and [x]: flip the letter inside the brackets.
+            return (NSRange(location: lineRange.location + mark.location + 1, length: 1), markText == "[ ]" ? "x" : " ")
+        }
+        // ✅ and ❌ go back to an open box.
+        return (NSRange(location: lineRange.location + mark.location, length: mark.length), "[ ]")
     }
 
-    private static let openTaskRx = try! NSRegularExpression(pattern: "^([ \\t]*[-*+][ \\t]+\\[) (\\][ \\t]+)(.+)$")
+    private static let openTaskRx = try! NSRegularExpression(pattern: "^([ \\t]*(?:[-*+][ \\t]+)?\\[) (\\][ \\t]+)(.+)$")
 
     private static func normalised(_ task: String) -> String {
         task.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: ".;,")).lowercased()
@@ -225,6 +251,29 @@ enum MarkdownEdit {
                   normalised(ns.substring(with: m.range(at: 3))) == want else { continue }
             lines[i] = ns.substring(with: m.range(at: 1)) + "x" + ns.substring(with: m.range(at: 2)) + ns.substring(with: m.range(at: 3))
             return lines.joined(separator: "\n")
+        }
+        return nil
+    }
+
+    private static let autoMarkRx = try! NSRegularExpression(pattern: "^([ \\t]*)([-*+][ \\t]+)?(\\[(?:xx|XX|x|X)\\]) $")
+    private static let shortcodeRx = try! NSRegularExpression(pattern: ":([a-z0-9_+-]{2,}):$")
+
+    /// Called with the text of the line up to the caret. Typing `[x] ` at the start of a line turns the mark into ✅,
+    /// `[xx] ` into ❌, and a finished `:shortcode:` into its emoji. `- [x]` is left alone because other apps read it.
+    /// The range is inside `linePrefix`.
+    static func autoMark(linePrefix: String) -> (range: NSRange, replacement: String)? {
+        let ns = linePrefix as NSString
+        let all = NSRange(location: 0, length: ns.length)
+        if let m = autoMarkRx.firstMatch(in: linePrefix, range: all) {
+            let mark = m.range(at: 3)
+            let hasDash = m.range(at: 2).location != NSNotFound
+            if ns.substring(with: mark).lowercased() == "[xx]" { return (mark, "❌") }
+            if !hasDash { return (mark, "✅") }
+            return nil
+        }
+        if let m = shortcodeRx.firstMatch(in: linePrefix, range: all) {
+            let name = ns.substring(with: m.range(at: 1))
+            if let emoji = EmojiData.shortcodes[name] { return (m.range, emoji) }
         }
         return nil
     }
@@ -252,4 +301,251 @@ enum MarkdownEdit {
         }
         return .none
     }
+}
+
+// MARK: - Tables
+/// Keeps pipe tables tidy while you type: columns are padded to line up, Tab jumps between cells and Enter adds a row.
+enum MarkdownTables {
+    struct Edit: Equatable {
+        var range: NSRange
+        var replacement: String
+        var caret: Int
+        var selectionLength = 0
+    }
+
+    private enum Alignment { case left, center, right }
+
+    static func isRow(_ line: String) -> Bool { line.trimmingCharacters(in: .whitespaces).hasPrefix("|") }
+
+    private static func isSeparatorCell(_ cell: String) -> Bool {
+        let c = cell.trimmingCharacters(in: .whitespaces)
+        return c.contains("-") && c.allSatisfy { $0 == "-" || $0 == ":" }
+    }
+
+    private static func isSeparatorRow(_ cells: [String]) -> Bool { !cells.isEmpty && cells.allSatisfy(isSeparatorCell) }
+
+    /// How many terminal columns a string takes: emoji and CJK count two.
+    static func displayWidth(_ s: String) -> Int {
+        var width = 0
+        for scalar in s.unicodeScalars {
+            let v = scalar.value
+            if v == 0x200D || (0xFE00...0xFE0F).contains(v) || (0x0300...0x036F).contains(v) { continue }
+            let wide = scalar.properties.isEmojiPresentation || (0x1100...0x115F).contains(v) || (0x2E80...0xA4CF).contains(v)
+                || (0xAC00...0xD7A3).contains(v) || (0xF900...0xFAFF).contains(v) || (0xFF00...0xFF60).contains(v)
+            width += wide ? 2 : 1
+        }
+        return width
+    }
+
+    /// The same table with every column padded to its widest cell.
+    static func format(_ lines: [String]) -> [String] {
+        let rows = lines.map { MarkdownBlocks.tableCells($0) }
+        let isSeparator = rows.map(isSeparatorRow)
+        let columns = rows.map(\.count).max() ?? 0
+        guard columns > 0 else { return lines }
+        var widths = Array(repeating: 3, count: columns)
+        var alignments = Array(repeating: Alignment.left, count: columns)
+        for (r, cells) in rows.enumerated() {
+            for (c, cell) in cells.enumerated() {
+                if isSeparator[r] {
+                    let t = cell.trimmingCharacters(in: .whitespaces)
+                    if t.hasPrefix(":"), t.hasSuffix(":"), t.count > 1 { alignments[c] = .center }
+                    else if t.hasSuffix(":") { alignments[c] = .right }
+                } else {
+                    widths[c] = max(widths[c], displayWidth(cell))
+                }
+            }
+        }
+        return rows.enumerated().map { r, cells in
+            var parts: [String] = []
+            for c in 0..<columns {
+                let cell = c < cells.count ? cells[c] : ""
+                if isSeparator[r] {
+                    let w = widths[c]
+                    switch alignments[c] {
+                    case .left: parts.append(cell.trimmingCharacters(in: .whitespaces).hasPrefix(":") ? ":" + String(repeating: "-", count: w - 1) : String(repeating: "-", count: w))
+                    case .right: parts.append(String(repeating: "-", count: w - 1) + ":")
+                    case .center: parts.append(":" + String(repeating: "-", count: w - 2) + ":")
+                    }
+                } else {
+                    let gap = widths[c] - displayWidth(cell)
+                    switch alignments[c] {
+                    case .left: parts.append(cell + String(repeating: " ", count: gap))
+                    case .right: parts.append(String(repeating: " ", count: gap) + cell)
+                    case .center: parts.append(String(repeating: " ", count: gap / 2) + cell + String(repeating: " ", count: gap - gap / 2))
+                    }
+                }
+            }
+            return "| " + parts.joined(separator: " | ") + " |"
+        }
+    }
+
+    /// A new two-column table with a header, a separator and one empty row.
+    static func template(columns: Int = 2) -> String {
+        let header = (1...max(columns, 1)).map { "Column \($0)" }
+        let blank = Array(repeating: "", count: header.count)
+        let lines = ["| " + header.joined(separator: " | ") + " |",
+                     "| " + Array(repeating: "---", count: header.count).joined(separator: " | ") + " |",
+                     "| " + blank.joined(separator: " | ") + " |"]
+        return format(lines).joined(separator: "\n")
+    }
+
+    /// Where a cell's text starts on a formatted line: two past that cell's opening pipe.
+    private static func cellStart(in line: String, column: Int) -> Int {
+        let ns = line as NSString
+        var seen = 0
+        for i in 0..<ns.length where ns.character(at: i) == 124 {   // "|"
+            if seen == column { return min(i + 2, ns.length) }
+            seen += 1
+        }
+        return min(2, ns.length)
+    }
+
+    /// The whole table around `location`, as full lines without the final line break.
+    static func blockRange(in ns: NSString, around location: Int) -> NSRange? {
+        guard ns.length > 0 else { return nil }
+        var probe = location
+        if probe >= ns.length {
+            // At the very end: only a table row if the text does not end in a line break.
+            guard ns.character(at: ns.length - 1) != 10 else { return nil }
+            probe = ns.length - 1
+        }
+        let here = ns.lineRange(for: NSRange(location: probe, length: 0))
+        func line(_ r: NSRange) -> String { ns.substring(with: r) }
+        guard isRow(line(here)) else { return nil }
+        var start = here.location
+        var end = NSMaxRange(here)
+        while start > 0 {
+            let previous = ns.lineRange(for: NSRange(location: start - 1, length: 0))
+            guard isRow(line(previous)) else { break }
+            start = previous.location
+        }
+        while end < ns.length {
+            let next = ns.lineRange(for: NSRange(location: end, length: 0))
+            guard isRow(line(next)) else { break }
+            end = NSMaxRange(next)
+        }
+        if end > start, ns.character(at: end - 1) == 10 { end -= 1 }
+        return NSRange(location: start, length: end - start)
+    }
+
+    private struct Located {
+        var block: NSRange
+        var lines: [String]
+        var row: Int
+        var column: Int
+    }
+
+    private static func locate(_ text: String, caret: Int) -> Located? {
+        let ns = text as NSString
+        guard let block = blockRange(in: ns, around: caret) else { return nil }
+        let lines = ns.substring(with: block).components(separatedBy: "\n")
+        var row = 0
+        var cursor = block.location
+        for (i, l) in lines.enumerated() {
+            let length = (l as NSString).length
+            if caret <= cursor + length { row = i; break }
+            cursor += length + 1
+            row = i
+        }
+        let current = lines[row] as NSString
+        let prefix = current.substring(to: max(0, min(caret - cursor, current.length)))
+        let pipes = prefix.filter { $0 == "|" }.count
+        return Located(block: block, lines: lines, row: row, column: max(0, pipes - 1))
+    }
+
+    private static func caret(in lines: [String], block: NSRange, row: Int, column: Int) -> Int {
+        var location = block.location
+        for i in 0..<row { location += (lines[i] as NSString).length + 1 }
+        return location + cellStart(in: lines[row], column: column)
+    }
+
+    /// Tab moves to the next cell (and adds a row after the last one); Shift-Tab moves back.
+    static func tab(in text: String, caret location: Int, backwards: Bool) -> Edit? {
+        guard var spot = locate(text, caret: location) else { return nil }
+        var lines = spot.lines
+        let columns = MarkdownBlocks.tableCells(lines[spot.row]).count
+        var row = spot.row
+        var column = spot.column
+        func separator(_ i: Int) -> Bool { isSeparatorRow(MarkdownBlocks.tableCells(lines[i])) }
+        if backwards {
+            if column > 0 { column -= 1 }
+            else {
+                var r = row - 1
+                while r >= 0, separator(r) { r -= 1 }
+                if r >= 0 { row = r; column = max(MarkdownBlocks.tableCells(lines[r]).count - 1, 0) }
+            }
+        } else if column < columns - 1 {
+            column += 1
+        } else {
+            var r = row + 1
+            while r < lines.count, separator(r) { r += 1 }
+            if r >= lines.count {
+                lines.append("| " + Array(repeating: "", count: max(columns, 1)).joined(separator: " | ") + " |")
+            }
+            row = r
+            column = 0
+        }
+        spot.lines = lines
+        let formatted = format(lines)
+        return Edit(range: spot.block, replacement: formatted.joined(separator: "\n"),
+                    caret: caret(in: formatted, block: spot.block, row: row, column: column))
+    }
+
+    /// Enter in a table row adds a row below it; Enter on an empty row ends the table.
+    static func enter(in text: String, caret location: Int) -> Edit? {
+        guard let spot = locate(text, caret: location) else { return nil }
+        var lines = spot.lines
+        let cells = MarkdownBlocks.tableCells(lines[spot.row])
+        if isSeparatorRow(cells) { return nil }
+        if cells.allSatisfy({ $0.isEmpty }) {
+            // An empty row ends the table: the row becomes an empty line.
+            var start = spot.block.location
+            for i in 0..<spot.row { start += (lines[i] as NSString).length + 1 }
+            return Edit(range: NSRange(location: start, length: (lines[spot.row] as NSString).length), replacement: "", caret: start)
+        }
+        var insertAt = spot.row + 1
+        if insertAt < lines.count, isSeparatorRow(MarkdownBlocks.tableCells(lines[insertAt])) { insertAt += 1 }
+        let columns = lines.map { MarkdownBlocks.tableCells($0).count }.max() ?? cells.count
+        lines.insert("| " + Array(repeating: "", count: max(columns, 1)).joined(separator: " | ") + " |", at: insertAt)
+        let formatted = format(lines)
+        return Edit(range: spot.block, replacement: formatted.joined(separator: "\n"),
+                    caret: caret(in: formatted, block: spot.block, row: insertAt, column: 0))
+    }
+}
+
+// MARK: - SF Symbols in text
+/// `sf==pencil.fill` stands for the SF Symbol with that name.
+enum MarkdownSymbols {
+    enum Segment: Equatable {
+        case text(String)
+        case symbol(String)
+    }
+
+    private static let rx = try! NSRegularExpression(pattern: "sf==([A-Za-z0-9][A-Za-z0-9.]*)")
+
+    static func segments(_ text: String) -> [Segment] {
+        let ns = text as NSString
+        var out: [Segment] = []
+        var last = 0
+        for m in rx.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            if m.range.location > last { out.append(.text(ns.substring(with: NSRange(location: last, length: m.range.location - last)))) }
+            out.append(.symbol(ns.substring(with: m.range(at: 1))))
+            last = NSMaxRange(m.range)
+        }
+        if last < ns.length { out.append(.text(ns.substring(from: last))) }
+        return out
+    }
+
+    /// Symbols offered in the picker.
+    static let popular: [String] = [
+        "pencil", "pencil.fill", "star", "star.fill", "heart", "heart.fill", "flag", "flag.fill", "bookmark", "bookmark.fill",
+        "bell", "bell.fill", "calendar", "clock", "alarm", "checkmark", "checkmark.circle.fill", "xmark", "xmark.circle.fill",
+        "exclamationmark.triangle.fill", "info.circle", "questionmark.circle", "lightbulb", "lightbulb.fill", "bolt", "bolt.fill",
+        "flame", "flame.fill", "leaf", "sun.max", "moon", "cloud", "folder", "folder.fill", "doc", "doc.text", "paperclip",
+        "link", "tag", "tag.fill", "pin", "pin.fill", "lock", "lock.fill", "key", "gear", "wrench", "hammer", "trash",
+        "magnifyingglass", "eye", "person", "person.2", "house", "building.2", "cart", "creditcard", "gift", "mappin",
+        "location", "airplane", "car", "bicycle", "music.note", "mic", "camera", "photo", "play.fill", "pause.fill",
+        "envelope", "phone", "bubble.left", "paperplane", "globe", "wifi", "battery.100", "cpu", "terminal", "chevron.left.forwardslash.chevron.right"
+    ]
 }

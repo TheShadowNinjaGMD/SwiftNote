@@ -147,8 +147,8 @@ struct MainNoteView: View {
                 fmt("underline", "Underline") { editor.wrap("<u>", "</u>") }
                 fmt("strikethrough", "Strikethrough") { editor.wrap("~~") }
                 fmt("list.bullet", "Bullets") { editor.prefixLines("- ") }
-                fmt("number", "Heading") { editor.prefixLines("# ") }
                 fmt("text.quote", "Quote") { editor.prefixLines("> ") }
+                EditorInsertButtons(editor: editor)
             }
             Spacer()
             Button { animated { preview.toggle() } } label: {

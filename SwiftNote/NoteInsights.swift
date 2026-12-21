@@ -8,7 +8,7 @@
 import Foundation
 
 enum TaskExtractor {
-    private static let checkbox = try! NSRegularExpression(pattern: "^\\s*[-*+]\\s+\\[ \\]\\s+(.+)$")
+    private static let checkbox = try! NSRegularExpression(pattern: "^\\s*(?:[-*+]\\s+)?\\[ \\]\\s+(.+)$")
     private static let labelled = try! NSRegularExpression(pattern: "^\\s*(?:[-*+]\\s+)?(?:todo|to do|to-do|action|task)\\s*[:\\-]\\s*(.+)$", options: [.caseInsensitive])
     private static let phrased = try! NSRegularExpression(pattern: "^\\s*(?:[-*+]\\s+)?(?:remember to|don't forget to|dont forget to|need to|have to|must|i should|we should)\\s+(.+)$", options: [.caseInsensitive])
 

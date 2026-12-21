@@ -22,6 +22,7 @@ let package = Package(
                 "NoteInsights.swift",
                 "MarkdownCore.swift",
                 "MarkdownBlocks.swift",
+                "EmojiData.swift",
                 "FolderSyncPlanner.swift",
                 "DailyBriefCore.swift",
                 "SharedSnapshot.swift",
