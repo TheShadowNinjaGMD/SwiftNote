@@ -9,6 +9,12 @@ import Foundation
 //  Info.plist (add-widgets.sh sets it). Without that key, nothing is written and widgets show a prompt to open SwiftNote.
 //
 
+/// A date found in a note, for the countdown widget.
+struct CountdownItem: Codable, Equatable {
+    var title: String
+    var date: Date
+}
+
 struct NoteSnapshot: Codable, Equatable {
     var preview: String
     var words: Int
@@ -24,6 +30,8 @@ struct NoteSnapshot: Codable, Equatable {
     /// The daily greeting and summary, when the daily brief has been written today.
     var greeting: String = ""
     var summary: String = ""
+    /// The next dates written in notes, soonest first.
+    var countdowns: [CountdownItem] = []
 
     static let empty = NoteSnapshot(preview: "", words: 0, stickies: 0, secondsInApp: 0, updated: .distantPast)
 }
@@ -43,6 +51,7 @@ extension NoteSnapshot {
         recent = try c.decodeIfPresent([String].self, forKey: .recent) ?? []
         greeting = try c.decodeIfPresent(String.self, forKey: .greeting) ?? ""
         summary = try c.decodeIfPresent(String.self, forKey: .summary) ?? ""
+        countdowns = try c.decodeIfPresent([CountdownItem].self, forKey: .countdowns) ?? []
     }
 }
 
@@ -69,5 +78,24 @@ enum SharedStore {
         guard let url = fileURL, let data = try? Data(contentsOf: url),
               let snapshot = try? JSONDecoder().decode(NoteSnapshot.self, from: data) else { return .empty }
         return snapshot
+    }
+
+    // MARK: Tasks ticked in the widget
+    private static var completionsURL: URL? { fileURL?.deletingLastPathComponent().appendingPathComponent("completions.json") }
+
+    /// The widget calls this when a task is ticked; the app applies it to the note the next time it looks.
+    static func queueCompletion(_ task: String) {
+        guard let url = completionsURL else { return }
+        var list = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? []
+        list.append(task)
+        if let data = try? JSONEncoder().encode(list) { try? data.write(to: url, options: .atomic) }
+    }
+
+    /// Returns the ticked tasks and clears the queue.
+    static func takeCompletions() -> [String] {
+        guard let url = completionsURL, let data = try? Data(contentsOf: url),
+              let list = try? JSONDecoder().decode([String].self, from: data), !list.isEmpty else { return [] }
+        try? FileManager.default.removeItem(at: url)
+        return list
     }
 }

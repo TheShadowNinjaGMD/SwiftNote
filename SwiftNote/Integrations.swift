@@ -24,6 +24,31 @@ enum Integrations {
     static func start() {
         publish(force: true)
         reindexSpotlight()
+        // Tasks ticked in the Tasks widget are written to a small file; pick them up every few seconds.
+        guard SharedStore.isConfigured else { return }
+        Timer.scheduledTimer(withTimeInterval: 8, repeats: true) { _ in
+            Task { @MainActor in if applyWidgetCompletions() { publish(force: true) } }
+        }
+    }
+
+    /// Checks off tasks that were ticked in the widget. Returns true when a note changed.
+    @discardableResult
+    static func applyWidgetCompletions() -> Bool {
+        let ticked = SharedStore.takeCompletions()
+        guard !ticked.isEmpty else { return false }
+        let manager = NoteManager.shared
+        var changed = false
+        for task in ticked {
+            for note in manager.shareableNotes.sorted(by: { $0.modifiedDate > $1.modifiedDate }) {
+                guard let updated = MarkdownEdit.completeTask(task, in: note.text),
+                      let i = manager.notes.firstIndex(where: { $0.id == note.id }) else { continue }
+                manager.notes[i].text = updated
+                manager.notes[i].modifiedDate = Date()
+                changed = true
+                break
+            }
+        }
+        return changed
     }
 
     // MARK: Links
@@ -39,6 +64,10 @@ enum Integrations {
             Windows.manager.show()
         case "daily":
             NoteManager.shared.openDailyNote()
+        case "sticky":
+            NoteManager.shared.openNote(id: NoteManager.shared.addNote(title: ""))
+        case "search", "tasks":
+            Windows.manager.show()
         case "note":
             if !NoteLinkRouter.open(url) { Windows.manager.show() }
         default:
@@ -77,6 +106,7 @@ enum Integrations {
         let manager = NoteManager.shared
         let text = manager.noteText.trimmed()
         // Only unlocked notes go to widgets: a widget can sit on a desktop that other people see.
+        _ = applyWidgetCompletions()
         let open = manager.shareableNotes.sorted { $0.modifiedDate > $1.modifiedDate }
         var tasks: [String] = []
         for note in open.prefix(40) {
@@ -92,6 +122,11 @@ enum Integrations {
         snapshot.tasks = Array(tasks.prefix(8))
         snapshot.pinned = open.filter { $0.isPinned }.prefix(6).map(title)
         snapshot.recent = open.prefix(6).map(title)
+        var countdowns: [CountdownItem] = []
+        for note in open.prefix(30) {
+            if let found = DateSniffer.find(in: note.text) { countdowns.append(CountdownItem(title: title(note), date: found.date)) }
+        }
+        snapshot.countdowns = Array(countdowns.sorted { $0.date < $1.date }.prefix(3))
         let settings = AppSettings.shared
         if settings.dailyBriefEnabled, settings.briefCacheKey == BriefWriter.cacheKey(now: Date()),
            let data = settings.briefCacheJSON.data(using: .utf8),

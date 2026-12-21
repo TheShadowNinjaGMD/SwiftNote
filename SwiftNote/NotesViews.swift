@@ -154,6 +154,7 @@ struct CalendarEventSheet: View {
                                                location: location.trimmed())
             saving = false
             if ok {
+                settings.markDatesHandled([start] + (initialStart.map { [$0] } ?? []), noteText: notes)
                 SoundManager.shared.play(.calendar)
                 onSaved()
                 dismiss()
@@ -243,6 +244,7 @@ struct ReminderSheet: View {
                                           listID: listID.isEmpty ? nil : listID)
             saving = false
             if ok {
+                settings.markDatesHandled((hasDate ? [due] : []) + (initialDue.map { [$0] } ?? []), noteText: notes)
                 SoundManager.shared.play(.reminder)
                 onSaved()
                 dismiss()
@@ -283,6 +285,8 @@ struct EditorEventBar: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .task(id: noteText) { await sniff() }
+        .onChange(of: showCalendar) { _, open in if !open { Task { await sniff() } } }
+        .onChange(of: showReminder) { _, open in if !open { Task { await sniff() } } }
         .sheet(isPresented: $showCalendar) { CalendarEventSheet(initialTitle: firstLine, notes: noteText, initialStart: sheetStart) }
         .sheet(isPresented: $showReminder) { ReminderSheet(initialTitle: firstLine, notes: noteText, initialDue: sheetStart) }
     }
@@ -292,7 +296,10 @@ struct EditorEventBar: View {
         guard settings.suggestDates else { found = nil; return }
         try? await Task.sleep(for: .milliseconds(500))
         guard !Task.isCancelled else { return }
-        let result = DateSniffer.find(in: noteText)
+        let text = noteText
+        let result = DateSniffer.find(in: text, skipping: { item in
+            settings.isDateHandled(item.date, noteText: text) || EventKitManager.shared.eventExists(near: item.date, noteText: text)
+        })
         guard result != found else { return }
         if settings.animationsEnabled && !reduceMotion {
             withAnimation(.easeOut(duration: 0.18)) { found = result }

@@ -102,7 +102,7 @@ struct MainNoteView: View {
             formatBar
             ZStack(alignment: .topLeading) {
                 if preview {
-                    ScrollView { MarkdownPreviewView(text: notes.noteText).padding(10) }
+                    ScrollView { MarkdownPreviewView(text: $notes.noteText).padding(10) }
                 } else {
                     NoteTextEditor(text: $notes.noteText, controller: editor, listensForFocus: true)
                     if notes.noteText.isEmpty {

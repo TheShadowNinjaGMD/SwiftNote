@@ -117,6 +117,16 @@ enum MarkdownStyler {
     private static let quote = rx("^(>[ \\t]?)(.*)$", [.anchorsMatchLines])
     private static let bullet = rx("^([ \\t]*(?:[-*+]|\\d+\\.)[ \\t]+)", [.anchorsMatchLines])
     private static let link = rx("\\[([^\\]\\n]+)\\]\\(([^)\\n]+)\\)")
+    private static let taskItem = rx("^([ \\t]*[-*+][ \\t]+)(\\[[ xX]\\])(?:([ \\t]+)(.*))?$", [.anchorsMatchLines])
+    private static let rule = rx("^[ \\t]*([-*_])(?:[ \\t]*\\1){2,}[ \\t]*$", [.anchorsMatchLines])
+    private static let tableRow = rx("^[ \\t]*\\|.*$", [.anchorsMatchLines])
+    private static let tableDivider = rx("^[ \\t]*\\|?[ \\t:]*-{3,}[-|\\t :]*$", [.anchorsMatchLines])
+    private static let image = rx("(!)\\[([^\\]\\n]*)\\]\\(([^)\\n]+)\\)")
+    private static let tag = rx("(?<![\\w#&/\\\\])#([\\p{L}][\\p{L}\\p{N}_/-]*)")
+    private static let highlight = rx("==(?=\\S)(.+?)(?<=\\S)==")
+    private static let bareURL = rx("(?<![(<\\[\"'])\\bhttps?://[^\\s<>)\\]]+")
+    private static let htmlComment = rx("<!--.*?-->")
+    private static let footnote = rx("\\[\\^[^\\]\\n]+\\](:?)")
     private static let noteLink = rx("\\[\\[([^\\[\\]\\n|]+)(?:\\|([^\\[\\]\\n]+))?\\]\\]")
 
     /// `linkTitles`: the note titles that exist (as `NoteLinks.key` values), so links to missing notes look different.
@@ -126,6 +136,8 @@ enum MarkdownStyler {
         let full = NSRange(location: 0, length: (text as NSString).length)
         let dim = NSColor.tertiaryLabelColor
         let fm = NSFontManager.shared
+        let fenced = MarkdownBlocks.fencedRanges(in: text)
+        let monoFont = NSFont.monospacedSystemFont(ofSize: baseFont.pointSize * 0.92, weight: .regular)
 
         let savedSelection = tv.selectedRanges
         storage.beginEditing()
@@ -154,7 +166,10 @@ enum MarkdownStyler {
             if after.length > 0 { storage.addAttribute(.foregroundColor, value: dim, range: after) }
         }
         func each(_ regex: NSRegularExpression, _ body: (NSTextCheckingResult) -> Void) {
-            regex.enumerateMatches(in: text, options: [], range: full) { m, _, _ in if let m = m { body(m) } }
+            regex.enumerateMatches(in: text, options: [], range: full) { m, _, _ in
+                guard let m = m, !fenced.contains(where: { NSLocationInRange(m.range.location, $0) }) else { return }
+                body(m)
+            }
         }
 
         // Block level
@@ -172,6 +187,27 @@ enum MarkdownStyler {
         }
         each(bullet) { m in
             storage.addAttribute(.foregroundColor, value: accent, range: m.range(at: 1))
+        }
+        each(taskItem) { m in
+            let box = m.range(at: 2)
+            let checked = (text as NSString).substring(with: NSRange(location: box.location + 1, length: 1)).lowercased() == "x"
+            storage.addAttribute(.foregroundColor, value: accent, range: box)
+            // Clicking the box flips it (handled in the coordinator).
+            if let url = MarkdownEdit.taskURL(offset: box.location + 1) { storage.addAttribute(.link, value: url, range: box) }
+            let rest = m.range(at: 4)
+            if checked, rest.location != NSNotFound, rest.length > 0 {
+                storage.addAttribute(.strikethroughStyle, value: NSUnderlineStyle.single.rawValue, range: rest)
+                storage.addAttribute(.foregroundColor, value: NSColor.secondaryLabelColor, range: rest)
+            }
+        }
+        each(rule) { m in
+            storage.addAttribute(.foregroundColor, value: dim, range: m.range)
+        }
+        each(tableRow) { m in
+            storage.addAttribute(.font, value: monoFont, range: m.range)
+        }
+        each(tableDivider) { m in
+            storage.addAttribute(.foregroundColor, value: dim, range: m.range)
         }
 
         // Inline
@@ -209,8 +245,42 @@ enum MarkdownStyler {
             storage.addAttribute(.foregroundColor, value: dim, range: m.range(at: 2))
             // Links to attached files open the file when clicked.
             let target = (text as NSString).substring(with: m.range(at: 2))
-            if target.hasPrefix(AttachmentRefs.prefix), let url = URL(string: target) {
+            let isWeb = target.hasPrefix("http://") || target.hasPrefix("https://") || target.hasPrefix("mailto:")
+            if target.hasPrefix(AttachmentRefs.prefix) || isWeb, let url = URL(string: target) {
                 storage.addAttribute(.link, value: url, range: m.range(at: 1))
+            }
+        }
+        each(highlight) { m in
+            storage.addAttribute(.backgroundColor, value: NSColor.systemYellow.withAlphaComponent(0.35), range: m.range(at: 1))
+            dimMarkers(m.range, content: m.range(at: 1))
+        }
+        each(bareURL) { m in
+            storage.addAttribute(.foregroundColor, value: accent, range: m.range)
+            storage.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: m.range)
+            if let url = URL(string: (text as NSString).substring(with: m.range)) { storage.addAttribute(.link, value: url, range: m.range) }
+        }
+        each(footnote) { m in
+            storage.addAttribute(.foregroundColor, value: accent, range: m.range)
+            storage.addAttribute(.baselineOffset, value: m.range(at: 1).length == 0 ? 4 : 0, range: m.range)
+        }
+        each(htmlComment) { m in
+            storage.addAttribute(.foregroundColor, value: dim, range: m.range)
+        }
+        each(tag) { m in
+            // #tags read as accent-coloured chips of text; the note's tag list is built from them elsewhere.
+            storage.addAttribute(.foregroundColor, value: accent, range: m.range)
+            storage.addAttribute(.font, value: fm.convert(baseFont, toHaveTrait: .boldFontMask), range: m.range)
+        }
+        each(image) { m in
+            // ![alt](source): the "!" fades; the alt text is the link that opens the picture.
+            storage.addAttribute(.foregroundColor, value: dim, range: m.range(at: 1))
+            storage.addAttribute(.foregroundColor, value: accent, range: m.range(at: 2))
+            let target = MarkdownBlocks.imageSource((text as NSString).substring(with: m.range(at: 3)))
+            let local = target.hasPrefix("/") || target.hasPrefix("file://")
+            let web = target.hasPrefix("http://") || target.hasPrefix("https://")
+            if m.range(at: 2).length > 0, !target.hasPrefix(AttachmentRefs.prefix), local || web {
+                let url = local && !target.hasPrefix("file://") ? URL(fileURLWithPath: target) : URL(string: target)
+                if let url { storage.addAttribute(.link, value: url, range: m.range(at: 2)) }
             }
         }
         each(noteLink) { m in
@@ -225,6 +295,15 @@ enum MarkdownStyler {
                                  value: exists ? NSUnderlineStyle.single.rawValue : (NSUnderlineStyle.single.rawValue | NSUnderlineStyle.patternDot.rawValue),
                                  range: shown)
             if let url = NoteLinkRouter.url(forTitle: title) { storage.addAttribute(.link, value: url, range: shown) }
+        }
+        // Fenced code blocks: plain monospace on a tinted band, with the fences themselves faded.
+        for block in fenced {
+            storage.setAttributes([.font: monoFont, .paragraphStyle: paragraph, .foregroundColor: NSColor.labelColor,
+                                   .backgroundColor: NSColor.labelColor.withAlphaComponent(0.07)], range: block)
+            (text as NSString).enumerateSubstrings(in: block, options: .byLines) { line, lineRange, _, _ in
+                let t = (line ?? "").trimmingCharacters(in: .whitespaces)
+                if t.hasPrefix("```") || t.hasPrefix("~~~") { storage.addAttribute(.foregroundColor, value: dim, range: lineRange) }
+            }
         }
         storage.endEditing()
         if tv.selectedRanges != savedSelection { tv.selectedRanges = savedSelection }
@@ -374,7 +453,42 @@ struct NoteTextEditor: NSViewRepresentable {
         func textView(_ textView: NSTextView, clickedOnLink link: Any, at charIndex: Int) -> Bool {
             let url = (link as? URL) ?? (link as? String).flatMap { URL(string: $0) }
             guard let url else { return false }
-            return NoteLinkRouter.open(url)
+            if let offset = MarkdownEdit.taskOffset(url) {
+                if let change = MarkdownEdit.toggleTask(in: textView.string, at: offset),
+                   textView.shouldChangeText(in: change.range, replacementString: change.replacement) {
+                    textView.replaceCharacters(in: change.range, with: change.replacement)
+                    textView.didChangeText()
+                }
+                return true
+            }
+            if NoteLinkRouter.open(url) { return true }
+            if url.scheme == "http" || url.scheme == "https" || url.scheme == "mailto" || url.isFileURL {
+                NSWorkspace.shared.open(url)
+                return true
+            }
+            return false
+        }
+
+        /// Enter keeps a list going: the next bullet, number, checkbox or quote mark; Enter on an empty one ends the list.
+        func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+            guard selector == #selector(NSResponder.insertNewline(_:)) else { return false }
+            let selection = textView.selectedRange()
+            guard selection.length == 0, !textView.hasMarkedText() else { return false }
+            let ns = textView.string as NSString
+            let lineRange = ns.lineRange(for: selection)
+            var end = NSMaxRange(lineRange)
+            if end > lineRange.location, ns.character(at: end - 1) == 10 { end -= 1 }
+            guard selection.location == end else { return false }
+            let content = NSRange(location: lineRange.location, length: end - lineRange.location)
+            switch MarkdownEdit.continuation(forLine: ns.substring(with: content)) {
+            case .none: return false
+            case .insert(let prefix):
+                textView.insertText("\n" + prefix, replacementRange: selection)
+                return true
+            case .clear:
+                textView.insertText("", replacementRange: content)
+                return true
+            }
         }
 
         func textDidChange(_ notification: Notification) {
@@ -384,69 +498,6 @@ struct NoteTextEditor: NSViewRepresentable {
             parent.restyle(tv)
             if !DictationManager.shared.isRecording { SoundManager.shared.play(.keyTap) }
         }
-    }
-}
-
-// MARK: - Markdown preview
-struct MarkdownPreviewView: View {
-    let text: String
-    @ObservedObject private var settings = AppSettings.shared
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
-                row(line.trimmingCharacters(in: .whitespaces))
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .textSelection(.enabled)
-    }
-
-    @ViewBuilder
-    private func row(_ line: String) -> some View {
-        if line.hasPrefix("### ") {
-            inline(String(line.dropFirst(4))).font(.system(size: 15, weight: .semibold)).padding(.top, 4)
-        } else if line.hasPrefix("## ") {
-            inline(String(line.dropFirst(3))).font(.system(size: 17, weight: .bold)).padding(.top, 6)
-        } else if line.hasPrefix("# ") {
-            inline(String(line.dropFirst(2))).font(.system(size: 20, weight: .heavy)).padding(.top, 8)
-        } else if line.hasPrefix("- ") || line.hasPrefix("* ") {
-            HStack(alignment: .top, spacing: 8) {
-                Circle().fill(Color.primary.opacity(0.6)).frame(width: 5, height: 5).padding(.top, 7)
-                inline(String(line.dropFirst(2)))
-            }
-        } else if line.hasPrefix("> ") {
-            HStack(spacing: 8) {
-                Rectangle().fill(settings.accentColor).frame(width: 3)
-                inline(String(line.dropFirst(2))).foregroundStyle(.secondary)
-            }
-        } else if line.hasPrefix("---") {
-            Divider().padding(.vertical, 4)
-        } else if line.isEmpty {
-            Spacer().frame(height: 4)
-        } else {
-            inline(line)
-        }
-    }
-
-    private func parse(_ raw: String) -> AttributedString {
-        (try? AttributedString(markdown: raw, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-            ?? AttributedString(raw)
-    }
-
-    /// Markdown inline styles plus <u>underline</u>.
-    private func inline(_ raw: String) -> Text {
-        // Built as one AttributedString, because joining Text values with + is deprecated on macOS 26.
-        let parts = raw.components(separatedBy: "<u>")
-        var result = parse(parts[0])
-        for part in parts.dropFirst() {
-            let pieces = part.components(separatedBy: "</u>")
-            var underlined = parse(pieces[0])
-            underlined[AttributeScopes.SwiftUIAttributes.UnderlineStyleAttribute.self] = .single
-            result.append(underlined)
-            if pieces.count > 1 { result.append(parse(pieces.dropFirst().joined(separator: "</u>"))) }
-        }
-        return Text(result)
     }
 }
 

@@ -19,7 +19,7 @@ if disk - proj: bad.append(f"Swift files missing from the project: {sorted(disk 
 if proj - disk: bad.append(f"project lists files that don't exist: {sorted(proj - disk)}")
 # Sparkle is vendored, not a package
 if "sparkle-project/Sparkle" in s: bad.append("Sparkle is still a Swift package reference")
-for needle in ("Sparkle.framework in Frameworks", "Sparkle.framework in Embed Frameworks", "Vendor/Sparkle"):
+for needle in ("Sparkle.framework in Frameworks", "Embed Sparkle", "Vendor/Sparkle"):
     if needle not in s: bad.append(f"missing: {needle}")
 # the Atoll pin
 if "23d843ef1b715bb0c2b6debca8399ab9cee306d3" not in s: bad.append("Atoll isn't pinned to the working commit")

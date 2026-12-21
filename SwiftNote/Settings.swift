@@ -221,6 +221,20 @@ final class AppSettings: ObservableObject {
     var eventAlertMinutes: Int { get { get("eventAlertMinutes", 10) } set { put("eventAlertMinutes", newValue) } }
     var reminderOffsetMinutes: Int { get { get("reminderOffsetMinutes", 60) } set { put("reminderOffsetMinutes", newValue) } }
     var defaultCalendarID: String { get { get("defaultCalendarID", "") } set { put("defaultCalendarID", newValue) } }
+    /// The "SwiftNote" calendar this app made (empty until then).
+    var swiftNoteCalendarID: String { get { get("swiftNoteCalendarID", "") } set { put("swiftNoteCalendarID", newValue) } }
+    /// Dates already sent to Calendar or Reminders (see `HandledDates`).
+    var handledDateKeys: String { get { get("handledDateKeys", "") } set { put("handledDateKeys", newValue) } }
+
+    func isDateHandled(_ date: Date, noteText: String) -> Bool {
+        HandledDates.decode(handledDateKeys).contains(HandledDates.key(date: date, noteText: noteText))
+    }
+
+    func markDatesHandled(_ dates: [Date], noteText: String) {
+        var keys = HandledDates.decode(handledDateKeys)
+        for d in dates { keys = HandledDates.adding(HandledDates.key(date: d, noteText: noteText), to: keys) }
+        handledDateKeys = HandledDates.encode(keys)
+    }
     var defaultReminderListID: String { get { get("defaultReminderListID", "") } set { put("defaultReminderListID", newValue) } }
 
     // MARK: Apple Intelligence
@@ -233,6 +247,8 @@ final class AppSettings: ObservableObject {
     // MARK: Integrations
     var folderSyncEnabled: Bool { get { get("folderSyncEnabled", false) } set { put("folderSyncEnabled", newValue) } }
     var cloudSyncEnabled: Bool { get { get("cloudSyncEnabled", false) } set { put("cloudSyncEnabled", newValue) } }
+    /// Shows the dictation timer in the menu bar while recording.
+    var menuBarDictation: Bool { get { get("menuBarDictation", true) } set { put("menuBarDictation", newValue) } }
     var atollEnabled: Bool { get { get("atollEnabled", true) } set { put("atollEnabled", newValue) } }
     var spotlightIndexing: Bool { get { get("spotlightIndexing", true) } set { put("spotlightIndexing", newValue) } }
 

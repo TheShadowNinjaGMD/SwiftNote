@@ -34,8 +34,13 @@ SwiftNote is a macOS menu bar notes app written in Swift (SwiftUI + AppKit). Sou
 - Don't add the App Groups entitlement to `SwiftNote/SwiftNote.entitlements`. Ad-hoc signed builds refuse to launch with it. Widgets use their own generated entitlements.
 
 ## v1.5 layout notes
-- Pure-Foundation logic lives in `StringExtras`, `NoteLinks`, `Templates`, `VersionPolicy`, `NoteInsights`, `MarkdownCore`, `FolderSyncPlanner` and `DailyBriefCore`. They are compiled by `Package.swift` for `swift test`; keep them free of AppKit/SwiftUI. Mirror changes in `tools/test-logic.py`.
+- Pure-Foundation logic lives in `StringExtras`, `NoteLinks`, `Templates`, `VersionPolicy`, `NoteInsights`, `MarkdownCore`, `MarkdownBlocks` (block parser, checkbox toggle, Enter list continuation, `HandledDates` lives in `DateSniffer`), `FolderSyncPlanner` and `DailyBriefCore`. They are compiled by `Package.swift` for `swift test`; keep them free of AppKit/SwiftUI. Mirror changes in `tools/test-logic.py`.
 - App side: `NoteSupport` (links, daily note), `NoteLock`, `VersionHistory`, `Attachments`, `NoteTools`, `DailyBrief` (greeting card).
 - Register new Swift files with `python3 tools/add-swift-file.py SwiftNote/File.swift`.
 - Minimum macOS is 27.0, so don't add `#available(macOS 27…)` checks.
 - Sparkle is vendored (`Vendor/Sparkle`, downloaded by `prereqs.sh`, git-ignored), not a Swift package. `python3 tools/check-project.py` validates the hand-edited project file.
+
+## v1.6 notes
+- The editor (`Editor.swift`, `MarkdownStyler`) styles tables, #tags, ==highlight==, footnotes, bare links and code fences. Checkboxes are `swiftnote-task://<offset>` link attributes; the coordinator flips them. Enter continues lists. `MarkdownPreview.swift` renders every block, with images from attachments or local files only (no network).
+- Dates already sent to Calendar or Reminders are remembered (`AppSettings.markDatesHandled`) and Calendar is checked, so the chip never offers them twice.
+- `EventKitManager.createSwiftNoteCalendar()` makes the "SwiftNote" calendar. Widgets: Tasks is interactive (`CompleteTaskIntent` queues a tick in the App Group, `Integrations.applyWidgetCompletions` applies it), plus a Countdown widget and more Control Center buttons. The menu bar item shows a red mic and timer while dictating.

@@ -61,6 +61,33 @@ final class PanelController: NSObject, NSWindowDelegate {
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
         refreshIcon()
+        observeDictation()
+    }
+
+    private var dictationBag = Set<AnyCancellable>()
+
+    /// While dictating, the menu bar item turns into a red microphone with a timer, and goes back afterwards.
+    private func observeDictation() {
+        let d = DictationManager.shared
+        Publishers.CombineLatest3(d.$isRecording, d.$isTranscribing, d.$elapsed.map { Int($0) }.removeDuplicates())
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _, _, _ in self?.refreshDictationStatus() }
+            .store(in: &dictationBag)
+    }
+
+    private func refreshDictationStatus() {
+        guard let button = statusItem?.button else { return }
+        let d = DictationManager.shared
+        guard settings.menuBarDictation, d.isRecording || d.isTranscribing else { refreshIcon(); return }
+        let name = d.isRecording ? "mic.fill" : "waveform"
+        let image = NSImage(systemSymbolName: name, accessibilityDescription: d.isRecording ? "Dictating" : "Transcribing")?
+            .withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [.systemRed]))
+        image?.isTemplate = false
+        button.image = image
+        button.imagePosition = .imageLeading
+        let seconds = Int(d.elapsed)
+        button.title = d.isRecording ? String(format: " %d:%02d", seconds / 60, seconds % 60) : " …"
+        button.toolTip = d.isRecording ? "SwiftNote is dictating" : "SwiftNote is transcribing"
     }
 
     func refreshIcon() {

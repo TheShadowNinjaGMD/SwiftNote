@@ -146,6 +146,67 @@ final class EventKitManager: ObservableObject {
         return (events, reminders)
     }
 
+    /// True when Calendar already holds an event at this time whose notes carry this note's first line, so the same
+    /// note is never offered twice, even after a reinstall or from another Mac.
+    func eventExists(near start: Date, noteText: String) -> Bool {
+        guard calendarAuthStatus == .fullAccess else { return false }
+        let snippet = String(noteText.split(whereSeparator: \.isNewline).first.map(String.init)?
+            .trimmingCharacters(in: .whitespaces).prefix(60) ?? "")
+        guard !snippet.isEmpty else { return false }
+        let predicate = store.predicateForEvents(withStart: start.addingTimeInterval(-60), end: start.addingTimeInterval(120), calendars: nil)
+        return store.events(matching: predicate).contains { event in
+            let calendarStart = Int(event.startDate.timeIntervalSince1970 / 60) == Int(start.timeIntervalSince1970 / 60)
+            return calendarStart && (event.notes ?? "").contains(snippet)
+        }
+    }
+
+    /// The calendar SwiftNote made for its own events, if it still exists.
+    var swiftNoteCalendar: EKCalendar? {
+        let id = AppSettings.shared.swiftNoteCalendarID
+        guard calendarAuthStatus == .fullAccess, !id.isEmpty else { return nil }
+        return store.calendar(withIdentifier: id)
+    }
+
+    /// Makes a "SwiftNote" calendar (or reuses one with that name) and makes it the default for new events.
+    @discardableResult
+    func createSwiftNoteCalendar() async -> Bool {
+        if calendarAuthStatus != .fullAccess { await requestCalendarAccess() }
+        guard calendarAuthStatus == .fullAccess else {
+            ToastCenter.shared.show("❌ Calendar access is off — enable it in System Settings → Privacy")
+            return false
+        }
+        if let existing = store.calendars(for: .event).first(where: { $0.title == "SwiftNote" && $0.allowsContentModifications }) {
+            AppSettings.shared.swiftNoteCalendarID = existing.calendarIdentifier
+            AppSettings.shared.defaultCalendarID = existing.calendarIdentifier
+            refreshStatus()
+            ToastCenter.shared.show("✅ Using your SwiftNote calendar")
+            return true
+        }
+        let calendar = EKCalendar(for: .event, eventStore: store)
+        calendar.title = "SwiftNote"
+        calendar.cgColor = NSColor(AppSettings.shared.accentColor).cgColor
+        // Prefer iCloud so it syncs, then a local calendar, then whatever account the default calendar uses.
+        let sources = store.sources
+        guard let source = sources.first(where: { $0.sourceType == .calDAV && $0.title.localizedCaseInsensitiveContains("icloud") })
+                ?? sources.first(where: { $0.sourceType == .local })
+                ?? store.defaultCalendarForNewEvents?.source else {
+            ToastCenter.shared.show("❌ No calendar account can hold a new calendar")
+            return false
+        }
+        calendar.source = source
+        do {
+            try store.saveCalendar(calendar, commit: true)
+            AppSettings.shared.swiftNoteCalendarID = calendar.calendarIdentifier
+            AppSettings.shared.defaultCalendarID = calendar.calendarIdentifier
+            refreshStatus()
+            ToastCenter.shared.show("✅ Made a SwiftNote calendar")
+            return true
+        } catch {
+            ToastCenter.shared.show("❌ \(error.localizedDescription)")
+            return false
+        }
+    }
+
     func requestCalendarAccess() async {
         do { _ = try await store.requestFullAccessToEvents() } catch {}
         refreshStatus()

@@ -748,6 +748,14 @@ private struct CalendarPage: View {
                 Text("System default").tag("")
                 ForEach(ek.calendars, id: \.calendarIdentifier) { Text($0.title).tag($0.calendarIdentifier) }
             }
+            HStack {
+                Button(ek.swiftNoteCalendar == nil ? "Create a SwiftNote calendar" : "SwiftNote calendar is ready") {
+                    Task { await ek.createSwiftNoteCalendar() }
+                }
+                .disabled(ek.swiftNoteCalendar != nil)
+                Text("Keeps events from your notes in one place you can hide or share.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             IntStepperRow(title: "Event length", value: s.binding(\.eventMinutes), range: 5...480, unit: " min")
             IntStepperRow(title: "Alert before", value: s.binding(\.eventAlertMinutes), range: 0...1440, unit: " min")
             ToggleRow(title: "Fill in events from the note automatically", isOn: s.binding(\.smartCalendar))
@@ -759,10 +767,14 @@ private struct CalendarPage: View {
             ToggleRow(title: "Show sticky notes in Spotlight search",
                       detail: "Titles and the start of each note are indexed on this Mac only.",
                       isOn: s.binding(\.spotlightIndexing))
+            ToggleRow(title: "Show dictation in the menu bar",
+                      detail: "A red microphone and timer replace the icon while you dictate.",
+                      isOn: s.binding(\.menuBarDictation))
             ToggleRow(title: "Show a Dictating activity in Atoll",
                       detail: AtollBridge.isCompiledIn ? "Allow SwiftNote in Atoll ▸ Settings ▸ Extensions."
                                                        : "Needs the AtollExtensionKit package. See BUILDING.md.",
                       isOn: s.binding(\.atollEnabled))
+            if AtollBridge.isCompiledIn { AtollStatusRow() }
             Text("Shortcuts and Siri can add to your quick note, make sticky notes and read the quick note.")
                 .font(.caption).foregroundStyle(.secondary)
         }
@@ -883,5 +895,19 @@ private struct DataPage: View {
         }
         _ = NoteManager.shared.apply(export: export, replace: false, includeSettings: true)
         ToastCenter.shared.show("Imported")
+    }
+}
+
+
+/// Shows whether Atoll is connected and lets you try again.
+private struct AtollStatusRow: View {
+    @ObservedObject private var atoll = AtollBridge.shared
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("Atoll: \(atoll.status)").font(.caption).foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+            Button("Reconnect") { Task { await atoll.requestAccess(force: true) } }
+                .controlSize(.small)
+        }
     }
 }

@@ -21,6 +21,7 @@ let package = Package(
                 "VersionPolicy.swift",
                 "NoteInsights.swift",
                 "MarkdownCore.swift",
+                "MarkdownBlocks.swift",
                 "FolderSyncPlanner.swift",
                 "DailyBriefCore.swift",
                 "SharedSnapshot.swift",

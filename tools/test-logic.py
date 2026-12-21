@@ -481,4 +481,34 @@ eq("onboarding: backups always suggested", suggested(None, [], []), {"backups"})
 eq("onboarding: answers feed suggestions", suggested("dictation", ["missedDates"], ["fivePlaces"]), {"backups", "dictation", "smart", "capture"})
 eq("onboarding: demo note checkboxes", demo_note(["To do: send the invoice", "Idea: a weekly review", "Remember to call Sam"]),
    "- [ ] send the invoice\n- Idea: a weekly review\n- [ ] Remember to call Sam")
+
+# --- Markdown editing (mirror of MarkdownEdit) ---
+BUL = re.compile(r"^([ \t]*)([-*+])[ \t]+(\[[ xX]\][ \t]+)?(.*)$")
+NUM = re.compile(r"^([ \t]*)(\d+)([.)])[ \t]+(.*)$")
+QUO = re.compile(r"^([ \t]*>[ \t]?)(.*)$")
+def cont(line):
+    m = BUL.match(line)
+    if m: return "clear" if not m.group(4).strip() else ("insert", m.group(1) + m.group(2) + " " + ("[ ] " if m.group(3) else ""))
+    m = NUM.match(line)
+    if m: return "clear" if not m.group(4).strip() else ("insert", m.group(1) + str(int(m.group(2)) + 1) + m.group(3) + " ")
+    m = QUO.match(line)
+    if m: return "clear" if not m.group(2).strip() else ("insert", m.group(1))
+    return "none"
+eq("md: bullet continues", cont("- item"), ("insert", "- "))
+eq("md: done task continues open", cont("- [x] done"), ("insert", "- [ ] "))
+eq("md: number counts up", cont("3. three"), ("insert", "4. "))
+eq("md: empty item ends list", (cont("- "), cont("- [ ] ")), ("clear", "clear"))
+eq("md: bold line is not a list", cont("**bold**"), "none")
+TASK = re.compile(r"^([ \t]*[-*+][ \t]+\[)([ xX])\]")
+def toggled(line):
+    m = TASK.match(line)
+    return None if not m else ("x" if m.group(2) == " " else " ")
+eq("md: toggle open box", toggled("- [ ] a"), "x")
+eq("md: toggle done box", toggled("  - [X] a"), " ")
+eq("md: no box", toggled("plain"), None)
+def snippet(t):
+    parts = [l for l in re.split(r"[\n\r]", t) if l]
+    return (parts[0].strip().lower()[:60]) if parts else ""
+eq("dates: same note same key", snippet("Lunch with Sam\nmore"), snippet("lunch with sam"))
+eq("dates: different notes differ", snippet("Lunch") != snippet("Dentist"), True)
 sys.exit(1 if fails else 0)

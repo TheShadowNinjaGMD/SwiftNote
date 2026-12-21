@@ -359,3 +359,80 @@ final class OnboardingTests: XCTestCase {
         }
     }
 }
+
+final class MarkdownBlocksTests: XCTestCase {
+    func testParsesEveryBlockKind() {
+        let md = "# Title\n- [ ] open\n- [x] done\n  - nested\n1. one\n> quote\n---\n![pic](swiftnote-attachment://a.png)\n```swift\nlet x = 1\n```\n| a | b |\n|---|---|\n| 1 | 2 |\nplain"
+        let blocks = MarkdownBlocks.parse(md)
+        XCTAssertEqual(blocks[0], .heading(level: 1, text: "Title"))
+        XCTAssertEqual(blocks[1], .task(indent: 0, checked: false, text: "open", offset: 11))
+        guard case .task(_, let checked, _, _) = blocks[2] else { return XCTFail("expected a task") }
+        XCTAssertTrue(checked)
+        XCTAssertEqual(blocks[3], .bullet(indent: 1, text: "nested"))
+        XCTAssertEqual(blocks[4], .numbered(indent: 0, number: "1", text: "one"))
+        XCTAssertEqual(blocks[5], .quote("quote"))
+        XCTAssertEqual(blocks[6], .rule)
+        XCTAssertEqual(blocks[7], .image(alt: "pic", source: "swiftnote-attachment://a.png"))
+        XCTAssertEqual(blocks[8], .code(language: "swift", text: "let x = 1"))
+        XCTAssertEqual(blocks[9], .table(header: ["a", "b"], rows: [["1", "2"]]))
+        XCTAssertEqual(blocks[10], .paragraph("plain"))
+    }
+
+    func testToggleTaskFlipsTheBox() {
+        let text = "- [ ] a\n- [x] b"
+        let first = MarkdownEdit.toggleTask(in: text, at: 3)
+        XCTAssertEqual(first?.range, NSRange(location: 3, length: 1))
+        XCTAssertEqual(first?.replacement, "x")
+        XCTAssertEqual(MarkdownEdit.toggleTask(in: text, at: 11)?.replacement, " ")
+        XCTAssertNil(MarkdownEdit.toggleTask(in: "plain line", at: 2))
+    }
+
+    func testEnterContinuesLists() {
+        XCTAssertEqual(MarkdownEdit.continuation(forLine: "- item"), .insert("- "))
+        XCTAssertEqual(MarkdownEdit.continuation(forLine: "  * item"), .insert("  * "))
+        XCTAssertEqual(MarkdownEdit.continuation(forLine: "- [x] done"), .insert("- [ ] "))
+        XCTAssertEqual(MarkdownEdit.continuation(forLine: "3. three"), .insert("4. "))
+        XCTAssertEqual(MarkdownEdit.continuation(forLine: "> quoted"), .insert("> "))
+        XCTAssertEqual(MarkdownEdit.continuation(forLine: "- "), .clear)
+        XCTAssertEqual(MarkdownEdit.continuation(forLine: "- [ ] "), .clear)
+        XCTAssertEqual(MarkdownEdit.continuation(forLine: "just text"), .none)
+        XCTAssertEqual(MarkdownEdit.continuation(forLine: "**bold**"), .none)
+    }
+
+    func testFencedRangesIgnoreInlineMarkersInside() {
+        let text = "a\n```\n*not italic*\n```\nb"
+        XCTAssertEqual(MarkdownBlocks.fencedRanges(in: text), [NSRange(location: 2, length: 20)])
+        XCTAssertEqual(MarkdownBlocks.fencedRanges(in: "x\n```\nnever closed").count, 1)
+    }
+
+    func testCompleteTaskChecksTheMatchingBox() {
+        let text = "- [ ] Call Sam.\n- [ ] Pay rent"
+        XCTAssertEqual(MarkdownEdit.completeTask("call sam", in: text), "- [x] Call Sam.\n- [ ] Pay rent")
+        XCTAssertNil(MarkdownEdit.completeTask("missing", in: text))
+    }
+}
+
+final class HandledDatesTests: XCTestCase {
+    func testKeysTellNotesAndTimesApart() {
+        let d = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertEqual(HandledDates.key(date: d, noteText: "Lunch with Sam\nmore"), HandledDates.key(date: d.addingTimeInterval(20), noteText: "lunch with sam"))
+        XCTAssertNotEqual(HandledDates.key(date: d, noteText: "Lunch"), HandledDates.key(date: d, noteText: "Dentist"))
+        XCTAssertNotEqual(HandledDates.key(date: d, noteText: "Lunch"), HandledDates.key(date: d.addingTimeInterval(3600), noteText: "Lunch"))
+    }
+
+    func testListIsCappedAndRoundTrips() {
+        var keys: [String] = []
+        for i in 0..<(HandledDates.limit + 20) { keys = HandledDates.adding("k\(i)", to: keys) }
+        XCTAssertEqual(keys.count, HandledDates.limit)
+        XCTAssertEqual(HandledDates.decode(HandledDates.encode(keys)), keys)
+    }
+
+    func testSnifferSkipsDatesAlreadyAdded() {
+        let now = Date()
+        let text = "Lunch tomorrow at 1pm, dentist in 3 days at 9am"
+        guard let first = DateSniffer.find(in: text, now: now) else { return XCTFail("no date found") }
+        let next = DateSniffer.find(in: text, now: now, skipping: { $0.date == first.date })
+        XCTAssertNotEqual(next?.date, first.date)
+    }
+}
+

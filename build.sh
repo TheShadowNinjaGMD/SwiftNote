@@ -7,6 +7,10 @@ source ./signing.sh
 source ./prereqs.sh
 ensure_git_lfs
 ensure_sparkle
+# A merge with GitHub can leave the hand-edited project file broken; say so before a long build fails.
+if command -v python3 >/dev/null 2>&1; then
+  python3 tools/check-project.py || { echo "✖︎ The Xcode project file looks wrong (see above). Unzip the latest SwiftNote-Package over this folder and run again."; exit 1; }
+fi
 # Start from a clean build folder: a leftover build from an older project layout can leave Sparkle half-extracted
 # ("The file Sparkle-product couldn't be opened"). Packages are downloaded into the same folder the build uses.
 rm -rf build

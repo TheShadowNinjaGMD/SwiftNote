@@ -18,10 +18,15 @@ struct SwiftNoteWidgetBundle: WidgetBundle {
         RecentNotesWidget()
         DailyBriefWidget()
         StatsWidget()
+        CountdownWidget()
         if #available(macOS 26.0, *) {
             NewNoteControl()
             DictateControl()
             TodayNoteControl()
+            NewStickyControl()
+            SearchNotesControl()
+            TasksControl()
+            ManagerControl()
         }
     }
 }
@@ -172,7 +177,11 @@ struct TasksWidgetView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(Array(entry.snapshot.tasks.prefix(limit).enumerated()), id: \.offset) { _, task in
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Image(systemName: "circle").font(.caption).foregroundStyle(.tint)
+                            // Tapping the circle ticks the checkbox in the note.
+                            Button(intent: CompleteTaskIntent(task: task)) {
+                                Image(systemName: "circle").font(.callout).foregroundStyle(.tint)
+                            }
+                            .buttonStyle(.plain)
                             Text(task).font(.callout).lineLimit(family == .systemSmall ? 1 : 2)
                         }
                     }
@@ -194,7 +203,7 @@ struct TasksWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "com.anaypatro.SwiftNote.tasks", provider: NoteProvider()) { TasksWidgetView(entry: $0) }
             .configurationDisplayName("Tasks")
-            .description("Open tasks from your notes: checkboxes, \"todo:\" lines and \"remember to…\" lines.")
+            .description("Open tasks from your notes. Tap the circle to tick a checkbox off in its note.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
@@ -375,5 +384,127 @@ struct TodayNoteControl: ControlWidget {
         }
         .displayName("Today's Note")
         .description("Open or start today's daily note.")
+    }
+}
+
+
+// MARK: - Tick a task from the widget
+
+struct CompleteTaskIntent: AppIntent {
+    static var title: LocalizedStringResource = "Complete Task"
+    static var isDiscoverable: Bool { false }
+
+    @Parameter(title: "Task") var task: String
+
+    init() {}
+    init(task: String) { self.task = task }
+
+    func perform() async throws -> some IntentResult {
+        // The app checks the box in the note. The widget hides the task right away.
+        SharedStore.queueCompletion(task)
+        var snapshot = SharedStore.load()
+        snapshot.tasks.removeAll { $0 == task }
+        SharedStore.save(snapshot)
+        return .result()
+    }
+}
+
+// MARK: - Countdown
+
+struct CountdownWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: NoteEntry
+
+    var body: some View {
+        let items = entry.snapshot.countdowns.filter { $0.date > entry.date }
+        VStack(alignment: .leading, spacing: 8) {
+            WidgetHeader(title: "Countdown", symbol: "hourglass")
+            if let next = items.first {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(next.title).font(.headline).lineLimit(2)
+                    Text(next.date, style: .relative).font(.title3.monospacedDigit()).foregroundStyle(.tint)
+                    Text(next.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                if family != .systemSmall {
+                    ForEach(Array(items.dropFirst().enumerated()), id: \.offset) { _, item in
+                        HStack {
+                            Text(item.title).font(.callout).lineLimit(1)
+                            Spacer(minLength: 4)
+                            Text(item.date, style: .relative).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
+                }
+            } else {
+                EmptyHint(entry: entry, message: "No upcoming dates. Write one in a note, like \"lunch with Sam on Friday at 1pm\".")
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .widgetURL(URL(string: "swiftnote://manager"))
+        .containerBackground(.fill.tertiary, for: .widget)
+    }
+}
+
+struct CountdownWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "com.anaypatro.SwiftNote.countdown", provider: NoteProvider()) { CountdownWidgetView(entry: $0) }
+            .configurationDisplayName("Countdown")
+            .description("Time left until the next date written in your notes.")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+// MARK: - More Control Center controls
+
+@available(macOS 26.0, *)
+struct NewStickyControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.anaypatro.SwiftNote.control.sticky") {
+            ControlWidgetButton(action: OpenURLIntent(URL(string: "swiftnote://sticky")!)) {
+                Label("New Sticky Note", systemImage: "note.text.badge.plus")
+            }
+        }
+        .displayName("New Sticky Note")
+        .description("Start a new sticky note.")
+    }
+}
+
+@available(macOS 26.0, *)
+struct SearchNotesControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.anaypatro.SwiftNote.control.search") {
+            ControlWidgetButton(action: OpenURLIntent(URL(string: "swiftnote://search")!)) {
+                Label("Search Notes", systemImage: "magnifyingglass")
+            }
+        }
+        .displayName("Search Notes")
+        .description("Open the note manager to search.")
+    }
+}
+
+@available(macOS 26.0, *)
+struct TasksControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.anaypatro.SwiftNote.control.tasks") {
+            ControlWidgetButton(action: OpenURLIntent(URL(string: "swiftnote://tasks")!)) {
+                Label("Tasks", systemImage: "checklist")
+            }
+        }
+        .displayName("Tasks")
+        .description("Open SwiftNote to see your tasks.")
+    }
+}
+
+@available(macOS 26.0, *)
+struct ManagerControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.anaypatro.SwiftNote.control.manager") {
+            ControlWidgetButton(action: OpenURLIntent(URL(string: "swiftnote://manager")!)) {
+                Label("All Notes", systemImage: "rectangle.stack")
+            }
+        }
+        .displayName("All Notes")
+        .description("Open the SwiftNote manager.")
     }
 }

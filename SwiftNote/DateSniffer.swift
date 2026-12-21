@@ -22,7 +22,9 @@ enum DateSniffer {
     private static let maxCharacters = 4000
 
     /// The first date in `text` that is today or later. Past dates are ignored because nobody wants a reminder for them.
-    static func find(in text: String, now: Date = Date(), calendar: Calendar = .current) -> FoundDate? {
+    /// `skipping` lets the caller drop dates that are already dealt with (added to Calendar or Reminders), so the next one is offered.
+    static func find(in text: String, now: Date = Date(), calendar: Calendar = .current,
+                     skipping: (FoundDate) -> Bool = { _ in false }) -> FoundDate? {
         let sample = String(text.prefix(maxCharacters))
         guard sample.contains(where: { $0.isNumber || $0.isLetter }),
               let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) else { return nil }
@@ -41,8 +43,10 @@ enum DateSniffer {
                 when = calendar.date(byAdding: .day, value: 1, to: when) ?? when
             }
             guard when >= today else { continue }
-            return FoundDate(date: when, matchedText: words, hasTime: timed,
-                             duration: match.duration > 0 ? match.duration : nil)
+            let found = FoundDate(date: when, matchedText: words, hasTime: timed,
+                                  duration: match.duration > 0 ? match.duration : nil)
+            if skipping(found) { continue }
+            return found
         }
         return nil
     }
@@ -80,4 +84,30 @@ enum DateSniffer {
         parts.minute = 0
         return calendar.date(from: parts) ?? date
     }
+}
+
+// MARK: - Dates that were already added
+/// Remembers which dates in which notes went to Calendar or Reminders, so the chip never offers them twice.
+enum HandledDates {
+    static let limit = 400
+
+    /// The note's first non-empty line, lowercased and cut short: enough to tell notes apart without storing their text.
+    static func snippet(_ noteText: String) -> String {
+        let line = noteText.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
+        return String(line.trimmingCharacters(in: .whitespaces).lowercased().prefix(60))
+    }
+
+    /// One key per minute and note.
+    static func key(date: Date, noteText: String) -> String {
+        "\(Int(date.timeIntervalSince1970 / 60))|\(snippet(noteText))"
+    }
+
+    static func adding(_ key: String, to keys: [String]) -> [String] {
+        var out = keys.filter { $0 != key }
+        out.append(key)
+        return out.count > limit ? Array(out.suffix(limit)) : out
+    }
+
+    static func decode(_ stored: String) -> [String] { stored.isEmpty ? [] : stored.components(separatedBy: "\n") }
+    static func encode(_ keys: [String]) -> String { keys.joined(separator: "\n") }
 }
