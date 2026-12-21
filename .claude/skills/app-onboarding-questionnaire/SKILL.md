@@ -161,7 +161,8 @@ The flow uses 11 screen archetypes. You MUST include screens marked [REQUIRED]. 
 
 **Key principle:** Pain points should be emotionally resonant and specific. "Lack of time" works. "Suboptimal workflow" does not. Use the language real users would use.
 
-#### Screen 4: SOCIAL PROOF [RECOMMENDED]
+#### Screen 4: SOCIAL PROOF [OPTIONAL — only with real, verifiable content]
+Never invent testimonials, user counts or statistics. With no real reviews, skip this screen.
 **Objective:** Reduce risk perception. "Others like me have succeeded with this."
 - "We've helped thousands of others like you" (adapt number if the app has real stats)
 - 2-3 testimonial cards
@@ -278,7 +279,7 @@ The flow uses 11 screen archetypes. You MUST include screens marked [REQUIRED]. 
 
 **Key principle:** The output is gated behind the next screen (account creation or paywall). The user has invested time and created something — now they need to sign up to keep it. This is ethical because the app genuinely delivers this value; the onboarding just gave them a preview.
 
-#### Screen 13: ACCOUNT CREATION [OPTIONAL — based on user preference]
+#### Screen 13: ACCOUNT CREATION [OPTIONAL — skip unless the app truly needs an account]
 **Objective:** Soft gate — "Create a free account to unlock [the thing you just made]"
 - Show thumbnails of what they created/selected
 - "Create Free Account to unlock your [output]"
@@ -287,8 +288,9 @@ The flow uses 11 screen archetypes. You MUST include screens marked [REQUIRED]. 
 - "Already have an account? Log in" at bottom
 - Skip option if the app allows anonymous usage
 
-#### Screen 14: PAYWALL [REQUIRED]
-**Objective:** Convert to paid subscriber.
+#### Screen 14: PAYWALL [REMOVED — do not build]
+No paywall, trial screen or purchase prompt is part of onboarding. End on the first real use of the app (Screen 12 output), then open the app. Introduce paid features later, in context. The legacy notes below are ignored.
+**Objective (legacy):** Convert to paid subscriber.
 - App logo + headline restating the transformation: "Your [goal] sorted with [App Name]"
 - One featured testimonial/review with star rating
 - Pricing: trial period + annual price
@@ -371,7 +373,9 @@ This is the hardest screen. Approach:
 5. Generate the output from their selections
 6. The output view should include a share mechanism (share sheet / export)
 
-### Step 4: Connect the Paywall
+### Step 4: Finish without a paywall
+
+End onboarding on the demo result and open the app. Do not link to or create a paywall or placeholder pricing. (Legacy notes below are ignored.)
 
 - If the app has an existing paywall, link to it from the final onboarding screen
 - If no paywall exists, create a placeholder paywall view with:
@@ -412,7 +416,16 @@ This is the hardest screen. Approach:
 - Body text: conversational, specific, no filler
 - Stats: specific numbers feel more credible than round ones (83% > 80%)
 
-### For the Paywall
+### For UI quality (always apply)
+- Native controls (ProgressView, List, Toggle, button styles) and the system font; one accent colour, only for the primary action and selection.
+- Quiet chrome: no decorative glows or gradients, nested cards or rainbow colours. Richness belongs in one real moment, like the first-capture demo.
+- SF Symbols, never emoji, as icons; one size and weight.
+- A thin progress bar, a visible Back, Skip on every optional step, the primary button in the same place on every screen.
+- Respect Reduce Motion and Dynamic Type; label every control; contrast at least 4.5 to 1.
+- Answers must change something real (settings switched on, a tailored demo). Drop questions that go nowhere.
+- Plain, specific copy: no hype, exclamation marks or fake numbers.
+
+### (Removed) For the Paywall — do not build one
 - The paywall should feel like a natural conclusion, not an ambush
 - By this point the user has: identified their goal, felt understood, seen proof, configured preferences, and used the app — the paywall is just the final step
 - Always include a trial period option
