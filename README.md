@@ -194,3 +194,15 @@ MIT. See [LICENSE](LICENSE).
 - `./notarize.sh dist/SwiftNote-<version>.dmg` notarises and staples a build (needs a paid Developer ID and a saved `notarytool` profile). `release.sh` runs it when `NOTARY_PROFILE` is set.
 - `tools/record-demo.sh` records the screen and writes `docs/demo.gif`.
 - `swift test` runs the logic tests in `Tests/`.
+
+<!-- more-projects:begin -->
+## Check Out My Other Projects
+
+| Project | Type |
+|---|---|
+| [Timely.app](https://github.com/TheShadowNinjaGMD/Timely.app) | Web app |
+| [cobra-chess](https://github.com/TheShadowNinjaGMD/cobra-chess) | Chess tool |
+| [Focus-Shade](https://github.com/TheShadowNinjaGMD/Focus-Shade) | macOS app |
+| [remindersmenubar](https://github.com/TheShadowNinjaGMD/remindersmenubar) | macOS app |
+| [All projects](https://theshadowninjagmd.github.io/) | Portfolio |
+<!-- more-projects:end -->
