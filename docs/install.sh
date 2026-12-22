@@ -47,7 +47,7 @@ if [ "$(uname -s)" != "Darwin" ] && [ -z "${SWIFTNOTE_ALLOW_NON_MAC:-}" ]; then
 fi
 if [ "$(uname -s)" = "Darwin" ]; then
   major="$(sw_vers -productVersion | cut -d. -f1)"
-  [ "${major:-0}" -ge 14 ] || die "SwiftNote needs macOS 14 (Sonoma) or later. You have $(sw_vers -productVersion)."
+  [ "${major:-0}" -ge 27 ] || die "SwiftNote needs macOS 27 or later. You have $(sw_vers -productVersion)."
 fi
 command -v curl >/dev/null || die "curl is required."
 

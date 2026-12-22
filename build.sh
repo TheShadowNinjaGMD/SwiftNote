@@ -6,6 +6,14 @@ cd "$(dirname "$0")"
 source ./signing.sh
 source ./prereqs.sh
 ensure_git_lfs
+<<<<<<< HEAD
+=======
+ensure_sparkle
+# A merge with GitHub can leave the hand-edited project file broken; say so before a long build fails.
+if command -v python3 >/dev/null 2>&1; then
+  python3 tools/check-project.py || { echo "✖︎ The Xcode project file looks wrong (see above). Unzip the latest SwiftNote-Package over this folder and run again."; exit 1; }
+fi
+>>>>>>> origin/main
 # Start from a clean build folder: a leftover build from an older project layout can leave Sparkle half-extracted
 # ("The file Sparkle-product couldn't be opened"). Packages are downloaded into the same folder the build uses.
 rm -rf build
@@ -18,7 +26,7 @@ else
   command -v npx >/dev/null || { echo "npx not found. Install Node 20+ (brew install node), or use DMG_TOOL=brew."; exit 1; }
 fi
 
-OUT="$PWD/dist"; rm -rf "$OUT" build; mkdir -p "$OUT"
+OUT="$PWD/dist"; rm -rf "$OUT"; mkdir -p "$OUT"
 
 # Sign with your Apple Development identity when there is one (free Apple IDs work), otherwise ad hoc.
 if [ -n "$TEAM" ]; then
@@ -30,12 +38,32 @@ else
   SIGN=(CODE_SIGN_IDENTITY="-" CODE_SIGNING_ALLOWED=YES)
 fi
 
+<<<<<<< HEAD
 echo "▶︎ Building Release app…"
 if ! xcodebuild -project SwiftNote.xcodeproj -scheme SwiftNote -configuration Release \
   -derivedDataPath build "${SIGN[@]}" build > build.log 2>&1; then
   echo "✖︎ Build failed. Errors:"
   grep -E "error:|\*\* BUILD FAILED" build.log | sort -u | head -n 30
   if grep -q "Sparkle-product" build.log; then echo "Hint: in Xcode choose File ▸ Packages ▸ Reset Package Caches, then Product ▸ Clean Build Folder, and run this again."; fi
+=======
+build_app() {
+  xcodebuild -project SwiftNote.xcodeproj -scheme SwiftNote -configuration Release \
+    -derivedDataPath build -clonedSourcePackagesDirPath build/SourcePackages "${SIGN[@]}" build > build.log 2>&1
+}
+echo "▶︎ Building Release app…"
+if ! build_app; then
+  # A stale Swift package cache is the usual cause of odd "couldn't be opened" errors. Clear it once and try again.
+  if grep -qE "couldn.t be opened|-product" build.log; then
+    echo "↻ Clearing the Swift package caches and trying once more…"
+    rm -rf "$HOME/Library/Caches/org.swift.swiftpm" "$HOME"/Library/Developer/Xcode/DerivedData/SwiftNote-* build
+    resolve_packages SwiftNote.xcodeproj build
+    build_app || true
+  fi
+fi
+if ! grep -q "BUILD SUCCEEDED" build.log; then
+  echo "✖︎ Build failed. Errors:"
+  grep -E "error:|\*\* BUILD FAILED" build.log | sort -u | head -n 30
+>>>>>>> origin/main
   if grep -q "git-lfs" build.log; then echo "Hint: run ./prereqs.sh (installs git-lfs), then try again."; fi
   echo "(full log: $PWD/build.log)"
   exit 1

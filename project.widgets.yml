@@ -3,14 +3,11 @@
 name: SwiftNoteWidgets
 options:
   deploymentTarget:
-    macOS: "14.0"
+    macOS: "27.0"
 packages:
-  Sparkle:
-    url: https://github.com/sparkle-project/Sparkle
-    from: 2.6.0
   AtollExtensionKit:
-    url: https://github.com/ebullioscopic/AtollExtensionKit
-    from: 1.0.0
+    url: https://github.com/Ebullioscopic/AtollExtensionKit.git
+    revision: 23d843ef1b715bb0c2b6debca8399ab9cee306d3
 schemes:
   SwiftNote:
     build:
@@ -29,11 +26,14 @@ targets:
       - path: SwiftNote
         excludes: ["Info.plist", "SwiftNote.entitlements"]
     dependencies:
-      - package: Sparkle
+      - framework: Vendor/Sparkle/Sparkle.framework
+        embed: true
+        codeSign: true
       - package: AtollExtensionKit
       - target: SwiftNoteWidgets
     settings:
       base:
+        FRAMEWORK_SEARCH_PATHS: ["$(inherited)", "$(SRCROOT)/Vendor/Sparkle"]
         PRODUCT_BUNDLE_IDENTIFIER: com.anaypatro.SwiftNote
         SWIFT_VERSION: "5.0"
         INFOPLIST_FILE: Widgets/build/App-Info.plist

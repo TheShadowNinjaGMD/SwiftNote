@@ -32,7 +32,8 @@ struct MainNoteView: View {
     @StateObject private var editor = EditorController()
 
     @State private var tab: PanelTab = .editor
-    @State private var preview = false
+    @State private var preview = AppSettings.shared.markdownRenderedOnly
+    @ObservedObject private var dictation = DictationManager.shared
     @State private var confirmingClear = false
 
     var body: some View {
@@ -78,11 +79,11 @@ struct MainNoteView: View {
             }
             Spacer()
             Button { Windows.help.show() } label: { Image(systemName: "questionmark.circle") }
-                .buttonStyle(IconButtonStyle()).help("Help")
+                .buttonStyle(IconButtonStyle()).help("Help").accessibilityLabel("Help")
             Button { Windows.manager.show() } label: { Image(systemName: "macwindow") }
-                .buttonStyle(IconButtonStyle()).help("Open Manager")
+                .buttonStyle(IconButtonStyle()).help("Open Manager").accessibilityLabel("Open Manager")
             Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
-                .buttonStyle(IconButtonStyle(tint: .red)).help("Quit SwiftNote")
+                .buttonStyle(IconButtonStyle(tint: .red)).help("Quit SwiftNote").accessibilityLabel("Quit SwiftNote")
             Button { settings.panelPinned.toggle() } label: {
                 Image(systemName: settings.panelPinned ? "pin.fill" : "pin")
             }
@@ -102,7 +103,7 @@ struct MainNoteView: View {
             formatBar
             ZStack(alignment: .topLeading) {
                 if preview {
-                    ScrollView { MarkdownPreviewView(text: notes.noteText).padding(10) }
+                    MarkdownPreviewView(text: $notes.noteText)
                 } else {
                     NoteTextEditor(text: $notes.noteText, controller: editor, listensForFocus: true)
                     if notes.noteText.isEmpty {
@@ -141,14 +142,17 @@ struct MainNoteView: View {
 
     private var formatBar: some View {
         HStack(spacing: 4) {
-            Group {
+            // While dictating the formatting tools step aside, so the bar never grows wider than the panel.
+            if !preview && !dictation.isRecording {
+              Group {
                 fmt("bold", "Bold") { editor.wrap("**") }
                 fmt("italic", "Italic") { editor.wrap("*") }
                 fmt("underline", "Underline") { editor.wrap("<u>", "</u>") }
                 fmt("strikethrough", "Strikethrough") { editor.wrap("~~") }
                 fmt("list.bullet", "Bullets") { editor.prefixLines("- ") }
-                fmt("number", "Heading") { editor.prefixLines("# ") }
                 fmt("text.quote", "Quote") { editor.prefixLines("> ") }
+                EditorInsertButtons(editor: editor)
+              }
             }
             Spacer()
             Button { animated { preview.toggle() } } label: {
@@ -181,7 +185,7 @@ struct MainNoteView: View {
             Button { requestClear() } label: { Label("Clear", systemImage: "trash") }
                 .buttonStyle(SoftButtonStyle(tint: .red))
             Button { PanelController.shared.hide() } label: { Image(systemName: "chevron.down") }
-                .buttonStyle(IconButtonStyle()).help("Hide")
+                .buttonStyle(IconButtonStyle()).help("Hide").accessibilityLabel("Hide")
         }
         .labelStyle(.titleAndIcon)
     }

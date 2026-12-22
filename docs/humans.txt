@@ -6,6 +6,10 @@ Site: https://github.com/TheShadowNinjaGMD
 Sparkle (updates), whisper.cpp (local dictation), Apple (SwiftUI, AppKit, FoundationModels)
 
 /* SITE */
+<<<<<<< HEAD
 Last update: 2026/12/08
+=======
+Last update: 2026/12/22
+>>>>>>> origin/main
 Standards: HTML5, CSS3, schema.org JSON-LD
 Software: hand-written, no frameworks, no trackers

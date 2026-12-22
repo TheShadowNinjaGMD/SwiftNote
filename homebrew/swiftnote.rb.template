@@ -14,16 +14,16 @@ cask "swiftnote" do
 
   # SwiftNote updates itself with Sparkle.
   auto_updates true
-  depends_on macos: :sonoma
+  # SwiftNote needs macOS 27; Homebrew only knows release names up to the one it ships with, so this is the closest floor.
+  depends_on macos: :tahoe
 
   app "SwiftNote.app"
 
-  # SwiftNote isn't notarised yet, so macOS would otherwise refuse to open it the first time.
-  postflight_steps do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/SwiftNote.app"],
-                   sudo: false
-  end
+  caveats <<~EOS
+    SwiftNote isn't notarised yet, so macOS may refuse to open it the first time.
+    If that happens, run this once:
+      xattr -dr com.apple.quarantine /Applications/SwiftNote.app
+  EOS
 
   # Your notes in ~/Library/Application Support/SwiftNote and ~/Desktop/Swiftnote are deliberately left alone.
   zap trash: [

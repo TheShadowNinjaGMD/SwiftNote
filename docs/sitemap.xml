@@ -2,7 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://theshadowninjagmd.github.io/SwiftNote/</loc>
+<<<<<<< HEAD
     <lastmod>2026-12-08</lastmod>
+=======
+    <lastmod>2026-12-22</lastmod>
+>>>>>>> origin/main
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image><image:loc>https://theshadowninjagmd.github.io/SwiftNote/og-image.png</image:loc><image:title>SwiftNote</image:title></image:image>
@@ -10,13 +14,21 @@
   </url>
   <url>
     <loc>https://theshadowninjagmd.github.io/SwiftNote/llms.txt</loc>
+<<<<<<< HEAD
     <lastmod>2026-12-08</lastmod>
+=======
+    <lastmod>2026-12-22</lastmod>
+>>>>>>> origin/main
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://theshadowninjagmd.github.io/SwiftNote/llms-full.txt</loc>
+<<<<<<< HEAD
     <lastmod>2026-12-08</lastmod>
+=======
+    <lastmod>2026-12-22</lastmod>
+>>>>>>> origin/main
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>

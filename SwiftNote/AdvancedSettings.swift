@@ -294,6 +294,12 @@ private struct EditorPage: View {
             ToggleRow(title: "Strikethrough", isOn: s.binding(\.editorStrike))
         }
         SettingsGroup(title: "Writing aids", symbol: "text.badge.checkmark") {
+            ToggleRow(title: "Auto-format Markdown as I type",
+                      detail: "Tables line up, [x] becomes ✅, [xx] becomes ❌ and :tada: becomes an emoji.",
+                      isOn: s.binding(\.markdownAutoFormat))
+            ToggleRow(title: "Show notes as the rendered page only",
+                      detail: "Notes open rendered, like on GitHub, with no formatting tools. Press the pencil to edit the text.",
+                      isOn: s.binding(\.markdownRenderedOnly))
             ToggleRow(title: "Live Markdown rendering", detail: "Shows **bold**, *italic*, <u>underline</u>, ~~strike~~, headings, `code`, quotes and lists as you type. The markers stay visible but dimmed.", isOn: s.binding(\.liveMarkdown))
             ToggleRow(title: "Spell checking", isOn: s.binding(\.spellCheck))
             ToggleRow(title: "Smart quotes & dashes", isOn: s.binding(\.smartQuotes))
@@ -322,6 +328,32 @@ private struct NotesPage: View {
             ToggleRow(title: "Lowercase tags", isOn: s.binding(\.tagsLowercase))
             ToggleRow(title: "Confirm before deleting", isOn: s.binding(\.confirmDeleteNote))
         }
+        SettingsGroup(title: "Daily note", symbol: "sun.max") {
+            TextRow(title: "Title format", detail: "How today's note is named, such as yyyy-MM-dd or EEEE d MMMM. Press \(HotkeyAction.dailyNote.defaultShortcut.readableString) to open it.",
+                    prompt: "yyyy-MM-dd", text: s.binding(\.dailyNoteFormat))
+            Picker("Starts from", selection: s.binding(\.dailyNoteTemplateID)) {
+                ForEach(TemplateEngine.all(user: TemplateEngine.decodeUser(s.userTemplatesJSON))) { Text($0.name).tag($0.id) }
+            }
+        }
+        SettingsGroup(title: "Daily greeting", symbol: "sparkles") {
+            ToggleRow(title: "Show a greeting and daily summary",
+                      detail: AppleIntelligence.isAvailable
+                          ? "A short, playful line at the top of the Manager window, written on this Mac by Apple Intelligence. Locked notes are never read."
+                          : "A short, playful line at the top of the Manager window. Turn on Apple Intelligence to have it written fresh each time; until then it is built from your notes and calendar.",
+                      isOn: s.binding(\.dailyBriefEnabled))
+            ToggleRow(title: "Include Calendar and Reminders",
+                      detail: "Only if you've already allowed access under Integrations. SwiftNote won't ask just for this.",
+                      isOn: s.binding(\.briefUsesCalendar))
+        }
+        TemplatesGroup()
+        SettingsGroup(title: "History and locks", symbol: "clock.arrow.circlepath") {
+            ToggleRow(title: "Keep earlier versions of each note",
+                      detail: "A version is saved every few minutes while you edit, and before a sync overwrites a note. Open it from the clock button under a note.",
+                      isOn: s.binding(\.versionHistoryEnabled))
+            IntStepperRow(title: "Locked notes stay open for", detail: "After you unlock with Touch ID or your password. They lock again when the screen locks. A lock hides a note in the app; it doesn't encrypt the file on your Mac.",
+                          value: s.binding(\.lockMinutes), range: 1...60, unit: " min")
+            Button("Delete all saved versions", role: .destructive) { VersionStore.shared.deleteAll() }
+        }
         SettingsGroup(title: "New note colour", symbol: "paintpalette") {
             Picker("Mode", selection: s.binding(\.noteColorMode)) {
                 ForEach(NewNoteColorMode.allCases) { Text($0.title).tag($0.rawValue) }
@@ -336,6 +368,39 @@ private struct NotesPage: View {
             SliderRow(title: "Height", value: s.binding(\.stickyHeight), range: 140...600, step: 10, unit: " pt")
             SliderRow(title: "Opacity", value: s.binding(\.stickyOpacity), range: 0.3...1, step: 0.05)
         }
+    }
+}
+
+private struct TemplatesGroup: View {
+    @ObservedObject var s = AppSettings.shared
+    @State private var templates: [NoteTemplate] = []
+
+    var body: some View {
+        SettingsGroup(title: "Templates", symbol: "doc.badge.plus") {
+            Text("Pick a template from the + button in the Manager. Tokens: {{title}}, {{date}}, {{time}}, {{weekday}}, {{date:yyyy-MM-dd}} and {{cursor}} (where typing starts).")
+                .font(.caption).foregroundStyle(.secondary)
+            Text("Built in: " + TemplateEngine.builtIns.map { $0.name }.joined(separator: ", "))
+                .font(.caption).foregroundStyle(.secondary)
+            ForEach($templates) { $template in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        TextField("Name", text: $template.name).textFieldStyle(.roundedBorder)
+                        Button(role: .destructive) { templates.removeAll { $0.id == template.id } } label: { Image(systemName: "trash") }
+                            .accessibilityLabel("Delete template \(template.name)")
+                    }
+                    TextEditor(text: $template.body)
+                        .font(.system(size: 12, design: .monospaced))
+                        .frame(height: 90)
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.primary.opacity(0.15)))
+                }
+            }
+            Button("Add a template") {
+                templates.append(NoteTemplate(id: UUID().uuidString, name: "My template", symbol: "doc.text",
+                                              body: "# {{title}}\n{{date}}\n\n{{cursor}}"))
+            }
+        }
+        .onAppear { templates = TemplateEngine.decodeUser(s.userTemplatesJSON) }
+        .onChange(of: templates) { _, new in s.userTemplatesJSON = TemplateEngine.encodeUser(new) }
     }
 }
 
@@ -506,6 +571,7 @@ private struct SoundPage: View {
                                                       set: { s.setSound(event.rawValue, enabled: $0) }))
                     Button { SoundManager.shared.play(event, force: true) } label: { Image(systemName: "play.fill") }
                         .buttonStyle(IconButtonStyle(size: 24))
+                        .accessibilityLabel("Play the \(event.title) sound")
                 }
             }
         }
@@ -526,6 +592,10 @@ private struct ShortcutsPage: View {
 private struct FolderSyncGroup: View {
     @ObservedObject var s = AppSettings.shared
     @ObservedObject var sync = FolderSync.shared
+<<<<<<< HEAD
+=======
+    @State private var showLog = false
+>>>>>>> origin/main
 
     var body: some View {
         SettingsGroup(title: "Two-way folder sync", symbol: "arrow.triangle.2.circlepath") {
@@ -536,10 +606,51 @@ private struct FolderSyncGroup: View {
             HStack {
                 Button("Sync now") { sync.sync(manual: true) }.disabled(!s.folderSyncEnabled)
                 Button("Show in Finder") { sync.showInFinder() }
+<<<<<<< HEAD
             }
             Text("Works with a free Apple ID. If two Macs edit the same note at the same moment, iCloud may keep both files, and SwiftNote adds the older one as a separate note ending in (conflict).")
                 .font(.caption).foregroundStyle(.secondary)
         }
+=======
+                Button("Sync log…") { showLog = true }
+            }
+            Text("Locked notes are never written to the folder. Locking a note moves its file to the Trash.")
+                .font(.caption).foregroundStyle(.secondary)
+            Text("Works with a free Apple ID. If two Macs edit the same note at the same moment, iCloud may keep both files, and SwiftNote adds the older one as a separate note ending in (conflict).")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .sheet(isPresented: $showLog) { SyncLogSheet() }
+    }
+}
+
+private struct SyncLogSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var sync = FolderSync.shared
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Sync log").font(.title3.bold())
+                Spacer()
+                Button("Clear") { sync.clearLog() }.disabled(sync.log.isEmpty)
+                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+            .padding(14)
+            Divider()
+            if sync.log.isEmpty {
+                Text("Nothing has synced yet.").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List(sync.log) { line in
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(line.date.formatted(date: .omitted, time: .standard)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(line.text).font(.system(size: 12))
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+        .frame(width: 560, height: 380)
+>>>>>>> origin/main
     }
 }
 
@@ -621,6 +732,7 @@ private struct BackupPage: View {
                         Button("Replace") { restore(file, replace: true) }
                     }
                     Button { FileStore.reveal(file.url) } label: { Image(systemName: "magnifyingglass") }.buttonStyle(IconButtonStyle(size: 24))
+                        .accessibilityLabel("Show \(file.url.lastPathComponent) in Finder")
                 }
             }
         }
@@ -652,6 +764,14 @@ private struct CalendarPage: View {
                 Text("System default").tag("")
                 ForEach(ek.calendars, id: \.calendarIdentifier) { Text($0.title).tag($0.calendarIdentifier) }
             }
+            HStack {
+                Button(ek.swiftNoteCalendar == nil ? "Create a SwiftNote calendar" : "SwiftNote calendar is ready") {
+                    Task { await ek.createSwiftNoteCalendar() }
+                }
+                .disabled(ek.swiftNoteCalendar != nil)
+                Text("Keeps events from your notes in one place you can hide or share.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             IntStepperRow(title: "Event length", value: s.binding(\.eventMinutes), range: 5...480, unit: " min")
             IntStepperRow(title: "Alert before", value: s.binding(\.eventAlertMinutes), range: 0...1440, unit: " min")
             ToggleRow(title: "Fill in events from the note automatically", isOn: s.binding(\.smartCalendar))
@@ -663,10 +783,14 @@ private struct CalendarPage: View {
             ToggleRow(title: "Show sticky notes in Spotlight search",
                       detail: "Titles and the start of each note are indexed on this Mac only.",
                       isOn: s.binding(\.spotlightIndexing))
+            ToggleRow(title: "Show dictation in the menu bar",
+                      detail: "A red microphone and timer replace the icon while you dictate.",
+                      isOn: s.binding(\.menuBarDictation))
             ToggleRow(title: "Show a Dictating activity in Atoll",
                       detail: AtollBridge.isCompiledIn ? "Allow SwiftNote in Atoll ▸ Settings ▸ Extensions."
                                                        : "Needs the AtollExtensionKit package. See BUILDING.md.",
                       isOn: s.binding(\.atollEnabled))
+            if AtollBridge.isCompiledIn { AtollStatusRow() }
             Text("Shortcuts and Siri can add to your quick note, make sticky notes and read the quick note.")
                 .font(.caption).foregroundStyle(.secondary)
         }
@@ -737,6 +861,7 @@ private struct DataPage: View {
             Spacer()
             Text(ByteCountFormatter.string(fromByteCount: FileStore.folderSize(url), countStyle: .file)).foregroundStyle(.secondary)
             Button { FileStore.openFolder(url) } label: { Image(systemName: "folder") }.buttonStyle(IconButtonStyle(size: 24))
+                .accessibilityLabel("Open folder")
         }
     }
 
@@ -786,5 +911,19 @@ private struct DataPage: View {
         }
         _ = NoteManager.shared.apply(export: export, replace: false, includeSettings: true)
         ToastCenter.shared.show("Imported")
+    }
+}
+
+
+/// Shows whether Atoll is connected and lets you try again.
+private struct AtollStatusRow: View {
+    @ObservedObject private var atoll = AtollBridge.shared
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("Atoll: \(atoll.status)").font(.caption).foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+            Button("Reconnect") { Task { await atoll.requestAccess(force: true) } }
+                .controlSize(.small)
+        }
     }
 }

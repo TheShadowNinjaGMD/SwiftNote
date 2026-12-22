@@ -154,6 +154,7 @@ struct CalendarEventSheet: View {
                                                location: location.trimmed())
             saving = false
             if ok {
+                settings.markDatesHandled([start] + (initialStart.map { [$0] } ?? []), noteText: notes)
                 SoundManager.shared.play(.calendar)
                 onSaved()
                 dismiss()
@@ -243,6 +244,7 @@ struct ReminderSheet: View {
                                           listID: listID.isEmpty ? nil : listID)
             saving = false
             if ok {
+                settings.markDatesHandled((hasDate ? [due] : []) + (initialDue.map { [$0] } ?? []), noteText: notes)
                 SoundManager.shared.play(.reminder)
                 onSaved()
                 dismiss()
@@ -283,6 +285,8 @@ struct EditorEventBar: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .task(id: noteText) { await sniff() }
+        .onChange(of: showCalendar) { _, open in if !open { Task { await sniff() } } }
+        .onChange(of: showReminder) { _, open in if !open { Task { await sniff() } } }
         .sheet(isPresented: $showCalendar) { CalendarEventSheet(initialTitle: firstLine, notes: noteText, initialStart: sheetStart) }
         .sheet(isPresented: $showReminder) { ReminderSheet(initialTitle: firstLine, notes: noteText, initialDue: sheetStart) }
     }
@@ -290,9 +294,12 @@ struct EditorEventBar: View {
     /// Looks for a date half a second after typing stops.
     private func sniff() async {
         guard settings.suggestDates else { found = nil; return }
-        try? await Task.sleep(nanoseconds: 500_000_000)
+        try? await Task.sleep(for: .milliseconds(500))
         guard !Task.isCancelled else { return }
-        let result = DateSniffer.find(in: noteText)
+        let text = noteText
+        let result = DateSniffer.find(in: text, skipping: { item in
+            settings.isDateHandled(item.date, noteText: text) || EventKitManager.shared.eventExists(near: item.date, noteText: text)
+        })
         guard result != found else { return }
         if settings.animationsEnabled && !reduceMotion {
             withAnimation(.easeOut(duration: 0.18)) { found = result }
@@ -425,24 +432,28 @@ struct StickyNotesList: View {
             .foregroundStyle(newTitle.trimmed().isEmpty ? Color.secondary : settings.accentColor)
             .disabled(newTitle.trimmed().isEmpty)
             .help("Add note")
+            .accessibilityLabel("Add note")
 
             Button { animated { showPinnedOnly.toggle() } } label: {
                 Image(systemName: showPinnedOnly ? "pin.fill" : "pin")
             }
             .buttonStyle(IconButtonStyle(tint: showPinnedOnly ? settings.accentColor : .secondary))
             .help(showPinnedOnly ? "Show all notes" : "Show pinned only")
+            .accessibilityLabel(showPinnedOnly ? "Show all notes" : "Show pinned only")
 
             Button { animated { settings.noteSort = settings.noteSort == .manual ? .modified : .manual } } label: {
                 Image(systemName: settings.noteSort == .manual ? "hand.draw" : "clock.arrow.circlepath")
             }
             .buttonStyle(IconButtonStyle(tint: settings.accentColor))
             .help(settings.noteSort == .manual ? "Manual order — drag the grip to reorder" : "Recently edited first")
+            .accessibilityLabel(settings.noteSort == .manual ? "Sort by recently edited" : "Sort by manual order")
 
             Button { animated { settings.compactNotes.toggle() } } label: {
                 Image(systemName: settings.compactNotes ? "rectangle.grid.1x2.fill" : "square.grid.2x2")
             }
             .buttonStyle(IconButtonStyle(tint: settings.compactNotes ? settings.accentColor : .secondary))
             .help(settings.compactNotes ? "Card view" : "Compact view")
+            .accessibilityLabel(settings.compactNotes ? "Switch to card view" : "Switch to compact view")
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -549,10 +560,12 @@ struct CompactPill: View {
                     Image(systemName: note.isPinned ? "pin.slash" : "pin").font(.system(size: 9, weight: .bold))
                 }
                 .buttonStyle(.plain).foregroundStyle(settings.accentColor)
+                .accessibilityLabel(note.isPinned ? "Unpin note" : "Pin note")
                 Button { SoundManager.shared.play(.noteDeleted); NoteManager.shared.deleteNote(note.id) } label: {
                     Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
                 }
                 .buttonStyle(.plain).foregroundStyle(Color.black.opacity(0.55))
+                .accessibilityLabel("Delete note")
             }
         }
         .padding(.horizontal, 10)
@@ -602,6 +615,7 @@ struct NoteCard: View {
     let onDragStart: () -> NSItemProvider
 
     @ObservedObject private var settings = AppSettings.shared
+    @ObservedObject private var lock = NoteLock.shared
     @State private var expanded = false
     @State private var editingTitle = false
     @State private var titleDraft = ""
@@ -707,6 +721,7 @@ struct NoteCard: View {
         Button(action: action) { Image(systemName: symbol).font(.system(size: 11)).foregroundStyle(tint) }
             .buttonStyle(.plain)
             .help(help)
+            .accessibilityLabel(help)
     }
 
     @ViewBuilder
@@ -738,7 +753,9 @@ struct NoteCard: View {
 
     @ViewBuilder
     private var contentArea: some View {
-        if expanded {
+        if lock.isHidden(note) {
+            LockedNoteView(compact: true).foregroundStyle(ink.opacity(0.7))
+        } else if expanded {
             VStack(alignment: .trailing, spacing: 6) {
                 NoteTextEditor(text: Binding(get: { note.text }, set: { NoteManager.shared.updateNote(note.id, text: $0) }),
                                forceLight: true)
@@ -787,7 +804,9 @@ struct NoteCard: View {
         HStack(spacing: 6) {
             TextField("Add tag…", text: $tagDraft).textFieldStyle(.roundedBorder).font(.system(size: 11)).onSubmit(commitTag)
             Button(action: commitTag) { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }.buttonStyle(.plain)
+                .accessibilityLabel("Add tag")
             Button { tagDraft = ""; showTagField = false } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.buttonStyle(.plain)
+                .accessibilityLabel("Cancel")
         }
     }
 
@@ -818,6 +837,7 @@ struct DesktopStickyView: View {
     let onClose: () -> Void
     @ObservedObject private var notes = NoteManager.shared
     @ObservedObject private var settings = AppSettings.shared
+    @ObservedObject private var lock = NoteLock.shared
     @StateObject private var editor = EditorController()
 
     var body: some View {
@@ -840,13 +860,18 @@ struct DesktopStickyView: View {
                         }
                         .buttonStyle(.plain)
                         .help("Close this sticky (the note is kept)")
+                        .accessibilityLabel("Close this sticky")
                     }
                     .padding(.vertical, 2)
                     .background(WindowDragHandle())
                     Divider().opacity(0.4)
-                    NoteTextEditor(text: Binding(get: { notes.note(noteID)?.text ?? "" },
-                                                 set: { notes.updateNote(noteID, text: $0) }),
-                                   controller: editor, forceLight: true)
+                    if lock.isHidden(note) {
+                        LockedNoteView().foregroundStyle(.black.opacity(0.7))
+                    } else {
+                        NoteTextEditor(text: Binding(get: { notes.note(noteID)?.text ?? "" },
+                                                     set: { notes.updateNote(noteID, text: $0) }),
+                                       controller: editor, forceLight: true)
+                    }
                 }
                 .padding(12)
 

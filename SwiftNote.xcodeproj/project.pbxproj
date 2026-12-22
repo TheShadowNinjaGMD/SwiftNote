@@ -7,7 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C10000000000000000000021 /* Sparkle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C10000000000000000000020 /* Sparkle.framework */; };
 		A1B2C3D4E5F600000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000C /* Assets.xcassets */; };
+		B20000000000000000000041 /* Web in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000041 /* Web */; };
 		B20000000000000000000001 /* AdvancedSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* AdvancedSettings.swift */; };
 		B20000000000000000000002 /* AppController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* AppController.swift */; };
 		B20000000000000000000003 /* Dictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* Dictation.swift */; };
@@ -28,6 +30,41 @@
 		B20000000000000000000012 /* SwiftNoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* SwiftNoteApp.swift */; };
 		B20000000000000000000013 /* UIParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* UIParts.swift */; };
 		B20000000000000000000014 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* Updates.swift */; };
+<<<<<<< HEAD
+=======
+		B20000000000000000000042 /* MarkdownWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000042 /* MarkdownWebView.swift */; };
+		B20000000000000000000040 /* MarkdownHTML.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000040 /* MarkdownHTML.swift */; };
+		B2000000000000000000003F /* ManagerSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003F /* ManagerSidebar.swift */; };
+		B2000000000000000000003E /* MarkdownHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003E /* MarkdownHelpView.swift */; };
+		B2000000000000000000003D /* InsertPickers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003D /* InsertPickers.swift */; };
+		B2000000000000000000003C /* EmojiData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003C /* EmojiData.swift */; };
+		B2000000000000000000003A /* MarkdownBlocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003A /* MarkdownBlocks.swift */; };
+		B20000000000000000000039 /* OnboardingDemoPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000039 /* OnboardingDemoPage.swift */; };
+		B20000000000000000000038 /* OnboardingProcessingPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000038 /* OnboardingProcessingPage.swift */; };
+		B20000000000000000000037 /* OnboardingFeaturesPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000037 /* OnboardingFeaturesPage.swift */; };
+		B20000000000000000000036 /* OnboardingSolutionPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000036 /* OnboardingSolutionPage.swift */; };
+		B20000000000000000000035 /* OnboardingRelatePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000035 /* OnboardingRelatePage.swift */; };
+		B20000000000000000000034 /* OnboardingPainsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000034 /* OnboardingPainsPage.swift */; };
+		B20000000000000000000033 /* OnboardingGoalPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000033 /* OnboardingGoalPage.swift */; };
+		B20000000000000000000032 /* OnboardingPreviewCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000032 /* OnboardingPreviewCard.swift */; };
+		B20000000000000000000031 /* OnboardingProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000031 /* OnboardingProgressBar.swift */; };
+		B20000000000000000000030 /* OnboardingChoiceRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000030 /* OnboardingChoiceRow.swift */; };
+		B2000000000000000000002F /* OnboardingCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002F /* OnboardingCore.swift */; };
+		B2000000000000000000002E /* DailyBrief.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002E /* DailyBrief.swift */; };
+		B2000000000000000000002D /* DailyBriefCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002D /* DailyBriefCore.swift */; };
+		B2000000000000000000002C /* NoteTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002C /* NoteTools.swift */; };
+		B2000000000000000000002B /* Attachments.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002B /* Attachments.swift */; };
+		B2000000000000000000002A /* VersionHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000002A /* VersionHistory.swift */; };
+		B20000000000000000000029 /* NoteLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000029 /* NoteLock.swift */; };
+		B20000000000000000000028 /* NoteSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000028 /* NoteSupport.swift */; };
+		B20000000000000000000027 /* FolderSyncPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000027 /* FolderSyncPlanner.swift */; };
+		B20000000000000000000026 /* MarkdownCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000026 /* MarkdownCore.swift */; };
+		B20000000000000000000025 /* NoteInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000025 /* NoteInsights.swift */; };
+		B20000000000000000000024 /* VersionPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000024 /* VersionPolicy.swift */; };
+		B20000000000000000000023 /* Templates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000023 /* Templates.swift */; };
+		B20000000000000000000022 /* NoteLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000022 /* NoteLinks.swift */; };
+		B20000000000000000000021 /* StringExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000021 /* StringExtras.swift */; };
+>>>>>>> origin/main
 		B20000000000000000000020 /* FolderSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000020 /* FolderSync.swift */; };
 		B2000000000000000000001F /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001F /* CloudSync.swift */; };
 		B2000000000000000000001E /* BrowserClip.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001E /* BrowserClip.swift */; };
@@ -40,8 +77,11 @@
 		B20000000000000000000017 /* Integrations.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000017 /* Integrations.swift */; };
 		B20000000000000000000016 /* SharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* SharedSnapshot.swift */; };
 		B20000000000000000000015 /* AI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* AI.swift */; };
+<<<<<<< HEAD
 		C10000000000000000000001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* Sparkle */; };
 		C10000000000000000000011 /* Sparkle in Embed Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* Sparkle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+=======
+>>>>>>> origin/main
 		C10000000000000000000009 /* AtollExtensionKit in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000008 /* AtollExtensionKit */; };
 /* End PBXBuildFile section */
 
@@ -60,9 +100,11 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		C10000000000000000000020 /* Sparkle.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Sparkle.framework; path = Vendor/Sparkle/Sparkle.framework; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F600000000000A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000000B /* SwiftNote.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SwiftNote.entitlements; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000000C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000000000000000000041 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000000D /* SwiftNote.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftNote.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000001 /* AdvancedSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvancedSettings.swift; sourceTree = "<group>"; };
 		B10000000000000000000002 /* AppController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppController.swift; sourceTree = "<group>"; };
@@ -84,6 +126,41 @@
 		B10000000000000000000012 /* SwiftNoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftNoteApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* UIParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIParts.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+<<<<<<< HEAD
+=======
+		B10000000000000000000042 /* MarkdownWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownWebView.swift; sourceTree = "<group>"; };
+		B10000000000000000000040 /* MarkdownHTML.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownHTML.swift; sourceTree = "<group>"; };
+		B1000000000000000000003F /* ManagerSidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagerSidebar.swift; sourceTree = "<group>"; };
+		B1000000000000000000003E /* MarkdownHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownHelpView.swift; sourceTree = "<group>"; };
+		B1000000000000000000003D /* InsertPickers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsertPickers.swift; sourceTree = "<group>"; };
+		B1000000000000000000003C /* EmojiData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiData.swift; sourceTree = "<group>"; };
+		B1000000000000000000003A /* MarkdownBlocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownBlocks.swift; sourceTree = "<group>"; };
+		B10000000000000000000039 /* OnboardingDemoPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingDemoPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000038 /* OnboardingProcessingPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingProcessingPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000037 /* OnboardingFeaturesPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFeaturesPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000036 /* OnboardingSolutionPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingSolutionPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000035 /* OnboardingRelatePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingRelatePage.swift; sourceTree = "<group>"; };
+		B10000000000000000000034 /* OnboardingPainsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingPainsPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000033 /* OnboardingGoalPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingGoalPage.swift; sourceTree = "<group>"; };
+		B10000000000000000000032 /* OnboardingPreviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingPreviewCard.swift; sourceTree = "<group>"; };
+		B10000000000000000000031 /* OnboardingProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingProgressBar.swift; sourceTree = "<group>"; };
+		B10000000000000000000030 /* OnboardingChoiceRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingChoiceRow.swift; sourceTree = "<group>"; };
+		B1000000000000000000002F /* OnboardingCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCore.swift; sourceTree = "<group>"; };
+		B1000000000000000000002E /* DailyBrief.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBrief.swift; sourceTree = "<group>"; };
+		B1000000000000000000002D /* DailyBriefCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyBriefCore.swift; sourceTree = "<group>"; };
+		B1000000000000000000002C /* NoteTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteTools.swift; sourceTree = "<group>"; };
+		B1000000000000000000002B /* Attachments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Attachments.swift; sourceTree = "<group>"; };
+		B1000000000000000000002A /* VersionHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionHistory.swift; sourceTree = "<group>"; };
+		B10000000000000000000029 /* NoteLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteLock.swift; sourceTree = "<group>"; };
+		B10000000000000000000028 /* NoteSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteSupport.swift; sourceTree = "<group>"; };
+		B10000000000000000000027 /* FolderSyncPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSyncPlanner.swift; sourceTree = "<group>"; };
+		B10000000000000000000026 /* MarkdownCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownCore.swift; sourceTree = "<group>"; };
+		B10000000000000000000025 /* NoteInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteInsights.swift; sourceTree = "<group>"; };
+		B10000000000000000000024 /* VersionPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionPolicy.swift; sourceTree = "<group>"; };
+		B10000000000000000000023 /* Templates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Templates.swift; sourceTree = "<group>"; };
+		B10000000000000000000022 /* NoteLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteLinks.swift; sourceTree = "<group>"; };
+		B10000000000000000000021 /* StringExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringExtras.swift; sourceTree = "<group>"; };
+>>>>>>> origin/main
 		B10000000000000000000020 /* FolderSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSync.swift; sourceTree = "<group>"; };
 		B1000000000000000000001F /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		B1000000000000000000001E /* BrowserClip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserClip.swift; sourceTree = "<group>"; };
@@ -103,7 +180,11 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+<<<<<<< HEAD
 				C10000000000000000000001 /* Sparkle in Frameworks */,
+=======
+				C10000000000000000000021 /* Sparkle.framework in Frameworks */,
+>>>>>>> origin/main
 				C10000000000000000000009 /* AtollExtensionKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -111,10 +192,19 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		C10000000000000000000023 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				C10000000000000000000020 /* Sparkle.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		A1B2C3D4E5F6000000000002 = {
 			isa = PBXGroup;
 			children = (
 				A1B2C3D4E5F6000000000003 /* SwiftNote */,
+				C10000000000000000000023 /* Frameworks */,
 				A1B2C3D4E5F6000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -142,6 +232,41 @@
 				B10000000000000000000012 /* SwiftNoteApp.swift */,
 				B10000000000000000000013 /* UIParts.swift */,
 				B10000000000000000000014 /* Updates.swift */,
+<<<<<<< HEAD
+=======
+				B10000000000000000000042 /* MarkdownWebView.swift */,
+				B10000000000000000000040 /* MarkdownHTML.swift */,
+				B1000000000000000000003F /* ManagerSidebar.swift */,
+				B1000000000000000000003E /* MarkdownHelpView.swift */,
+				B1000000000000000000003D /* InsertPickers.swift */,
+				B1000000000000000000003C /* EmojiData.swift */,
+				B1000000000000000000003A /* MarkdownBlocks.swift */,
+				B10000000000000000000039 /* OnboardingDemoPage.swift */,
+				B10000000000000000000038 /* OnboardingProcessingPage.swift */,
+				B10000000000000000000037 /* OnboardingFeaturesPage.swift */,
+				B10000000000000000000036 /* OnboardingSolutionPage.swift */,
+				B10000000000000000000035 /* OnboardingRelatePage.swift */,
+				B10000000000000000000034 /* OnboardingPainsPage.swift */,
+				B10000000000000000000033 /* OnboardingGoalPage.swift */,
+				B10000000000000000000032 /* OnboardingPreviewCard.swift */,
+				B10000000000000000000031 /* OnboardingProgressBar.swift */,
+				B10000000000000000000030 /* OnboardingChoiceRow.swift */,
+				B1000000000000000000002F /* OnboardingCore.swift */,
+				B1000000000000000000002E /* DailyBrief.swift */,
+				B1000000000000000000002D /* DailyBriefCore.swift */,
+				B1000000000000000000002C /* NoteTools.swift */,
+				B1000000000000000000002B /* Attachments.swift */,
+				B1000000000000000000002A /* VersionHistory.swift */,
+				B10000000000000000000029 /* NoteLock.swift */,
+				B10000000000000000000028 /* NoteSupport.swift */,
+				B10000000000000000000027 /* FolderSyncPlanner.swift */,
+				B10000000000000000000026 /* MarkdownCore.swift */,
+				B10000000000000000000025 /* NoteInsights.swift */,
+				B10000000000000000000024 /* VersionPolicy.swift */,
+				B10000000000000000000023 /* Templates.swift */,
+				B10000000000000000000022 /* NoteLinks.swift */,
+				B10000000000000000000021 /* StringExtras.swift */,
+>>>>>>> origin/main
 				B10000000000000000000020 /* FolderSync.swift */,
 				B1000000000000000000001F /* CloudSync.swift */,
 				B1000000000000000000001E /* BrowserClip.swift */,
@@ -155,6 +280,7 @@
 				B10000000000000000000016 /* SharedSnapshot.swift */,
 				B10000000000000000000015 /* AI.swift */,
 				A1B2C3D4E5F600000000000C /* Assets.xcassets */,
+				B10000000000000000000041 /* Web */,
 				A1B2C3D4E5F600000000000A /* Info.plist */,
 				A1B2C3D4E5F600000000000B /* SwiftNote.entitlements */,
 			);
@@ -179,7 +305,11 @@
 				A1B2C3D4E5F6000000000006 /* Sources */,
 				A1B2C3D4E5F6000000000007 /* Frameworks */,
 				A1B2C3D4E5F6000000000008 /* Resources */,
+<<<<<<< HEAD
 				C10000000000000000000010 /* Embed Frameworks */,
+=======
+				C10000000000000000000030 /* Embed Sparkle */,
+>>>>>>> origin/main
 			);
 			buildRules = (
 			);
@@ -187,7 +317,10 @@
 			);
 			name = SwiftNote;
 			packageProductDependencies = (
+<<<<<<< HEAD
 				C10000000000000000000003 /* Sparkle */,
+=======
+>>>>>>> origin/main
 				C10000000000000000000008 /* AtollExtensionKit */,
 			);
 			productName = SwiftNote;
@@ -219,7 +352,10 @@
 			);
 			mainGroup = A1B2C3D4E5F6000000000002;
 			packageReferences = (
+<<<<<<< HEAD
 				C10000000000000000000005 /* XCRemoteSwiftPackageReference "Sparkle" */,
+=======
+>>>>>>> origin/main
 				C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */,
 			);
 			productRefGroup = A1B2C3D4E5F6000000000004 /* Products */;
@@ -237,17 +373,78 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1B2C3D4E5F600000000000F /* Assets.xcassets in Resources */,
+				B20000000000000000000041 /* Web in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
+<<<<<<< HEAD
+=======
+/* Begin PBXShellScriptBuildPhase section */
+		C10000000000000000000030 /* Embed Sparkle */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Embed Sparkle";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nSRC=\"$SRCROOT/Vendor/Sparkle/Sparkle.framework\"\nDST=\"$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH\"\nif [ ! -d \"$SRC\" ]; then echo \"error: Vendor/Sparkle/Sparkle.framework is missing. Run ./prereqs.sh\"; exit 1; fi\nmkdir -p \"$DST\"\nrm -rf \"$DST/Sparkle.framework\"\nditto \"$SRC\" \"$DST/Sparkle.framework\"\nif [ -n \"$EXPANDED_CODE_SIGN_IDENTITY\" ]; then\n  /usr/bin/codesign --force --deep --options runtime --sign \"$EXPANDED_CODE_SIGN_IDENTITY\" \"$DST/Sparkle.framework\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+>>>>>>> origin/main
 /* Begin PBXSourcesBuildPhase section */
 		A1B2C3D4E5F6000000000006 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				B20000000000000000000014 /* Updates.swift in Sources */,
+<<<<<<< HEAD
+=======
+				B20000000000000000000042 /* MarkdownWebView.swift in Sources */,
+				B20000000000000000000040 /* MarkdownHTML.swift in Sources */,
+				B2000000000000000000003F /* ManagerSidebar.swift in Sources */,
+				B2000000000000000000003E /* MarkdownHelpView.swift in Sources */,
+				B2000000000000000000003D /* InsertPickers.swift in Sources */,
+				B2000000000000000000003C /* EmojiData.swift in Sources */,
+				B2000000000000000000003A /* MarkdownBlocks.swift in Sources */,
+				B20000000000000000000039 /* OnboardingDemoPage.swift in Sources */,
+				B20000000000000000000038 /* OnboardingProcessingPage.swift in Sources */,
+				B20000000000000000000037 /* OnboardingFeaturesPage.swift in Sources */,
+				B20000000000000000000036 /* OnboardingSolutionPage.swift in Sources */,
+				B20000000000000000000035 /* OnboardingRelatePage.swift in Sources */,
+				B20000000000000000000034 /* OnboardingPainsPage.swift in Sources */,
+				B20000000000000000000033 /* OnboardingGoalPage.swift in Sources */,
+				B20000000000000000000032 /* OnboardingPreviewCard.swift in Sources */,
+				B20000000000000000000031 /* OnboardingProgressBar.swift in Sources */,
+				B20000000000000000000030 /* OnboardingChoiceRow.swift in Sources */,
+				B2000000000000000000002F /* OnboardingCore.swift in Sources */,
+				B2000000000000000000002E /* DailyBrief.swift in Sources */,
+				B2000000000000000000002D /* DailyBriefCore.swift in Sources */,
+				B2000000000000000000002C /* NoteTools.swift in Sources */,
+				B2000000000000000000002B /* Attachments.swift in Sources */,
+				B2000000000000000000002A /* VersionHistory.swift in Sources */,
+				B20000000000000000000029 /* NoteLock.swift in Sources */,
+				B20000000000000000000028 /* NoteSupport.swift in Sources */,
+				B20000000000000000000027 /* FolderSyncPlanner.swift in Sources */,
+				B20000000000000000000026 /* MarkdownCore.swift in Sources */,
+				B20000000000000000000025 /* NoteInsights.swift in Sources */,
+				B20000000000000000000024 /* VersionPolicy.swift in Sources */,
+				B20000000000000000000023 /* Templates.swift in Sources */,
+				B20000000000000000000022 /* NoteLinks.swift in Sources */,
+				B20000000000000000000021 /* StringExtras.swift in Sources */,
+>>>>>>> origin/main
 				B20000000000000000000020 /* FolderSync.swift in Sources */,
 				B2000000000000000000001F /* CloudSync.swift in Sources */,
 				B2000000000000000000001E /* BrowserClip.swift in Sources */,
@@ -289,6 +486,33 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				COPY_PHASE_STRIP = NO;
@@ -300,7 +524,7 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -312,13 +536,40 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				SDKROOT = macosx;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -335,14 +586,26 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 202612081420;
+<<<<<<< HEAD
+=======
+				DEAD_CODE_STRIPPING = YES;
+>>>>>>> origin/main
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/Sparkle",
+				);
 				INFOPLIST_FILE = SwiftNote/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+<<<<<<< HEAD
 				MARKETING_VERSION = 1.4.4;
+=======
+				MARKETING_VERSION = 1.6.2;
+>>>>>>> origin/main
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -361,14 +624,26 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 202612081420;
+<<<<<<< HEAD
+=======
+				DEAD_CODE_STRIPPING = YES;
+>>>>>>> origin/main
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vendor/Sparkle",
+				);
 				INFOPLIST_FILE = SwiftNote/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+<<<<<<< HEAD
 				MARKETING_VERSION = 1.4.4;
+=======
+				MARKETING_VERSION = 1.6.2;
+>>>>>>> origin/main
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -401,12 +676,12 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		C10000000000000000000005 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+		C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			repositoryURL = "https://github.com/Ebullioscopic/AtollExtensionKit.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.6.0;
+				kind = revision;
+				revision = 23d843ef1b715bb0c2b6debca8399ab9cee306d3;
 			};
 		};
 		C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */ = {
@@ -420,10 +695,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		C10000000000000000000003 /* Sparkle */ = {
+		C10000000000000000000008 /* AtollExtensionKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C10000000000000000000005 /* XCRemoteSwiftPackageReference "Sparkle" */;
-			productName = Sparkle;
+			package = C10000000000000000000007 /* XCRemoteSwiftPackageReference "AtollExtensionKit" */;
+			productName = AtollExtensionKit;
 		};
 		C10000000000000000000008 /* AtollExtensionKit */ = {
 			isa = XCSwiftPackageProductDependency;

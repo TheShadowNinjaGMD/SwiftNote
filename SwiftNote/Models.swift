@@ -17,11 +17,7 @@ extension Notification.Name {
     static let focusEditor            = Notification.Name("com.swiftnote.focusEditor")
 }
 
-// MARK: - Small helpers
-extension String {
-    var wordCountValue: Int { split(whereSeparator: { $0.isWhitespace }).count }
-    func trimmed() -> String { trimmingCharacters(in: .whitespacesAndNewlines) }
-}
+// String helpers (wordCountValue, trimmed) live in StringExtras.swift.
 
 extension Color {
     init?(hex: String) {
@@ -314,7 +310,10 @@ struct StickyNote: Identifiable, Codable {
     var tags: [String]
     var addedToCalendar: Bool? = nil
     var addedToReminders: Bool? = nil
+    /// Hidden behind Touch ID or the Mac password. Optional so notes saved by older versions still load.
+    var isLocked: Bool? = nil
 
+    var locked: Bool { isLocked ?? false }
     var wordCount: Int { text.wordCountValue }
 
     static let noteColors: [Color] = [
@@ -326,6 +325,8 @@ struct StickyNote: Identifiable, Codable {
         Color(red: 0.92, green: 1.0,  blue: 0.92),
         Color(red: 1.0,  green: 0.93, blue: 0.93),
     ]
+
+    static let colorNames = ["Cream", "Pink", "Mint", "Sky", "Peach", "Green", "Rose"]
 
     func color() -> Color { StickyNote.noteColors[abs(colorIndex) % StickyNote.noteColors.count] }
 }
@@ -427,7 +428,11 @@ struct CustomShortcut: Codable, Equatable {
 }
 
 enum HotkeyAction: String, CaseIterable, Identifiable {
+<<<<<<< HEAD
     case startDictation, stopDictation, togglePanel, saveNote, openManager, captureSelection, clipBrowser
+=======
+    case startDictation, stopDictation, togglePanel, saveNote, openManager, captureSelection, clipBrowser, dailyNote
+>>>>>>> origin/main
     var id: String { rawValue }
 
     var hotkeyID: UInt32 {
@@ -439,6 +444,10 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .openManager:    return 5
         case .captureSelection: return 6
         case .clipBrowser:    return 7
+<<<<<<< HEAD
+=======
+        case .dailyNote:      return 8
+>>>>>>> origin/main
         }
     }
 
@@ -451,6 +460,10 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .openManager:    return "Open Manager"
         case .captureSelection: return "Capture selected text"
         case .clipBrowser:    return "Clip browser page"
+<<<<<<< HEAD
+=======
+        case .dailyNote:      return "Open today's note"
+>>>>>>> origin/main
         }
     }
 
@@ -463,6 +476,10 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .openManager:    return "Opens the Manager window (history, big editor, save manager)."
         case .captureSelection: return "Copies the text selected in any app into your quick note. Needs the \(PrivacyPane.current().name) permission."
         case .clipBrowser:    return "Adds the title and link of the page open in Safari, Chrome, Brave, Edge or Arc to your quick note."
+<<<<<<< HEAD
+=======
+        case .dailyNote:      return "Opens today's note in the Manager, creating it from your daily template the first time."
+>>>>>>> origin/main
         }
     }
 
@@ -475,6 +492,10 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .openManager:    return "macwindow"
         case .captureSelection: return "text.viewfinder"
         case .clipBrowser:    return "safari"
+<<<<<<< HEAD
+=======
+        case .dailyNote:      return "sun.max"
+>>>>>>> origin/main
         }
     }
 
@@ -488,6 +509,10 @@ enum HotkeyAction: String, CaseIterable, Identifiable {
         case .openManager:    return CustomShortcut(keyCode: UInt32(kVK_ANSI_M), carbonModifiers: ca, display: "M")
         case .captureSelection: return CustomShortcut(keyCode: UInt32(kVK_ANSI_C), carbonModifiers: ca, display: "C")
         case .clipBrowser:    return CustomShortcut(keyCode: UInt32(kVK_ANSI_B), carbonModifiers: ca, display: "B")
+<<<<<<< HEAD
+=======
+        case .dailyNote:      return CustomShortcut(keyCode: UInt32(kVK_ANSI_J), carbonModifiers: ca, display: "J")
+>>>>>>> origin/main
         }
     }
 }

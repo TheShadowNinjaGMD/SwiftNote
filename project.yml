@@ -2,20 +2,19 @@
 name: SwiftNote
 options:
   deploymentTarget:
-    macOS: "14.0"
-packages:
-  Sparkle:
-    url: https://github.com/sparkle-project/Sparkle
-    from: 2.6.0
+    macOS: "27.0"
 targets:
   SwiftNote:
     type: application
     platform: macOS
     sources: [SwiftNote]
     dependencies:
-      - package: Sparkle
+      - framework: Vendor/Sparkle/Sparkle.framework
+        embed: true
+        codeSign: true
     settings:
       base:
+        FRAMEWORK_SEARCH_PATHS: ["$(inherited)", "$(SRCROOT)/Vendor/Sparkle"]
         PRODUCT_BUNDLE_IDENTIFIER: com.anaypatro.SwiftNote
         SWIFT_VERSION: "5.0"
         INFOPLIST_FILE: SwiftNote/Info.plist

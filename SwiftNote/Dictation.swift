@@ -79,6 +79,8 @@ final class AudioCapture: @unchecked Sendable {
     let level = LockedBox<Float>(0)
     private let sink = LockedBox<(@Sendable (AVAudioPCMBuffer) -> Void)?>(nil)
     private let format = LockedBox<AVAudioFormat?>(nil)
+    /// How many buffers have arrived since start(). Zero a couple of seconds in means the microphone is silent or blocked.
+    let received = LockedBox<Int>(0)
 
     var inputFormat: AVAudioFormat? { format.value }
 
@@ -90,6 +92,7 @@ final class AudioCapture: @unchecked Sendable {
         guard fmt.sampleRate > 0, fmt.channelCount > 0 else { throw DictationError.noInput }
         format.value = fmt
         input.removeTap(onBus: 0)
+<<<<<<< HEAD
         if #available(macOS 27.0, *) {
             // installTap is deprecated on macOS 27; the replacement hands over a
             // read-only Sendable buffer, which we copy into an AVAudioPCMBuffer so the
@@ -104,12 +107,26 @@ final class AudioCapture: @unchecked Sendable {
             input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { [weak self] buffer, _ in
                 self?.handle(buffer)
             }
+=======
+        // installTap is deprecated on macOS 27. Its replacement hands over a read-only Sendable buffer, which we copy
+        // into an AVAudioPCMBuffer so the level meter, Apple Speech and the Whisper writer work unchanged.
+        // Supported tap sizes are 100-400 ms, so ask for about 100 ms of audio.
+        received.value = 0
+        let frames = AVAudioFrameCount(max(fmt.sampleRate * 0.1, 1024))
+        try input.installAudioTap(onBus: 0, bufferSize: frames, format: fmt) { [weak self] readOnly, _ in
+            guard let copy = AudioCapture.copy(readOnly) else { return }
+            self?.received.value += 1
+            self?.handle(copy)
+>>>>>>> origin/main
         }
         engine.prepare()
         try engine.start()
     }
 
+<<<<<<< HEAD
     @available(macOS 27.0, *)
+=======
+>>>>>>> origin/main
     private static func copy(_ source: AVReadOnlyAudioPCMBuffer) -> AVAudioPCMBuffer? {
         let frames = source.frameLength
         guard frames > 0,
@@ -909,8 +926,8 @@ final class DictationManager: ObservableObject {
         stop()
         // Give the engine a moment to finalise, then save what was dictated this session.
         Task {
-            try? await Task.sleep(nanoseconds: 1_200_000_000)
-            while self.isTranscribing { try? await Task.sleep(nanoseconds: 300_000_000) }
+            try? await Task.sleep(for: .milliseconds(1200))
+            while self.isTranscribing { try? await Task.sleep(for: .milliseconds(300)) }
             let after = target()
             var dictated = after
             if after.hasPrefix(before) { dictated = String(after.dropFirst(before.count)) }
@@ -1011,6 +1028,18 @@ final class DictationManager: ObservableObject {
         let box = requestBox
         capture.setSink { buffer in box.value?.append(buffer) }
         try capture.start()
+        watchForSilence()
+    }
+
+    /// If no audio has arrived two seconds after starting, say so instead of listening to nothing.
+    private func watchForSilence() {
+        let started = capture
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.isRecording, started.received.value == 0 else { return }
+                ToastCenter.shared.show("No sound is reaching SwiftNote. Check Privacy & Security ▸ Microphone and the input device in Sound settings.")
+            }
+        }
     }
 
     private func startAppleTask() {
@@ -1082,7 +1111,7 @@ final class DictationManager: ObservableObject {
         }
         finalizing = true
         Task {
-            try? await Task.sleep(nanoseconds: 700_000_000)
+            try? await Task.sleep(for: .milliseconds(700))
             self.finishApple()
         }
     }
@@ -1110,6 +1139,7 @@ final class DictationManager: ObservableObject {
         if engine == .whisperLocal { try Whisper.validateLocal(config) } else { try Whisper.validateAPI(config) }
 
         try capture.start()
+        watchForSilence()
         guard let format = capture.inputFormat else { throw DictationError.noInput }
         let w = try WavSegmentWriter(inputFormat: format, dir: AppPaths.recordings)
         writer = w

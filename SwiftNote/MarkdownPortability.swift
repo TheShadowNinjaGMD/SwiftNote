@@ -8,6 +8,7 @@
 import Foundation
 import UniformTypeIdentifiers
 
+<<<<<<< HEAD
 struct ParsedMarkdownNote: Equatable {
     var title: String
     var text: String
@@ -164,6 +165,8 @@ private extension StringProtocol {
     }
 }
 
+=======
+>>>>>>> origin/main
 // MARK: - Notes <-> files
 extension NoteManager {
     /// Writes one `.md` file per note into `folder`. Returns how many were written.
@@ -172,10 +175,19 @@ extension NoteManager {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var taken = Set<String>()
         var count = 0
+<<<<<<< HEAD
         for note in sortedNotes {
             let name = MarkdownNotes.uniqueName(MarkdownNotes.fileName(for: note.title), taken: taken)
             taken.insert(name)
             let body = MarkdownNotes.render(title: note.title, text: note.text, tags: note.tags, isPinned: note.isPinned)
+=======
+        for note in sortedNotes where !note.locked {   // locked notes stay out of plain-file exports
+            let name = MarkdownNotes.uniqueName(MarkdownNotes.fileName(for: note.title), taken: taken)
+            taken.insert(name)
+            // Attachments are copied next to the files and the links point at them.
+            let text = AttachmentStore.exportCopy(of: note.text, into: folder)
+            let body = MarkdownNotes.render(title: note.title, text: text, tags: note.tags, isPinned: note.isPinned)
+>>>>>>> origin/main
             try body.write(to: folder.appendingPathComponent(name + ".md"), atomically: true, encoding: .utf8)
             count += 1
         }

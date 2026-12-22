@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SPARKLE_VERSION="${SPARKLE_VERSION:-2.6.4}"
+SPARKLE_VERSION="${SPARKLE_VERSION:-2.11.0}"
 TOOLS=".sparkle"
 
 if [ ! -x "$TOOLS/bin/generate_keys" ]; then

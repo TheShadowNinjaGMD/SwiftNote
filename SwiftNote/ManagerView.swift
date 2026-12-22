@@ -29,52 +29,32 @@ enum ManagerSection: String, CaseIterable, Identifiable {
 
 struct ManagerView: View {
     @ObservedObject private var settings = AppSettings.shared
+    @ObservedObject private var navigator = NoteNavigator.shared
     @State private var section: ManagerSection = .write
 
     var body: some View {
         HStack(spacing: 0) {
-            sidebar
+            ManagerSidebar(section: $section)
             Divider().opacity(0.4)
-            Group {
-                switch section {
-                case .write: ManagerWriteView()
-                case .notes: ManagerNotesView()
-                case .history: ManagerHistoryView()
-                case .saves: SaveManagerView()
+            VStack(spacing: 0) {
+                BriefCard()
+                Group {
+                    switch section {
+                    case .write: ManagerWriteView()
+                    case .notes: ManagerNotesView()
+                    case .history: ManagerHistoryView()
+                    case .saves: SaveManagerView()
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(AppBackground(cornerRadius: 0).ignoresSafeArea())
         .toastOverlay()
-    }
-
-    private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("SwiftNote").font(.title3.bold()).padding(.horizontal, 12).padding(.top, 36).padding(.bottom, 8)
-            ForEach(ManagerSection.allCases) { s in
-                Button { animated { section = s } } label: {
-                    Label(s.title, systemImage: s.symbol)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 10).padding(.vertical, 7)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(section == s ? settings.accentColor.opacity(0.22) : .clear))
-                }
-                .buttonStyle(.plain)
-            }
-            Spacer()
-            Button { Windows.advanced.show() } label: { Label("Settings", systemImage: "gearshape").frame(maxWidth: .infinity, alignment: .leading) }
-                .buttonStyle(.plain).padding(10)
-            Button { AppLinks.openRepo() } label: {
-                HStack(spacing: 6) { GitHubMark(size: 13); Text("View on GitHub"); Spacer() }
-            }
-            .buttonStyle(.plain).padding(.horizontal, 10).padding(.bottom, 6)
-            Button { Windows.help.show() } label: { Label("Help", systemImage: "questionmark.circle").frame(maxWidth: .infinity, alignment: .leading) }
-                .buttonStyle(.plain).padding(.horizontal, 10).padding(.bottom, 6)
-            Button { NSApp.terminate(nil) } label: { Label("Quit app", systemImage: "power").frame(maxWidth: .infinity, alignment: .leading) }
-                .buttonStyle(.plain).foregroundStyle(.red).padding(.horizontal, 10).padding(.bottom, 12)
-        }
-        .padding(.horizontal, 8)
-        .frame(width: 190)
+        // A link, Spotlight or the daily note asked for a note: show the Notes page.
+        .onAppear { if navigator.requested != nil { section = .notes } }
+        .onChange(of: navigator.requested) { _, id in if id != nil { section = .notes } }
     }
 }
 
@@ -83,6 +63,8 @@ struct ManagerWriteView: View {
     @ObservedObject private var notes = NoteManager.shared
     @ObservedObject private var settings = AppSettings.shared
     @StateObject private var editor = EditorController()
+    @State private var confirmClear = false
+    @ObservedObject private var dictation = DictationManager.shared
 
     private var words: Int { notes.noteText.split { $0.isWhitespace || $0.isNewline }.count }
 
@@ -94,12 +76,15 @@ struct ManagerWriteView: View {
                 Text("\(words) words · \(notes.noteText.count) characters").font(.caption).foregroundStyle(.secondary)
             }
             HStack(spacing: 4) {
-                fmt("bold") { editor.wrap("**") }
-                fmt("italic") { editor.wrap("*") }
-                fmt("underline") { editor.wrap("<u>", "</u>") }
-                fmt("strikethrough") { editor.wrap("~~") }
-                fmt("list.bullet") { editor.prefixLines("- ") }
-                fmt("text.quote") { editor.prefixLines("> ") }
+                if !dictation.isRecording {
+                    fmt("bold", "Bold") { editor.wrap("**") }
+                    fmt("italic", "Italic") { editor.wrap("*") }
+                    fmt("underline", "Underline") { editor.wrap("<u>", "</u>") }
+                    fmt("strikethrough", "Strikethrough") { editor.wrap("~~") }
+                    fmt("list.bullet", "Bulleted list") { editor.prefixLines("- ") }
+                    fmt("text.quote", "Quote") { editor.prefixLines("> ") }
+                    EditorInsertButtons(editor: editor)
+                }
                 Spacer()
                 DictationControls(getText: { NoteManager.shared.noteText }, setText: { NoteManager.shared.noteText = $0 })
             }
@@ -122,15 +107,20 @@ struct ManagerWriteView: View {
                 } label: { Label("Make sticky note", systemImage: "note.text.badge.plus") }
                     .buttonStyle(SoftButtonStyle(tint: .orange))
                 Spacer()
-                Button { notes.noteText = "" } label: { Label("Clear", systemImage: "trash") }
+                Button(role: .destructive) { confirmClear = true } label: { Label("Clear", systemImage: "trash") }
                     .buttonStyle(SoftButtonStyle(tint: .red))
+                    .confirmationDialog("Clear the quick note?", isPresented: $confirmClear) {
+                        Button("Clear", role: .destructive) { notes.noteText = "" }
+                    } message: { Text("This can't be undone.") }
             }
         }
         .padding(20)
     }
 
-    private func fmt(_ symbol: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: symbol) }.buttonStyle(IconButtonStyle(size: 26))
+    private func fmt(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: symbol) }
+            .buttonStyle(IconButtonStyle(size: 26))
+            .help(label).accessibilityLabel(label)
     }
 }
 
@@ -138,17 +128,47 @@ struct ManagerWriteView: View {
 struct ManagerNotesView: View {
     @ObservedObject private var notes = NoteManager.shared
     @ObservedObject private var settings = AppSettings.shared
+    @ObservedObject private var navigator = NoteNavigator.shared
+    @ObservedObject private var lock = NoteLock.shared
     @State private var selected: UUID?
     @State private var search = ""
+<<<<<<< HEAD
+=======
+    @State private var noteToDelete: UUID?
+>>>>>>> origin/main
     @FocusState private var searchFocused: Bool
 
     private var filtered: [StickyNote] {
         let q = search.lowercased().trimmingCharacters(in: .whitespaces)
         let tagQuery = q.hasPrefix("#") ? String(q.dropFirst()) : q
         return notes.sortedNotes.filter {
+<<<<<<< HEAD
             q.isEmpty || $0.title.lowercased().contains(q) || $0.text.lowercased().contains(q)
                 || (!tagQuery.isEmpty && $0.tags.contains { $0.lowercased().contains(tagQuery) })
         }
+=======
+            // A locked note matches on its title only, so a search can't reveal its text.
+            let textMatches = !lock.isHidden($0) && $0.text.lowercased().contains(q)
+            return q.isEmpty || $0.title.lowercased().contains(q) || textMatches
+                || (!tagQuery.isEmpty && $0.tags.contains { $0.lowercased().contains(tagQuery) })
+        }
+    }
+
+    private func takeRequestedNote() {
+        guard let id = navigator.requested else { return }
+        selected = id
+        navigator.requested = nil
+    }
+
+    private func newNote(from template: NoteTemplate?) {
+        let id: UUID
+        if let template {
+            id = notes.addNote(from: template, title: "New note")
+        } else {
+            id = notes.addNote(title: "New note")
+        }
+        selected = id
+>>>>>>> origin/main
     }
 
     var body: some View {
@@ -159,11 +179,31 @@ struct ManagerNotesView: View {
                     TextField("Search notes or #tags", text: $search).textFieldStyle(.plain)
                         .focused($searchFocused)
                         .onExitCommand { search = ""; searchFocused = false }
+<<<<<<< HEAD
                     Button { selected = notes.addNote(title: "New note") } label: { Image(systemName: "plus") }
                         .buttonStyle(IconButtonStyle(size: 24))
                 }
                 .padding(8).background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.07)))
                 .background(Button("") { searchFocused = true }.keyboardShortcut("f", modifiers: .command).opacity(0).accessibilityHidden(true))
+=======
+                    Menu {
+                        Button("Blank note") { newNote(from: nil) }
+                        Button("Today's note") { notes.openDailyNote() }
+                        Divider()
+                        ForEach(notes.templates()) { template in
+                            Button { newNote(from: template) } label: { Label(template.name, systemImage: template.symbol) }
+                        }
+                    } label: { Image(systemName: "plus").frame(width: 24, height: 24).contentShape(Rectangle()) } primaryAction: { newNote(from: nil) }
+                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                    .help("New note. Hold for templates and today's note.")
+                    .accessibilityLabel("New note")
+                }
+                .padding(8).background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.07)))
+                .background(Button("") { searchFocused = true }.keyboardShortcut("f", modifiers: .command).opacity(0).accessibilityHidden(true))
+                if filtered.isEmpty && !search.isEmpty {
+                    ContentUnavailableView.search(text: search).frame(maxHeight: .infinity)
+                }
+>>>>>>> origin/main
                 ScrollView {
                     LazyVStack(spacing: 6) {
                         ForEach(filtered) { n in
@@ -173,9 +213,13 @@ struct ManagerNotesView: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         HStack {
                                             Text(n.title.isEmpty ? "Untitled" : n.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                                            if n.isPinned { Image(systemName: "pin.fill").font(.caption2) }
+                                            if n.isPinned { Image(systemName: "pin.fill").font(.caption2).accessibilityLabel("Pinned") }
                                         }
-                                        Text(n.text).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                        if lock.isHidden(n) {
+                                            Label("Locked", systemImage: "lock.fill").font(.caption).foregroundStyle(.secondary)
+                                        } else {
+                                            Text(n.text).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                        }
                                     }
                                     Spacer()
                                 }
@@ -184,10 +228,23 @@ struct ManagerNotesView: View {
                                     .fill(selected == n.id ? settings.accentColor.opacity(0.2) : Color.primary.opacity(0.05)))
                             }
                             .buttonStyle(.plain)
+                            .accessibilityAddTraits(selected == n.id ? .isSelected : [])
+                            .contextMenu {
+                                Button(n.isPinned ? "Unpin" : "Pin") { notes.togglePin(n.id) }
+                                Button("Duplicate") { notes.duplicateNote(n.id) }
+                                Divider()
+                                Button("Delete…", role: .destructive) { noteToDelete = n.id }
+                            }
                         }
                     }
                 }
             }
+            .confirmationDialog("Delete this note?", isPresented: Binding(get: { noteToDelete != nil }, set: { if !$0 { noteToDelete = nil } })) {
+                Button("Delete", role: .destructive) {
+                    if let id = noteToDelete { notes.deleteNote(id); if selected == id { selected = nil } }
+                    noteToDelete = nil
+                }
+            } message: { Text("This can't be undone.") }
             .padding(14).frame(width: 290)
             Divider().opacity(0.4)
             if let id = selected, let note = notes.note(id) {
@@ -199,6 +256,8 @@ struct ManagerNotesView: View {
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .onAppear { takeRequestedNote() }
+        .onChange(of: navigator.requested) { _, _ in takeRequestedNote() }
     }
 }
 
@@ -207,51 +266,109 @@ private struct NoteDetail: View {
     let onDelete: () -> Void
     @ObservedObject private var notes = NoteManager.shared
     @ObservedObject private var settings = AppSettings.shared
+    @ObservedObject private var lock = NoteLock.shared
     @StateObject private var editor = EditorController()
     @State private var tagDraft = ""
+    @State private var confirmDelete = false
+    @State private var rendered = AppSettings.shared.markdownRenderedOnly
+    @FocusState private var titleFocused: Bool
+    @State private var titleAtFocus = ""
 
     var body: some View {
         VStack(spacing: 10) {
             HStack {
+                if lock.isHidden(note) { Image(systemName: "lock.fill").foregroundStyle(.secondary) }
                 TextField("Title", text: Binding(get: { notes.note(note.id)?.title ?? "" },
                                                  set: { notes.updateNoteTitle(note.id, title: $0) }))
                     .textFieldStyle(.plain).font(.title2.bold())
+                    .focused($titleFocused)
+                    // Links to this note follow its new title once you leave the field.
+                    .onChange(of: titleFocused) { _, focused in
+                        if focused { titleAtFocus = notes.note(note.id)?.title ?? "" }
+                        else if !titleAtFocus.isEmpty { notes.propagateRename(of: note.id, from: titleAtFocus); titleAtFocus = "" }
+                    }
                 Button { notes.togglePin(note.id) } label: { Image(systemName: note.isPinned ? "pin.fill" : "pin") }
-                    .buttonStyle(IconButtonStyle())
+                    .buttonStyle(IconButtonStyle()).accessibilityLabel(note.isPinned ? "Unpin note" : "Pin note")
                 Button { notes.duplicateNote(note.id) } label: { Image(systemName: "plus.square.on.square") }
-                    .buttonStyle(IconButtonStyle())
+                    .buttonStyle(IconButtonStyle()).accessibilityLabel("Duplicate note")
                 Button { DesktopStickyManager.shared.showSticky(note: note) } label: { Image(systemName: "rectangle.on.rectangle") }
-                    .buttonStyle(IconButtonStyle()).help("Show as a desktop sticky")
-                Button { notes.deleteNote(note.id); onDelete() } label: { Image(systemName: "trash") }
-                    .buttonStyle(IconButtonStyle(tint: .red))
+                    .buttonStyle(IconButtonStyle()).help("Show as a desktop sticky").accessibilityLabel("Show as a desktop sticky")
+                    .disabled(lock.isHidden(note))
+                Button { animated { rendered.toggle() } } label: { Image(systemName: rendered ? "pencil" : "eye") }
+                    .buttonStyle(IconButtonStyle(tint: rendered ? settings.accentColor : .secondary))
+                    .help(rendered ? "Edit the text" : "Show the rendered page")
+                    .accessibilityLabel(rendered ? "Edit the text" : "Show the rendered page")
+                    .disabled(lock.isHidden(note))
+                Divider().frame(height: 18)
+                Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash") }
+                    .buttonStyle(IconButtonStyle(tint: .red)).help("Delete note").accessibilityLabel("Delete note")
+                    .confirmationDialog("Delete this note?", isPresented: $confirmDelete) {
+                        Button("Delete", role: .destructive) { notes.deleteNote(note.id); onDelete() }
+                    } message: { Text("This can't be undone.") }
             }
-            HStack(spacing: 6) {
-                ForEach(0..<StickyNote.noteColors.count, id: \.self) { i in
-                    Button { notes.updateNoteColor(note.id, colorIndex: i) } label: {
-                        Circle().fill(StickyNote.noteColors[i]).frame(width: 18, height: 18)
-                            .overlay(Circle().strokeBorder(Color.primary.opacity(note.colorIndex == i ? 0.8 : 0.15), lineWidth: 1.5))
-                    }.buttonStyle(.plain)
+            if lock.isHidden(note) {
+                VStack(spacing: 12) {
+                    Image(systemName: "lock.fill").font(.system(size: 34)).foregroundStyle(.secondary)
+                    Text("This note is locked").font(.headline)
+                    Button("Unlock with Touch ID or password") { Task { await lock.unlock() } }
+                        .buttonStyle(.borderedProminent)
+                    Button("Remove the lock") { Task { await notes.toggleLock(note.id) } }.buttonStyle(.link)
                 }
-                Spacer()
-            }
-            NoteTextEditor(text: Binding(get: { notes.note(note.id)?.text ?? "" },
-                                         set: { notes.updateNote(note.id, text: $0) }), controller: editor)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(settings.cardOpacity)))
-            HStack {
-                ForEach(note.tags, id: \.self) { tag in
-                    Button { notes.removeTag(tag, from: note.id) } label: { Text("#\(tag) ✕").font(.caption) }
-                        .buttonStyle(SoftButtonStyle(tint: settings.accentColor))
+            } else {
+                HStack(spacing: 6) {
+                    ForEach(0..<StickyNote.noteColors.count, id: \.self) { i in
+                        Button { notes.updateNoteColor(note.id, colorIndex: i) } label: {
+                            Circle().fill(StickyNote.noteColors[i]).frame(width: 20, height: 20)
+                                .overlay(Circle().strokeBorder(Color.primary.opacity(note.colorIndex == i ? 0.8 : 0.35), lineWidth: 1.5))
+                                .overlay { if note.colorIndex == i { Image(systemName: "checkmark").font(.caption2.bold()).foregroundStyle(.black.opacity(0.6)) } }
+                                .frame(width: 24, height: 24).contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .help(StickyNote.colorNames[i % StickyNote.colorNames.count])
+                        .accessibilityLabel(StickyNote.colorNames[i % StickyNote.colorNames.count])
+                        .accessibilityAddTraits(note.colorIndex == i ? .isSelected : [])
+                    }
+                    Spacer()
                 }
-                TextField("add tag", text: $tagDraft).textFieldStyle(.roundedBorder).frame(width: 110)
-                    .onSubmit { notes.addTag(tagDraft, to: note.id); tagDraft = "" }
-                Spacer()
-                DictationControls(getText: { notes.note(note.id)?.text ?? "" }, setText: { notes.updateNote(note.id, text: $0) })
-                Text("\(note.wordCount) words").font(.caption).foregroundStyle(.secondary)
+                let noteText = Binding(get: { notes.note(note.id)?.text ?? "" }, set: { notes.updateNote(note.id, text: $0) })
+                Group {
+                    if rendered {
+                        MarkdownPreviewView(text: noteText)
+                    } else {
+                        NoteTextEditor(text: noteText, controller: editor).acceptsAttachments(editor)
+                    }
+                }
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(settings.cardOpacity)))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                AttachmentStrip(text: note.text)
+                HStack {
+                    ForEach(note.tags, id: \.self) { tag in
+                        Button { notes.removeTag(tag, from: note.id) } label: { Text("#\(tag) ✕").font(.caption) }
+                            .buttonStyle(SoftButtonStyle(tint: settings.accentColor))
+                            .accessibilityLabel("Remove tag \(tag)")
+                    }
+                    TextField("add tag", text: $tagDraft).textFieldStyle(.roundedBorder).frame(width: 110)
+                        .onSubmit { notes.addTag(tagDraft, to: note.id); tagDraft = "" }
+                    Spacer()
+                    DictationControls(getText: { notes.note(note.id)?.text ?? "" }, setText: { notes.updateNote(note.id, text: $0) })
+                    Text("\(note.wordCount) words").font(.caption).foregroundStyle(.secondary)
+                }
+                if !rendered {
+                    NoteToolsBar(noteID: note.id, editor: editor)
+                    EditorEventBar(noteText: note.text, editor: editor)
+                }
             }
-            EditorEventBar(noteText: note.text, editor: editor)
         }
         .padding(20)
         .id(note.id)
+        .onAppear {
+            // A note made from a template starts with the caret where the template said.
+            if let offset = NoteNavigator.shared.cursorHints.removeValue(forKey: note.id) {
+                DispatchQueue.main.async { editor.placeCaret(at: offset) }
+            }
+        }
     }
 }
 
@@ -274,7 +391,7 @@ struct ManagerHistoryView: View {
                 Button("Refresh") { reload() }
             }
             HStack {
-                Picker("", selection: $filter) {
+                Picker("Filter history", selection: $filter) {
                     Text("All").tag(HistoryKind?.none)
                     Text("Dictations").tag(HistoryKind?.some(.dictation))
                     Text("Saved").tag(HistoryKind?.some(.saved))
@@ -283,11 +400,25 @@ struct ManagerHistoryView: View {
                 TextField("Search", text: $query).textFieldStyle(.roundedBorder).frame(width: 180)
             }
             List(shown) { item in row(item) }.scrollContentBackground(.hidden)
+                .overlay { if shown.isEmpty { ContentUnavailableView("Nothing here yet", systemImage: "clock.arrow.circlepath") } }
         }
         .padding(20)
+        .confirmationDialog("Delete this dictation?", isPresented: Binding(get: { dictationToDelete != nil }, set: { if !$0 { dictationToDelete = nil } })) {
+            Button("Delete", role: .destructive) { if let id = dictationToDelete { notes.deleteDictationSession(id); reload() }; dictationToDelete = nil }
+        } message: { Text("This can't be undone.") }
+        .confirmationDialog("Replace every note with this backup?", isPresented: Binding(get: { backupToReplace != nil }, set: { if !$0 { backupToReplace = nil } })) {
+            Button("Replace all notes", role: .destructive) {
+                if let url = backupToReplace { _ = BackupManager.shared.restore(from: url, replace: true); reload() }
+                backupToReplace = nil
+            }
+            Button("Cancel", role: .cancel) { backupToReplace = nil }
+        } message: { Text("Your current notes are replaced. Use Merge to keep them.") }
         .onAppear { reload() }
         .onReceive(notes.objectWillChange) { _ in DispatchQueue.main.async { reload() } }
     }
+
+    @State private var dictationToDelete: UUID?
+    @State private var backupToReplace: URL?
 
     private func reload() { items = HistoryBuilder.items() }
 
@@ -308,21 +439,26 @@ struct ManagerHistoryView: View {
                 if let id = item.sessionID, let s = notes.dictationSessions.first(where: { $0.id == id }) {
                     Button("Insert") { notes.noteText += (notes.noteText.isEmpty ? "" : "\n") + s.transcript; ToastCenter.shared.show("Inserted into the quick note") }
                     Button("Copy") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(s.transcript, forType: .string) }
-                    Button { notes.deleteDictationSession(id); reload() } label: { Image(systemName: "trash") }.buttonStyle(IconButtonStyle(tint: .red, size: 24))
+                    Button { dictationToDelete = id } label: { Image(systemName: "trash") }
+                        .buttonStyle(IconButtonStyle(tint: .red, size: 24)).help("Delete this dictation").accessibilityLabel("Delete dictation")
                 }
             case .saved:
                 if let url = item.url {
                     Button("Load") {
                         if let t = try? String(contentsOf: url, encoding: .utf8) { notes.noteText = t; ToastCenter.shared.show("Loaded into the quick note") }
                     }
-                    Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.forward.app") }.buttonStyle(IconButtonStyle(size: 24))
-                    Button { FileStore.reveal(url) } label: { Image(systemName: "magnifyingglass") }.buttonStyle(IconButtonStyle(size: 24))
+                    Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.forward.app") }
+                        .buttonStyle(IconButtonStyle(size: 24)).help("Open").accessibilityLabel("Open \(item.title)")
+                    Button { FileStore.reveal(url) } label: { Image(systemName: "folder") }
+                        .buttonStyle(IconButtonStyle(size: 24)).help("Show in Finder").accessibilityLabel("Show \(item.title) in Finder")
                 }
             case .backup:
                 if let url = item.url {
                     Button("Merge") { _ = BackupManager.shared.restore(from: url, replace: false); reload() }
-                    Button("Replace") { _ = BackupManager.shared.restore(from: url, replace: true); reload() }
-                    Button { FileStore.reveal(url) } label: { Image(systemName: "magnifyingglass") }.buttonStyle(IconButtonStyle(size: 24))
+                    Button("Replace…", role: .destructive) { backupToReplace = url }
+                        .accessibilityLabel("Replace all notes with \(item.title)")
+                    Button { FileStore.reveal(url) } label: { Image(systemName: "folder") }
+                        .buttonStyle(IconButtonStyle(size: 24)).help("Show in Finder").accessibilityLabel("Show \(item.title) in Finder")
                 }
             }
         }
@@ -367,7 +503,7 @@ struct SaveManagerView: View {
             HStack {
                 SectionTitle(title: "\(title) · \(files.count)")
                 Spacer()
-                Button("Open folder") { FileStore.openFolder(folder) }.buttonStyle(.plain).foregroundStyle(settings.accentColor)
+                Button("Open folder") { FileStore.openFolder(folder) }.buttonStyle(.link)
             }
             Card {
                 VStack(alignment: .leading, spacing: 8) {
@@ -379,10 +515,12 @@ struct SaveManagerView: View {
                                 Text("\(f.date.formatted()) · \(f.sizeString)").font(.caption2).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Button { NSWorkspace.shared.open(f.url) } label: { Image(systemName: "arrow.up.forward.app") }.buttonStyle(IconButtonStyle(size: 24))
-                            Button { FileStore.reveal(f.url) } label: { Image(systemName: "magnifyingglass") }.buttonStyle(IconButtonStyle(size: 24))
+                            Button { NSWorkspace.shared.open(f.url) } label: { Image(systemName: "arrow.up.forward.app") }
+                                .buttonStyle(IconButtonStyle(size: 24)).help("Open").accessibilityLabel("Open \(f.name)")
+                            Button { FileStore.reveal(f.url) } label: { Image(systemName: "folder") }
+                                .buttonStyle(IconButtonStyle(size: 24)).help("Show in Finder").accessibilityLabel("Show \(f.name) in Finder")
                             Button { try? FileManager.default.trashItem(at: f.url, resultingItemURL: nil); reload() } label: { Image(systemName: "trash") }
-                                .buttonStyle(IconButtonStyle(tint: .red, size: 24))
+                                .buttonStyle(IconButtonStyle(tint: .red, size: 24)).help("Move to Trash").accessibilityLabel("Move \(f.name) to Trash")
                         }
                     }
                 }

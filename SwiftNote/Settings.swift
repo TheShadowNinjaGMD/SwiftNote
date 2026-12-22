@@ -91,6 +91,10 @@ final class AppSettings: ObservableObject {
     var wordGoal: Int { get { get("wordGoal", 0) } set { put("wordGoal", newValue) } }
     var showStats: Bool { get { get("showStats", true) } set { put("showStats", newValue) } }
     var liveMarkdown: Bool { get { get("liveMarkdown", true) } set { put("liveMarkdown", newValue) } }
+    /// Tables line themselves up, `[x] ` becomes ✅ and `:tada:` becomes 🎉 as you type.
+    var markdownAutoFormat: Bool { get { get("markdownAutoFormat", true) } set { put("markdownAutoFormat", newValue) } }
+    /// Notes open as the rendered page. The editor and its formatting tools only show after you press the pencil.
+    var markdownRenderedOnly: Bool { get { get("markdownRenderedOnly", false) } set { put("markdownRenderedOnly", newValue) } }
     var spellCheck: Bool { get { get("spellCheck", true) } set { put("spellCheck", newValue) } }
     var smartQuotes: Bool { get { get("smartQuotes", false) } set { put("smartQuotes", newValue) } }
     var autoCorrect: Bool { get { get("autoCorrect", false) } set { put("autoCorrect", newValue) } }
@@ -221,6 +225,20 @@ final class AppSettings: ObservableObject {
     var eventAlertMinutes: Int { get { get("eventAlertMinutes", 10) } set { put("eventAlertMinutes", newValue) } }
     var reminderOffsetMinutes: Int { get { get("reminderOffsetMinutes", 60) } set { put("reminderOffsetMinutes", newValue) } }
     var defaultCalendarID: String { get { get("defaultCalendarID", "") } set { put("defaultCalendarID", newValue) } }
+    /// The "SwiftNote" calendar this app made (empty until then).
+    var swiftNoteCalendarID: String { get { get("swiftNoteCalendarID", "") } set { put("swiftNoteCalendarID", newValue) } }
+    /// Dates already sent to Calendar or Reminders (see `HandledDates`).
+    var handledDateKeys: String { get { get("handledDateKeys", "") } set { put("handledDateKeys", newValue) } }
+
+    func isDateHandled(_ date: Date, noteText: String) -> Bool {
+        HandledDates.decode(handledDateKeys).contains(HandledDates.key(date: date, noteText: noteText))
+    }
+
+    func markDatesHandled(_ dates: [Date], noteText: String) {
+        var keys = HandledDates.decode(handledDateKeys)
+        for d in dates { keys = HandledDates.adding(HandledDates.key(date: d, noteText: noteText), to: keys) }
+        handledDateKeys = HandledDates.encode(keys)
+    }
     var defaultReminderListID: String { get { get("defaultReminderListID", "") } set { put("defaultReminderListID", newValue) } }
 
     // MARK: Apple Intelligence
@@ -233,8 +251,26 @@ final class AppSettings: ObservableObject {
     // MARK: Integrations
     var folderSyncEnabled: Bool { get { get("folderSyncEnabled", false) } set { put("folderSyncEnabled", newValue) } }
     var cloudSyncEnabled: Bool { get { get("cloudSyncEnabled", false) } set { put("cloudSyncEnabled", newValue) } }
+<<<<<<< HEAD
+=======
+    /// Shows the dictation timer in the menu bar while recording.
+    var menuBarDictation: Bool { get { get("menuBarDictation", true) } set { put("menuBarDictation", newValue) } }
+>>>>>>> origin/main
     var atollEnabled: Bool { get { get("atollEnabled", true) } set { put("atollEnabled", newValue) } }
     var spotlightIndexing: Bool { get { get("spotlightIndexing", true) } set { put("spotlightIndexing", newValue) } }
+
+    // MARK: Notes: daily note, templates, versions, locks
+    var dailyNoteFormat: String { get { get("dailyNoteFormat", "yyyy-MM-dd") } set { put("dailyNoteFormat", newValue) } }
+    var dailyNoteTemplateID: String { get { get("dailyNoteTemplateID", TemplateEngine.dailyID) } set { put("dailyNoteTemplateID", newValue) } }
+    var userTemplatesJSON: String { get { get("userTemplatesJSON", "[]") } set { put("userTemplatesJSON", newValue) } }
+    var versionHistoryEnabled: Bool { get { get("versionHistoryEnabled", true) } set { put("versionHistoryEnabled", newValue) } }
+    var lockMinutes: Int { get { get("lockMinutes", 5) } set { put("lockMinutes", newValue) } }
+
+    // MARK: Daily brief (greeting and short summary)
+    var dailyBriefEnabled: Bool { get { get("dailyBriefEnabled", true) } set { put("dailyBriefEnabled", newValue) } }
+    var briefUsesCalendar: Bool { get { get("briefUsesCalendar", true) } set { put("briefUsesCalendar", newValue) } }
+    var briefCacheKey: String { get { get("briefCacheKey", "") } set { put("briefCacheKey", newValue) } }
+    var briefCacheJSON: String { get { get("briefCacheJSON", "") } set { put("briefCacheJSON", newValue) } }
 
     // MARK: Export / import / reset
     private static let ignoredPrefixes = ["NS", "Apple", "AK", "com.", "PK", "SU", "INNext", "MSV", "TSM", "WebKit", "AddingEmoji", "Settings"]

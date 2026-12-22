@@ -51,10 +51,17 @@ enum PrivacyPane: Equatable {
                     "Switch SwiftNote on and click Allow if macOS asks. This page notices and checks itself off."]
         case .protectionOverride:
             return ["Click the button below. In Privacy & Security, open System & App Protection Override. If System Settings doesn't jump there, scroll to it.",
+<<<<<<< HEAD
                     "Click Choose Apps. Don't pick Override System Protections: that gives control of the whole Mac, and SwiftNote only needs itself.",
                     "Drag the SwiftNote icon from the helper into the list, or add it with +. Click Allow, then confirm with Touch ID or your password.",
                     "If capture still doesn't work afterwards, also add SwiftNote under Accessibility, which macOS 27.3 now keeps as a separate pane.",
                     "macOS shows a blue indicator in the menu bar while SwiftNote controls another app. That is normal."]
+=======
+                    "Click + below the list of apps and authenticate if asked.",
+                    "Drag the SwiftNote icon from the helper beside the window into the dialog that opens, then click Add.",
+                    "When macOS asks what SwiftNote is allowed to control, choose Override System Protections and confirm.",
+                    "macOS shows a blue indicator in the menu bar while an app uses this. That is normal."]
+>>>>>>> origin/main
         }
     }
 
@@ -136,7 +143,14 @@ final class DragInHelper {
     static let shared = DragInHelper()
     private var panel: NSPanel?
     private var follow: Timer?
+<<<<<<< HEAD
     private let size = NSSize(width: 400, height: 92)
+=======
+    /// A slim bar under Settings for macOS 14-27.2. On 27.3 the steps and the icon to drag sit in a card beside Settings,
+    /// because the "+" dialog that opens would cover a bar underneath.
+    private var size = NSSize(width: 400, height: 92)
+    private var isCard: Bool { PrivacyPane.current() == .protectionOverride }
+>>>>>>> origin/main
 
     private var lastBounds: CGRect?
     private var stableTicks = 0
@@ -148,6 +162,12 @@ final class DragInHelper {
     /// so it never flashes in the wrong place while the window is still opening.
     func show() {
         AccessibilityWatcher.shared.start()
+<<<<<<< HEAD
+=======
+        panel?.orderOut(nil)
+        panel = nil
+        size = isCard ? NSSize(width: 330, height: 520) : NSSize(width: 400, height: 92)
+>>>>>>> origin/main
         if panel == nil {
             let p = NSPanel(contentRect: NSRect(origin: .zero, size: size),
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -157,9 +177,17 @@ final class DragInHelper {
             p.hasShadow = true
             p.isMovableByWindowBackground = true
             p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+<<<<<<< HEAD
             p.contentView = NSHostingView(rootView: DragInView(
                 onClose: { [weak self] in self?.hide(returnToApp: true) },
                 onOpenSettings: { AccessibilityAccess.openSettings() }))
+=======
+            let close: () -> Void = { [weak self] in self?.hide(returnToApp: true) }
+            let open: () -> Void = { AccessibilityAccess.openSettings() }
+            p.contentView = isCard
+                ? NSHostingView(rootView: GuideCardView(onClose: close, onOpenSettings: open))
+                : NSHostingView(rootView: DragInView(onClose: close, onOpenSettings: open))
+>>>>>>> origin/main
             panel = p
         }
         shown = false
@@ -219,9 +247,30 @@ final class DragInHelper {
             let bottom = primary.frame.height - (bounds.origin.y + bounds.height)
             let probe = NSPoint(x: bounds.midX, y: bottom)
             let screen = NSScreen.screens.first(where: { $0.frame.contains(probe) }) ?? primary
+<<<<<<< HEAD
             let below = bottom - size.height - 10
             let y = below >= screen.visibleFrame.minY ? below : bottom + 14
             origin = NSPoint(x: bounds.midX - size.width / 2, y: y)
+=======
+            if isCard {
+                // Beside the Settings window: on its right, else on its left, else tucked over its right edge.
+                let top = primary.frame.height - bounds.origin.y
+                let y = min(max(top - size.height, screen.visibleFrame.minY + 10), screen.visibleFrame.maxY - size.height - 10)
+                let right = bounds.maxX + 12
+                let left = bounds.minX - size.width - 12
+                let x: CGFloat
+                if right + size.width <= screen.visibleFrame.maxX { x = right }
+                else if left >= screen.visibleFrame.minX { x = left }
+                else { x = screen.visibleFrame.maxX - size.width - 8 }
+                origin = NSPoint(x: x, y: y)
+            } else {
+                let below = bottom - size.height - 10
+                let y = below >= screen.visibleFrame.minY ? below : bottom + 14
+                origin = NSPoint(x: bounds.midX - size.width / 2, y: y)
+            }
+        } else if isCard {
+            origin = NSPoint(x: primary.visibleFrame.maxX - size.width - 24, y: primary.visibleFrame.midY - size.height / 2)
+>>>>>>> origin/main
         }
         panel.setFrameOrigin(origin)
     }
@@ -265,7 +314,11 @@ private struct DragInView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Image(systemName: "arrow.up").offset(y: bounce ? -4 : 2)
+<<<<<<< HEAD
                         Text(PrivacyPane.current() == .protectionOverride ? "Drag SwiftNote into Choose Apps" : "Drag SwiftNote up into the list").font(.headline)
+=======
+                        Text("Drag SwiftNote up into the list").font(.headline)
+>>>>>>> origin/main
                     }
                     Text("Then switch it on. If SwiftNote is already listed, just switch it on.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -294,13 +347,103 @@ private struct DragInView: View {
         .onChange(of: watcher.isOn) { _, on in
             guard on else { return }
             Task {
+<<<<<<< HEAD
                 try? await Task.sleep(nanoseconds: 1_800_000_000)
+=======
+                try? await Task.sleep(for: .milliseconds(1800))
+>>>>>>> origin/main
                 onClose()   // also brings SwiftNote forward, so the setup page shows its tick
             }
         }
     }
 }
 
+<<<<<<< HEAD
+=======
+/// The macOS 27.3 version of the helper: the steps and the icon to drag, in a card that stays beside System Settings.
+private struct GuideCardView: View {
+    var onClose: () -> Void
+    var onOpenSettings: () -> Void
+    @ObservedObject private var watcher = AccessibilityWatcher.shared
+    @ObservedObject private var settings = AppSettings.shared
+
+    private let steps = [
+        "In System Settings, click + below the list of apps and authenticate if asked.",
+        "Drag the icon below into the dialog that opens, then click Add.",
+        "When asked what it's allowed to control, choose Override System Protections and confirm.",
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top) {
+                Text("Allow SwiftNote").font(.title2.bold())
+                Spacer()
+                Button(action: onClose) { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                    .buttonStyle(.plain).help("Close").accessibilityLabel("Close")
+            }
+            Text("macOS needs you to allow it in Privacy & Security › System & App Protection Override yourself.")
+                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, text in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text("\(index + 1)").font(.headline).foregroundStyle(settings.accentColor).frame(width: 14)
+                        Text(text).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            dropBox
+            Spacer(minLength: 0)
+            HStack(spacing: 10) {
+                if watcher.isOn {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                    Text("All set").font(.headline)
+                } else {
+                    ProgressView().controlSize(.small)
+                    Text("Waiting for permission…").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Button("Open System Settings…", action: onOpenSettings).controlSize(.regular)
+            }
+            if !watcher.isOn {
+                // macOS 27.3 doesn't tell apps when this is granted, so SwiftNote can't always notice by itself.
+                Button("I've turned it on") { watcher.confirmByHand(true) }
+                    .buttonStyle(.link)
+                    .help("Use this if the card keeps waiting after you finished the steps")
+            }
+        }
+        .padding(18)
+        .frame(width: 330, height: 520)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.primary.opacity(0.12), lineWidth: 1))
+        .onChange(of: watcher.isOn) { _, on in
+            guard on else { return }
+            Task {
+                try? await Task.sleep(for: .milliseconds(1800))
+                onClose()
+            }
+        }
+    }
+
+    private var dropBox: some View {
+        VStack(spacing: 8) {
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable().frame(width: 64, height: 64)
+                .shadow(radius: 4, y: 2)
+                .onDrag { NSItemProvider(object: Bundle.main.bundleURL as NSURL) }
+                .help("Drag me into the dialog")
+                .accessibilityLabel("SwiftNote app icon. Drag it into the dialog that System Settings opens.")
+            Text("SwiftNote").font(.headline)
+            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL]) }
+                .buttonStyle(.link)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(Color.secondary.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+    }
+}
+
+>>>>>>> origin/main
 // MARK: - Capture selected text from any app
 extension NoteManager {
     /// Adds a line to the end of the quick note.
@@ -329,7 +472,11 @@ enum SelectionCapture {
         Task { @MainActor in
             // Apps take a moment to answer ⌘C. Wait up to about 0.6 s for the clipboard to change.
             for _ in 0..<10 {
+<<<<<<< HEAD
                 try? await Task.sleep(nanoseconds: 60_000_000)
+=======
+                try? await Task.sleep(for: .milliseconds(60))
+>>>>>>> origin/main
                 if board.changeCount != before { break }
             }
             let copied = board.changeCount != before ? board.string(forType: .string) : nil
