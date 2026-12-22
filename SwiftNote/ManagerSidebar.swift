@@ -9,26 +9,33 @@ struct ManagerSidebar: View {
     @ObservedObject private var settings = AppSettings.shared
     @ObservedObject private var notes = NoteManager.shared
 
+    @ScaledMetric private var rowHeight: CGFloat = 34
+
+    private var selection: Binding<ManagerSection?> {
+        Binding(get: { section }, set: { if let page = $0 { animated { section = page } } })
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("SwiftNote")
                 .font(.title3.weight(.semibold))
                 .padding(.horizontal, 10)
                 .padding(.top, 36)
-                .padding(.bottom, 12)
+                .padding(.bottom, 8)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(Array(ManagerSection.allCases.enumerated()), id: \.element) { index, page in
-                ManagerSidebarRow(title: page.title,
-                                  symbol: page.symbol,
-                                  detail: page == .notes && !notes.notes.isEmpty ? "\(notes.notes.count)" : nil,
-                                  isSelected: section == page,
-                                  accent: settings.accentColor) {
-                    animated { section = page }
+            // A real sidebar list: arrow keys move between pages and the system draws the selection.
+            List(selection: selection) {
+                ForEach(ManagerSection.allCases) { page in
+                    Label(page.title, systemImage: page.symbol)
+                        .tag(page)
+                        .badge(page == .notes ? notes.notes.count : 0)
+                        .accessibilityLabel(page == .notes && !notes.notes.isEmpty ? "Notes, \(notes.notes.count) notes" : page.title)
                 }
-                .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
-                .accessibilityAddTraits(section == page ? .isSelected : [])
-                .accessibilityLabel(page == .notes && !notes.notes.isEmpty ? "Notes, \(notes.notes.count) notes" : page.title)
             }
+            .listStyle(.sidebar)
+            .scrollContentBackground(.hidden)
+            .frame(height: rowHeight * CGFloat(ManagerSection.allCases.count) + 16)
+            .background { pageShortcuts }
             Spacer(minLength: 16)
             Divider().opacity(0.4).padding(.horizontal, 10).padding(.bottom, 8)
             ManagerSidebarRow(title: "Settings", symbol: "gearshape", isSelected: false, accent: settings.accentColor) {
@@ -53,7 +60,20 @@ struct ManagerSidebar: View {
     }
 }
 
-/// One 32pt row. The icon sits in a fixed 18pt column so labels line up.
+extension ManagerSidebar {
+    /// ⌘1 to ⌘4 jump to a page. Hidden buttons carry the shortcuts, because list rows can't.
+    fileprivate var pageShortcuts: some View {
+        ZStack {
+            ForEach(Array(ManagerSection.allCases.enumerated()), id: \.element) { index, page in
+                Button(page.title) { animated { section = page } }
+                    .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
+            }
+        }
+        .frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
+    }
+}
+
+/// One row. The icon sits in a fixed 18pt column so labels line up.
 struct ManagerSidebarRow<Icon: View>: View {
     let title: String
     let detail: String?
