@@ -132,13 +132,21 @@ struct ManagerNotesView: View {
     @ObservedObject private var lock = NoteLock.shared
     @State private var selected: UUID?
     @State private var search = ""
+<<<<<<< HEAD
+=======
     @State private var noteToDelete: UUID?
+>>>>>>> origin/main
     @FocusState private var searchFocused: Bool
 
     private var filtered: [StickyNote] {
         let q = search.lowercased().trimmingCharacters(in: .whitespaces)
         let tagQuery = q.hasPrefix("#") ? String(q.dropFirst()) : q
         return notes.sortedNotes.filter {
+<<<<<<< HEAD
+            q.isEmpty || $0.title.lowercased().contains(q) || $0.text.lowercased().contains(q)
+                || (!tagQuery.isEmpty && $0.tags.contains { $0.lowercased().contains(tagQuery) })
+        }
+=======
             // A locked note matches on its title only, so a search can't reveal its text.
             let textMatches = !lock.isHidden($0) && $0.text.lowercased().contains(q)
             return q.isEmpty || $0.title.lowercased().contains(q) || textMatches
@@ -160,6 +168,7 @@ struct ManagerNotesView: View {
             id = notes.addNote(title: "New note")
         }
         selected = id
+>>>>>>> origin/main
     }
 
     var body: some View {
@@ -170,6 +179,13 @@ struct ManagerNotesView: View {
                     TextField("Search notes or #tags", text: $search).textFieldStyle(.plain)
                         .focused($searchFocused)
                         .onExitCommand { search = ""; searchFocused = false }
+<<<<<<< HEAD
+                    Button { selected = notes.addNote(title: "New note") } label: { Image(systemName: "plus") }
+                        .buttonStyle(IconButtonStyle(size: 24))
+                }
+                .padding(8).background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.07)))
+                .background(Button("") { searchFocused = true }.keyboardShortcut("f", modifiers: .command).opacity(0).accessibilityHidden(true))
+=======
                     Menu {
                         Button("Blank note") { newNote(from: nil) }
                         Button("Today's note") { notes.openDailyNote() }
@@ -187,6 +203,7 @@ struct ManagerNotesView: View {
                 if filtered.isEmpty && !search.isEmpty {
                     ContentUnavailableView.search(text: search).frame(maxHeight: .infinity)
                 }
+>>>>>>> origin/main
                 ScrollView {
                     LazyVStack(spacing: 6) {
                         ForEach(filtered) { n in

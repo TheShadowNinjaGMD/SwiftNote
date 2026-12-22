@@ -58,12 +58,18 @@
 - **iCloud sync** (CloudKit, optional): keep notes in step between your Macs through your own private iCloud database. It needs a build signed by a paid Apple Developer Program team; see [BUILDING.md](BUILDING.md).
 - **Clip a page:** press ⌃⌥B to add the title and link of the page open in Safari, Chrome, Brave, Edge or Arc to your quick note as a Markdown link. macOS asks once to let SwiftNote control the browser.
 - **Plain Markdown, no lock-in:** export every note as its own `.md` file with tags in front matter, or import `.md` and `.txt` files and folders (Obsidian vaults work). Search the Manager with ⌘F, including `#tags`.
+<<<<<<< HEAD
+- **macOS 27 ready:** the setup tour names the permission the way your Mac does: Accessibility (macOS 14 to 26), Device Control and Data Access (27.0 to 27.2), or System & App Protection Override (27.3 and later), with steps for each.
+- **Capture selected text:** select text in any app and press ⌃⌥C to append it to your quick note. This is the only feature that needs Accessibility access, and the setup tour walks you through it, including dragging SwiftNote into the list.
+- **Widgets and Control Center** (opt-in build) and a **Dictating activity in [Atoll](https://github.com/Ebullioscopic/Atoll)**, which the setup tour can check for you.
+=======
 - **Daily greeting:** the Manager window opens with a short, playful hello and summary of your day, written on-device by Apple Intelligence (or built from your notes and calendar without it).
 - **Notes that connect:** `[[note links]]` with backlinks, a daily note, templates, version history, Touch ID locks, attachments, and Siri and Shortcuts actions.
 - **macOS 27 ready:** the setup tour names the permission the way your Mac does: Device Control and Data Access (27.0 to 27.2) or System & App Protection Override (27.3 and later), with steps for each.
 - **Capture selected text:** select text in any app and press ⌃⌥C to append it to your quick note. This is the only feature that needs Accessibility access, and the setup tour walks you through it, including dragging SwiftNote into the list.
 - **Widgets and Control Center** (opt-in build): Quick Note, Tasks, Pinned Notes, Recent Notes, Daily Brief and Writing Stats widgets, plus New Note, Dictate and Today's Note controls.
 - **Dictation live activity in [Atoll](https://github.com/Ebullioscopic/Atoll):** a live spectrum and timer while you speak, "Transcribing" while the text is made, then "Added to your note". The setup tour can check for Atoll for you.
+>>>>>>> origin/main
 - **Guided setup:** a Raycast-style tour with a sidebar, live permission status, a widget check and an Atoll check.
 - **Liquid Glass design:** adjustable glass opacity, custom accent colours and an optional accent tint.
 - **Custom keybinds:** change every shortcut, or turn global keybinds off.

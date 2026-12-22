@@ -56,6 +56,13 @@ final class AtollBridge: ObservableObject {
         }
         #endif
         refresh()
+<<<<<<< HEAD
+        // Ask Atoll for permission up front, so SwiftNote already shows in Atoll ▸ Settings ▸ Extensions.
+        if AppSettings.shared.atollEnabled { Task { _ = await requestAccess() } }
+        DictationManager.shared.$isRecording
+            .removeDuplicates()
+            .sink { [weak self] recording in
+=======
         // Atoll opened (or restarted) after SwiftNote: pick up its state again and forget what was on screen.
         NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)
             .sink { [weak self] note in
@@ -73,6 +80,7 @@ final class AtollBridge: ObservableObject {
         Publishers.CombineLatest(dictation.$isRecording, dictation.$isTranscribing)
             .removeDuplicates { $0 == $1 }
             .sink { [weak self] recording, transcribing in
+>>>>>>> origin/main
                 guard let self, AppSettings.shared.atollEnabled else { return }
                 self.move(recording: recording, transcribing: transcribing)
             }
@@ -88,6 +96,8 @@ final class AtollBridge: ObservableObject {
             .store(in: &bag)
     }
 
+<<<<<<< HEAD
+=======
     private func move(recording: Bool, transcribing: Bool) {
         finishTask?.cancel()
         if recording {
@@ -104,6 +114,7 @@ final class AtollBridge: ObservableObject {
         }
     }
 
+>>>>>>> origin/main
     /// Reads Atoll's install and approval state without showing any prompt.
     func refresh() {
         #if canImport(AtollExtensionKit)
@@ -115,6 +126,10 @@ final class AtollBridge: ObservableObject {
 
     /// Asks Atoll to let SwiftNote show live activities. Safe to call again; returns false when Atoll isn't running or hasn't approved yet.
     @discardableResult
+<<<<<<< HEAD
+    func requestAccess() async -> Bool {
+        #if canImport(AtollExtensionKit)
+=======
     func requestAccess(force: Bool = false) async -> Bool {
         #if canImport(AtollExtensionKit)
         // Already approved: no need to ask again every second while the timer ticks.
@@ -122,6 +137,7 @@ final class AtollBridge: ObservableObject {
         // Not approved yet: ask at most every 5 seconds instead of on every update.
         if !force, Date().timeIntervalSince(lastAccessRequest) < 5 { return false }
         lastAccessRequest = Date()
+>>>>>>> origin/main
         do {
             let ok = try await AtollClient.shared.requestAuthorization()
             approved = ok
@@ -129,8 +145,12 @@ final class AtollBridge: ObservableObject {
             return ok
         } catch {
             approved = false
+<<<<<<< HEAD
+            status = "couldn't reach Atoll (is it running?)"
+=======
             presented = false
             status = AtollClient.shared.isAtollInstalled ? "couldn't reach Atoll (is it running?)" : "Atoll isn't installed"
+>>>>>>> origin/main
             return false
         }
         #else
@@ -195,12 +215,32 @@ final class AtollBridge: ObservableObject {
         Task { @MainActor in
             do {
                 guard await requestAccess() else { return }
+<<<<<<< HEAD
+                let engine = AppSettings.shared.dictationEngine.shortTitle
+                let activity = AtollLiveActivityDescriptor(
+                    id: activityID,
+                    bundleIdentifier: Bundle.main.bundleIdentifier ?? "com.anaypatro.SwiftNote",
+                    priority: .normal,
+                    title: "Dictating",
+                    subtitle: "SwiftNote · \(engine)",
+                    leadingIcon: .symbol(name: "mic.fill", size: 16, weight: .semibold),
+                    trailingContent: .none,
+                    accentColor: .red,
+                    allowsMusicCoexistence: true,
+                    centerTextStyle: .inheritUser,
+                    sneakPeekConfig: .standard(duration: 2.0),
+                    sneakPeekTitle: "Listening",
+                    sneakPeekSubtitle: "Speak to add to your note"
+                )
+                try await AtollClient.shared.presentLiveActivity(activity)
+=======
                 if first || !presented {
                     try await AtollClient.shared.presentLiveActivity(descriptor(look))
                     presented = true
                 } else {
                     try await AtollClient.shared.updateLiveActivity(descriptor(look))
                 }
+>>>>>>> origin/main
                 status = "connected"
             } catch {
                 // An update before the first present (or after Atoll restarted) fails: present it instead.

@@ -92,6 +92,22 @@ final class AudioCapture: @unchecked Sendable {
         guard fmt.sampleRate > 0, fmt.channelCount > 0 else { throw DictationError.noInput }
         format.value = fmt
         input.removeTap(onBus: 0)
+<<<<<<< HEAD
+        if #available(macOS 27.0, *) {
+            // installTap is deprecated on macOS 27; the replacement hands over a
+            // read-only Sendable buffer, which we copy into an AVAudioPCMBuffer so the
+            // level meter, Apple Speech and the Whisper writer keep working unchanged.
+            // Supported tap sizes are 100-400 ms, so ask for about 100 ms of audio.
+            let frames = AVAudioFrameCount(max(fmt.sampleRate * 0.1, 1024))
+            try input.installAudioTap(onBus: 0, bufferSize: frames, format: fmt) { [weak self] readOnly, _ in
+                guard let copy = AudioCapture.copy(readOnly) else { return }
+                self?.handle(copy)
+            }
+        } else {
+            input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { [weak self] buffer, _ in
+                self?.handle(buffer)
+            }
+=======
         // installTap is deprecated on macOS 27. Its replacement hands over a read-only Sendable buffer, which we copy
         // into an AVAudioPCMBuffer so the level meter, Apple Speech and the Whisper writer work unchanged.
         // Supported tap sizes are 100-400 ms, so ask for about 100 ms of audio.
@@ -101,11 +117,16 @@ final class AudioCapture: @unchecked Sendable {
             guard let copy = AudioCapture.copy(readOnly) else { return }
             self?.received.value += 1
             self?.handle(copy)
+>>>>>>> origin/main
         }
         engine.prepare()
         try engine.start()
     }
 
+<<<<<<< HEAD
+    @available(macOS 27.0, *)
+=======
+>>>>>>> origin/main
     private static func copy(_ source: AVReadOnlyAudioPCMBuffer) -> AVAudioPCMBuffer? {
         let frames = source.frameLength
         guard frames > 0,

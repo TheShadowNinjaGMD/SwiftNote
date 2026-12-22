@@ -577,6 +577,72 @@ struct NoteTextEditor: NSViewRepresentable {
     }
 }
 
+<<<<<<< HEAD
+// MARK: - Markdown preview
+struct MarkdownPreviewView: View {
+    let text: String
+    @ObservedObject private var settings = AppSettings.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
+                row(line.trimmingCharacters(in: .whitespaces))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .textSelection(.enabled)
+    }
+
+    @ViewBuilder
+    private func row(_ line: String) -> some View {
+        if line.hasPrefix("### ") {
+            inline(String(line.dropFirst(4))).font(.system(size: 15, weight: .semibold)).padding(.top, 4)
+        } else if line.hasPrefix("## ") {
+            inline(String(line.dropFirst(3))).font(.system(size: 17, weight: .bold)).padding(.top, 6)
+        } else if line.hasPrefix("# ") {
+            inline(String(line.dropFirst(2))).font(.system(size: 20, weight: .heavy)).padding(.top, 8)
+        } else if line.hasPrefix("- ") || line.hasPrefix("* ") {
+            HStack(alignment: .top, spacing: 8) {
+                Circle().fill(Color.primary.opacity(0.6)).frame(width: 5, height: 5).padding(.top, 7)
+                inline(String(line.dropFirst(2)))
+            }
+        } else if line.hasPrefix("> ") {
+            HStack(spacing: 8) {
+                Rectangle().fill(settings.accentColor).frame(width: 3)
+                inline(String(line.dropFirst(2))).foregroundStyle(.secondary)
+            }
+        } else if line.hasPrefix("---") {
+            Divider().padding(.vertical, 4)
+        } else if line.isEmpty {
+            Spacer().frame(height: 4)
+        } else {
+            inline(line)
+        }
+    }
+
+    private func parse(_ raw: String) -> AttributedString {
+        (try? AttributedString(markdown: raw, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+            ?? AttributedString(raw)
+    }
+
+    /// Markdown inline styles plus <u>underline</u>.
+    private func inline(_ raw: String) -> Text {
+        // Built as one AttributedString, because joining Text values with + is deprecated on macOS 26.
+        let parts = raw.components(separatedBy: "<u>")
+        var result = parse(parts[0])
+        for part in parts.dropFirst() {
+            let pieces = part.components(separatedBy: "</u>")
+            var underlined = parse(pieces[0])
+            underlined[AttributeScopes.SwiftUIAttributes.UnderlineStyleAttribute.self] = .single
+            result.append(underlined)
+            if pieces.count > 1 { result.append(parse(pieces.dropFirst().joined(separator: "</u>"))) }
+        }
+        return Text(result)
+    }
+}
+
+=======
+>>>>>>> origin/main
 // MARK: - Dictation controls (mic button, level meter, save / cancel)
 struct DictationControls: View {
     var getText: (() -> String)? = nil

@@ -251,8 +251,11 @@ final class AppSettings: ObservableObject {
     // MARK: Integrations
     var folderSyncEnabled: Bool { get { get("folderSyncEnabled", false) } set { put("folderSyncEnabled", newValue) } }
     var cloudSyncEnabled: Bool { get { get("cloudSyncEnabled", false) } set { put("cloudSyncEnabled", newValue) } }
+<<<<<<< HEAD
+=======
     /// Shows the dictation timer in the menu bar while recording.
     var menuBarDictation: Bool { get { get("menuBarDictation", true) } set { put("menuBarDictation", newValue) } }
+>>>>>>> origin/main
     var atollEnabled: Bool { get { get("atollEnabled", true) } set { put("atollEnabled", newValue) } }
     var spotlightIndexing: Bool { get { get("spotlightIndexing", true) } set { put("spotlightIndexing", newValue) } }
 

@@ -172,15 +172,23 @@ eq("unique free", md_unique("Plan", {"Note"}), "Plan")
 
 # --- Folder sync planner (mirror of FolderSyncPlanner in FolderSync.swift) ---
 TOL = 1.0
+<<<<<<< HEAD
+def plan(local, files, known):
+=======
 def plan(local, files, known, unread=False):
+>>>>>>> origin/main
     out = {}
     for i in set(local) | set(files):
         l, f, k = local.get(i), files.get(i), known.get(i)
         if l is not None and f is not None:
             out[i] = "pull" if f - l > TOL else ("write" if l - f > TOL else "nothing")
         elif l is not None and k is not None:
+<<<<<<< HEAD
+            out[i] = "deleteLocal" if l - k <= TOL else "write"
+=======
             if unread: out[i] = "nothing"
             else: out[i] = "deleteLocal" if l - k <= TOL else "write"
+>>>>>>> origin/main
         elif l is not None:
             out[i] = "write"
         elif f is not None and k is not None:
@@ -239,6 +247,8 @@ eq("delete on A removes it from B", ("n1" in B.notes, "n1" in F), (False, False)
 A.edit("n2", 300.0, "x"); settle([A, B], F); B.edit("n2", 400.0, "y"); A.delete("n2"); settle([A, B], F)
 eq("edit beats a delete that came earlier", (A.notes.get("n2"), B.notes.get("n2")), ((400.0, "y"), (400.0, "y")))
 
+<<<<<<< HEAD
+=======
 # --- Folder sync: files that can't be read yet must not look like deletions (mirror of FolderSyncPlanner) ---
 def settled(modified, size, now): return size > 0 and now - modified >= 2
 eq("empty file is not settled", settled(100, 0, 200), False)
@@ -412,6 +422,7 @@ def tags(text, existing, limit=5):
 eq("tags: repeated words, not stop words or urls", tags("Garden plans: tomato garden beds, tomato seeds. https://garden.example/garden also the", []), ["garden", "tomato"])
 eq("tags: existing tags that appear come first", tags("budget review and one garden note. garden garden", ["budget", "missing"]), ["budget", "garden"])
 
+>>>>>>> origin/main
 # --- Which name macOS uses for the Accessibility permission (mirror of PrivacyPane.current) ---
 def pane(major, minor):
     if major < 27: return "accessibility"
@@ -424,6 +435,8 @@ eq("macOS 27.2", pane(27, 2), "deviceControl")
 eq("macOS 27.3", pane(27, 3), "protectionOverride")
 eq("macOS 27.4", pane(27, 4), "protectionOverride")
 eq("macOS 28.0", pane(28, 0), "protectionOverride")
+<<<<<<< HEAD
+=======
 
 # --- Daily greeting and summary (mirror of BriefWriter) ---
 def part_of_day(h):
@@ -536,4 +549,5 @@ eq("html: file link refused", allowed_link("file:///etc/passwd"), False)
 TAGS = re.compile(r"&lt;(/?)(u|sub|sup|mark|kbd|b|i|em|strong|small|del|ins|s|abbr|code|br|wbr)\s*(/?)&gt;", re.I)
 eq("html: allowed tags pass through", TAGS.sub(lambda m: "<%s%s>" % (m.group(1), m.group(2).lower()), "&lt;u&gt;x&lt;/u&gt;"), "<u>x</u>")
 eq("html: script stays escaped", TAGS.search("&lt;script&gt;") is None, True)
+>>>>>>> origin/main
 sys.exit(1 if fails else 0)

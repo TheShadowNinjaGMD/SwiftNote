@@ -591,8 +591,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             SelectionCapture.run()
         case .clipBrowser:
             BrowserClip.run()
+<<<<<<< HEAD
+=======
         case .dailyNote:
             NoteManager.shared.openDailyNote()
+>>>>>>> origin/main
         }
     }
 
