@@ -326,6 +326,8 @@ struct StickyNote: Identifiable, Codable {
         Color(red: 1.0,  green: 0.93, blue: 0.93),
     ]
 
+    static let colorNames = ["Cream", "Pink", "Mint", "Sky", "Peach", "Green", "Rose"]
+
     func color() -> Color { StickyNote.noteColors[abs(colorIndex) % StickyNote.noteColors.count] }
 }
 

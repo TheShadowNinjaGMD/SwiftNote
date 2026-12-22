@@ -50,3 +50,9 @@ SwiftNote is a macOS menu bar notes app written in Swift (SwiftUI + AppKit). Sou
 - `MarkdownMath` (pure, in MarkdownBlocks.swift) turns LaTeX into Unicode text: no web view, no download. Block `$$…$$` and inline `$…$`. The regex is mirrored in `tools/test-logic.py`.
 - `<details><summary>` parses to `MarkdownBlock.details` (recursive). The preview wraps children in `AnyView` to avoid a recursive opaque type.
 - Code blocks in the preview have a Copy button. `MarkdownHelpView` is the "?" popover in `EditorInsertButtons`; update it when syntax is added.
+
+## v1.6.2 notes
+- The rendered view is a WKWebView (`MarkdownWebView.swift`) showing HTML from `MarkdownHTML` (pure, tested). It is styled like GitHub (`SwiftNote/Web/github.css`). KaTeX draws math and Mermaid draws ```mermaid blocks; both are bundled in `SwiftNote/Web` (a folder resource, registered with `tools/add-resource-folder.py`), so there are no network calls. `swiftnote-web://` serves the bundle and SF Symbols as PNG masks, `swiftnote-attachment://` serves note pictures, and a Content-Security-Policy blocks everything else.
+- Inline HTML is limited to u, sub, sup, mark, kbd, b, i, em, strong, small, del, ins, s, abbr, code, br, with no attributes. Links must be http(s), mailto, swiftnote or an attachment. Remote images are never fetched.
+- `MarkdownMath` (LaTeX to Unicode) is no longer used by the preview, but stays for the logic tests. Update KaTeX or Mermaid by copying their `dist` files into `SwiftNote/Web`.
+- Settings: `markdownAutoFormat` (tables, typed marks, shortcodes) and `markdownRenderedOnly` (notes open rendered, formatting tools hidden until you press the pencil).

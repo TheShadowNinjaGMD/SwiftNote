@@ -361,6 +361,26 @@ final class OnboardingTests: XCTestCase {
 }
 
 final class MarkdownBlocksTests: XCTestCase {
+    func testHTMLRendering() {
+        XCTAssertEqual(MarkdownHTML.inline("**bold** and *it*"), "<strong>bold</strong> and <em>it</em>")
+        XCTAssertEqual(MarkdownHTML.inline("H<sub>2</sub>O"), "H<sub>2</sub>O")
+        XCTAssertEqual(MarkdownHTML.inline("<script>alert(1)</script>"), "&lt;script&gt;alert(1)&lt;/script&gt;")
+        XCTAssertFalse(MarkdownHTML.inline("[x](javascript:alert(1))").contains("href"))
+        XCTAssertTrue(MarkdownHTML.inline("see [docs](https://example.com)").contains("href=\"https://example.com\""))
+        XCTAssertTrue(MarkdownHTML.inline("$x^2$").contains("data-tex=\"x^2\""))
+        XCTAssertTrue(MarkdownHTML.inline("sf==pencil.fill").contains("symbol/pencil.fill.png"))
+        XCTAssertTrue(MarkdownHTML.inline("`a <b> c`").contains("<code>a &lt;b&gt; c</code>"))
+        let table = MarkdownHTML.body(MarkdownBlocks.parse("| a | b |\n|---|---|\n| x | 1 |"))
+        XCTAssertTrue(table.contains("<table>") && table.contains("<th>a</th>") && table.contains("<td class=\"num\">1</td>"))
+        let alert = MarkdownHTML.body(MarkdownBlocks.parse("> [!TIP]\n> hello"))
+        XCTAssertTrue(alert.contains("alert-tip") && alert.contains("hello"))
+        let diagram = MarkdownHTML.body(MarkdownBlocks.parse("```mermaid\ngraph TD\nA-->B\n```"))
+        XCTAssertTrue(diagram.contains("class=\"mermaid\"") && diagram.contains("A--&gt;B"))
+        let tasks = MarkdownHTML.body(MarkdownBlocks.parse("- [ ] one\n- [x] two"))
+        XCTAssertEqual(tasks.components(separatedBy: "type=\"checkbox\"").count - 1, 2)
+        XCTAssertTrue(tasks.contains("checked"))
+    }
+
     func testMathAndDetails() {
         XCTAssertEqual(MarkdownMath.unicode("x^2"), "x²")
         XCTAssertEqual(MarkdownMath.unicode("\\frac{a}{b}"), "a⁄b")

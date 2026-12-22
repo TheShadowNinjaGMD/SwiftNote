@@ -32,7 +32,8 @@ struct MainNoteView: View {
     @StateObject private var editor = EditorController()
 
     @State private var tab: PanelTab = .editor
-    @State private var preview = false
+    @State private var preview = AppSettings.shared.markdownRenderedOnly
+    @ObservedObject private var dictation = DictationManager.shared
     @State private var confirmingClear = false
 
     var body: some View {
@@ -102,7 +103,7 @@ struct MainNoteView: View {
             formatBar
             ZStack(alignment: .topLeading) {
                 if preview {
-                    ScrollView { MarkdownPreviewView(text: $notes.noteText).padding(10) }
+                    MarkdownPreviewView(text: $notes.noteText)
                 } else {
                     NoteTextEditor(text: $notes.noteText, controller: editor, listensForFocus: true)
                     if notes.noteText.isEmpty {
@@ -141,7 +142,9 @@ struct MainNoteView: View {
 
     private var formatBar: some View {
         HStack(spacing: 4) {
-            Group {
+            // While dictating the formatting tools step aside, so the bar never grows wider than the panel.
+            if !preview && !dictation.isRecording {
+              Group {
                 fmt("bold", "Bold") { editor.wrap("**") }
                 fmt("italic", "Italic") { editor.wrap("*") }
                 fmt("underline", "Underline") { editor.wrap("<u>", "</u>") }
@@ -149,6 +152,7 @@ struct MainNoteView: View {
                 fmt("list.bullet", "Bullets") { editor.prefixLines("- ") }
                 fmt("text.quote", "Quote") { editor.prefixLines("> ") }
                 EditorInsertButtons(editor: editor)
+              }
             }
             Spacer()
             Button { animated { preview.toggle() } } label: {

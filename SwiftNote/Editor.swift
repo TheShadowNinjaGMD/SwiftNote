@@ -520,14 +520,15 @@ struct NoteTextEditor: NSViewRepresentable {
             let selection = textView.selectedRange()
             guard selection.length == 0, !textView.hasMarkedText() else { return false }
             // Tables: Tab and Shift-Tab move between cells, Enter adds a row.
-            if selector == #selector(NSResponder.insertTab(_:)) || selector == #selector(NSResponder.insertBacktab(_:)) {
+            let autoFormat = AppSettings.shared.markdownAutoFormat
+            if autoFormat, selector == #selector(NSResponder.insertTab(_:)) || selector == #selector(NSResponder.insertBacktab(_:)) {
                 guard let edit = MarkdownTables.tab(in: textView.string, caret: selection.location,
                                                     backwards: selector == #selector(NSResponder.insertBacktab(_:))) else { return false }
                 apply(edit, in: textView)
                 return true
             }
             guard selector == #selector(NSResponder.insertNewline(_:)) else { return false }
-            if let edit = MarkdownTables.enter(in: textView.string, caret: selection.location) {
+            if autoFormat, let edit = MarkdownTables.enter(in: textView.string, caret: selection.location) {
                 apply(edit, in: textView)
                 return true
             }
@@ -550,6 +551,7 @@ struct NoteTextEditor: NSViewRepresentable {
 
         /// `[x] ` at the start of a line becomes ✅, `[xx] ` becomes ❌ and `:tada:` becomes 🎉 as you type.
         private func convertTypedMark(in tv: NSTextView) -> Bool {
+            guard AppSettings.shared.markdownAutoFormat else { return false }
             if let undo = tv.undoManager, undo.isUndoing || undo.isRedoing { return false }
             let selection = tv.selectedRange()
             guard selection.length == 0, selection.location > 0, !tv.hasMarkedText() else { return false }
@@ -600,14 +602,14 @@ struct DictationControls: View {
                 Button(action: toggle) {
                     Group {
                         if dictation.isRecording {
-                            WaveformView(levels: Array(dictation.levels.suffix(18)), width: 70, height: 22)
+                            WaveformView(levels: Array(dictation.levels.suffix(14)), width: 56, height: 22)
                         } else if dictation.isTranscribing {
                             ProgressView().controlSize(.small)
                         } else {
                             Image(systemName: "mic.fill").font(.system(size: 14))
                         }
                     }
-                    .frame(width: dictation.isRecording ? 70 : 28, height: 24)
+                    .frame(width: dictation.isRecording ? 56 : 28, height: 24)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(dictation.isRecording ? Color.red : settings.accentColor)
@@ -619,10 +621,11 @@ struct DictationControls: View {
                         .foregroundStyle(.secondary)
                     Button { dictation.stopAndSave() } label: {
                         Label("Save", systemImage: "square.and.arrow.down")
-                            .labelStyle(.titleAndIcon)
+                            .labelStyle(.iconOnly)
                     }
                     .buttonStyle(SoftButtonStyle(tint: .green))
                     .help("Stop and save the dictation as a .md file")
+                    .accessibilityLabel("Stop and save dictation")
 
                     Button { dictation.stop() } label: {
                         Image(systemName: "stop.circle.fill").font(.system(size: 16))

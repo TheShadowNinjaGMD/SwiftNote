@@ -13,7 +13,7 @@ let package = Package(
         .target(
             name: "SwiftNoteCore",
             path: "SwiftNote",
-            exclude: ["Assets.xcassets", "Info.plist", "SwiftNote.entitlements"],
+            exclude: ["Assets.xcassets", "Info.plist", "SwiftNote.entitlements", "Web"],
             sources: [
                 "StringExtras.swift",
                 "NoteLinks.swift",
@@ -22,6 +22,7 @@ let package = Package(
                 "NoteInsights.swift",
                 "MarkdownCore.swift",
                 "MarkdownBlocks.swift",
+                "MarkdownHTML.swift",
                 "EmojiData.swift",
                 "FolderSyncPlanner.swift",
                 "DailyBriefCore.swift",

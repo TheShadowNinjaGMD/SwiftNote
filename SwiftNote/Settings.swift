@@ -91,6 +91,10 @@ final class AppSettings: ObservableObject {
     var wordGoal: Int { get { get("wordGoal", 0) } set { put("wordGoal", newValue) } }
     var showStats: Bool { get { get("showStats", true) } set { put("showStats", newValue) } }
     var liveMarkdown: Bool { get { get("liveMarkdown", true) } set { put("liveMarkdown", newValue) } }
+    /// Tables line themselves up, `[x] ` becomes ✅ and `:tada:` becomes 🎉 as you type.
+    var markdownAutoFormat: Bool { get { get("markdownAutoFormat", true) } set { put("markdownAutoFormat", newValue) } }
+    /// Notes open as the rendered page. The editor and its formatting tools only show after you press the pencil.
+    var markdownRenderedOnly: Bool { get { get("markdownRenderedOnly", false) } set { put("markdownRenderedOnly", newValue) } }
     var spellCheck: Bool { get { get("spellCheck", true) } set { put("spellCheck", newValue) } }
     var smartQuotes: Bool { get { get("smartQuotes", false) } set { put("smartQuotes", newValue) } }
     var autoCorrect: Bool { get { get("autoCorrect", false) } set { put("autoCorrect", newValue) } }

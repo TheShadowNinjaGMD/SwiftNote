@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		C10000000000000000000021 /* Sparkle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C10000000000000000000020 /* Sparkle.framework */; };
 		A1B2C3D4E5F600000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000000C /* Assets.xcassets */; };
+		B20000000000000000000041 /* Web in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000041 /* Web */; };
 		B20000000000000000000001 /* AdvancedSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* AdvancedSettings.swift */; };
 		B20000000000000000000002 /* AppController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000002 /* AppController.swift */; };
 		B20000000000000000000003 /* Dictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* Dictation.swift */; };
@@ -29,10 +30,12 @@
 		B20000000000000000000012 /* SwiftNoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* SwiftNoteApp.swift */; };
 		B20000000000000000000013 /* UIParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* UIParts.swift */; };
 		B20000000000000000000014 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* Updates.swift */; };
+		B20000000000000000000042 /* MarkdownWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000042 /* MarkdownWebView.swift */; };
+		B20000000000000000000040 /* MarkdownHTML.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000040 /* MarkdownHTML.swift */; };
+		B2000000000000000000003F /* ManagerSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003F /* ManagerSidebar.swift */; };
 		B2000000000000000000003E /* MarkdownHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003E /* MarkdownHelpView.swift */; };
 		B2000000000000000000003D /* InsertPickers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003D /* InsertPickers.swift */; };
 		B2000000000000000000003C /* EmojiData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003C /* EmojiData.swift */; };
-		B2000000000000000000003B /* MarkdownPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003B /* MarkdownPreview.swift */; };
 		B2000000000000000000003A /* MarkdownBlocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000003A /* MarkdownBlocks.swift */; };
 		B20000000000000000000039 /* OnboardingDemoPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000039 /* OnboardingDemoPage.swift */; };
 		B20000000000000000000038 /* OnboardingProcessingPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000038 /* OnboardingProcessingPage.swift */; };
@@ -79,6 +82,7 @@
 		A1B2C3D4E5F600000000000A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000000B /* SwiftNote.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SwiftNote.entitlements; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000000C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000000000000000000041 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000000D /* SwiftNote.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftNote.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000001 /* AdvancedSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvancedSettings.swift; sourceTree = "<group>"; };
 		B10000000000000000000002 /* AppController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppController.swift; sourceTree = "<group>"; };
@@ -100,10 +104,12 @@
 		B10000000000000000000012 /* SwiftNoteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftNoteApp.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* UIParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIParts.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+		B10000000000000000000042 /* MarkdownWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownWebView.swift; sourceTree = "<group>"; };
+		B10000000000000000000040 /* MarkdownHTML.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownHTML.swift; sourceTree = "<group>"; };
+		B1000000000000000000003F /* ManagerSidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagerSidebar.swift; sourceTree = "<group>"; };
 		B1000000000000000000003E /* MarkdownHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownHelpView.swift; sourceTree = "<group>"; };
 		B1000000000000000000003D /* InsertPickers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsertPickers.swift; sourceTree = "<group>"; };
 		B1000000000000000000003C /* EmojiData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiData.swift; sourceTree = "<group>"; };
-		B1000000000000000000003B /* MarkdownPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownPreview.swift; sourceTree = "<group>"; };
 		B1000000000000000000003A /* MarkdownBlocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownBlocks.swift; sourceTree = "<group>"; };
 		B10000000000000000000039 /* OnboardingDemoPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingDemoPage.swift; sourceTree = "<group>"; };
 		B10000000000000000000038 /* OnboardingProcessingPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingProcessingPage.swift; sourceTree = "<group>"; };
@@ -197,10 +203,12 @@
 				B10000000000000000000012 /* SwiftNoteApp.swift */,
 				B10000000000000000000013 /* UIParts.swift */,
 				B10000000000000000000014 /* Updates.swift */,
+				B10000000000000000000042 /* MarkdownWebView.swift */,
+				B10000000000000000000040 /* MarkdownHTML.swift */,
+				B1000000000000000000003F /* ManagerSidebar.swift */,
 				B1000000000000000000003E /* MarkdownHelpView.swift */,
 				B1000000000000000000003D /* InsertPickers.swift */,
 				B1000000000000000000003C /* EmojiData.swift */,
-				B1000000000000000000003B /* MarkdownPreview.swift */,
 				B1000000000000000000003A /* MarkdownBlocks.swift */,
 				B10000000000000000000039 /* OnboardingDemoPage.swift */,
 				B10000000000000000000038 /* OnboardingProcessingPage.swift */,
@@ -240,6 +248,7 @@
 				B10000000000000000000016 /* SharedSnapshot.swift */,
 				B10000000000000000000015 /* AI.swift */,
 				A1B2C3D4E5F600000000000C /* Assets.xcassets */,
+				B10000000000000000000041 /* Web */,
 				A1B2C3D4E5F600000000000A /* Info.plist */,
 				A1B2C3D4E5F600000000000B /* SwiftNote.entitlements */,
 			);
@@ -320,6 +329,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1B2C3D4E5F600000000000F /* Assets.xcassets in Resources */,
+				B20000000000000000000041 /* Web in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -353,10 +363,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				B20000000000000000000014 /* Updates.swift in Sources */,
+				B20000000000000000000042 /* MarkdownWebView.swift in Sources */,
+				B20000000000000000000040 /* MarkdownHTML.swift in Sources */,
+				B2000000000000000000003F /* ManagerSidebar.swift in Sources */,
 				B2000000000000000000003E /* MarkdownHelpView.swift in Sources */,
 				B2000000000000000000003D /* InsertPickers.swift in Sources */,
 				B2000000000000000000003C /* EmojiData.swift in Sources */,
-				B2000000000000000000003B /* MarkdownPreview.swift in Sources */,
 				B2000000000000000000003A /* MarkdownBlocks.swift in Sources */,
 				B20000000000000000000039 /* OnboardingDemoPage.swift in Sources */,
 				B20000000000000000000038 /* OnboardingProcessingPage.swift in Sources */,
@@ -536,7 +548,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.6.1;
+				MARKETING_VERSION = 1.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -567,7 +579,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.6.1;
+				MARKETING_VERSION = 1.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.anaypatro.SwiftNote;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

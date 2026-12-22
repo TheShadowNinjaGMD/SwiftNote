@@ -294,6 +294,12 @@ private struct EditorPage: View {
             ToggleRow(title: "Strikethrough", isOn: s.binding(\.editorStrike))
         }
         SettingsGroup(title: "Writing aids", symbol: "text.badge.checkmark") {
+            ToggleRow(title: "Auto-format Markdown as I type",
+                      detail: "Tables line up, [x] becomes ✅, [xx] becomes ❌ and :tada: becomes an emoji.",
+                      isOn: s.binding(\.markdownAutoFormat))
+            ToggleRow(title: "Show notes as the rendered page only",
+                      detail: "Notes open rendered, like on GitHub, with no formatting tools. Press the pencil to edit the text.",
+                      isOn: s.binding(\.markdownRenderedOnly))
             ToggleRow(title: "Live Markdown rendering", detail: "Shows **bold**, *italic*, <u>underline</u>, ~~strike~~, headings, `code`, quotes and lists as you type. The markers stay visible but dimmed.", isOn: s.binding(\.liveMarkdown))
             ToggleRow(title: "Spell checking", isOn: s.binding(\.spellCheck))
             ToggleRow(title: "Smart quotes & dashes", isOn: s.binding(\.smartQuotes))

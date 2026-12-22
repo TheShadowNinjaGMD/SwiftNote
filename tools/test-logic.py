@@ -527,4 +527,13 @@ eq("symbols: sf==name found", SF.findall("hi sf==pencil.fill there sf==star"), [
 MI = re.compile(r"(?<![\\$])\$(?![\s$])([^$\n]+?)(?<![\s\\])\$(?![\d$])")
 eq("math: inline formula found", MI.findall("cost $5 and $x^2$ ok"), ["x^2"])
 eq("math: prices are not formulas", MI.findall("it costs $5 or $6"), [])
+# --- rendered view: only links with a safe scheme are kept (mirror of MarkdownHTML.allowedLink) ---
+def allowed_link(url):
+    return any(url.lower().startswith(p) for p in ["http://", "https://", "mailto:", "swiftnote://", "swiftnote-attachment://", "#"])
+eq("html: https link allowed", allowed_link("https://example.com"), True)
+eq("html: javascript link refused", allowed_link("javascript:alert(1)"), False)
+eq("html: file link refused", allowed_link("file:///etc/passwd"), False)
+TAGS = re.compile(r"&lt;(/?)(u|sub|sup|mark|kbd|b|i|em|strong|small|del|ins|s|abbr|code|br|wbr)\s*(/?)&gt;", re.I)
+eq("html: allowed tags pass through", TAGS.sub(lambda m: "<%s%s>" % (m.group(1), m.group(2).lower()), "&lt;u&gt;x&lt;/u&gt;"), "<u>x</u>")
+eq("html: script stays escaped", TAGS.search("&lt;script&gt;") is None, True)
 sys.exit(1 if fails else 0)
