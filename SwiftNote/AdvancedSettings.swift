@@ -592,10 +592,7 @@ private struct ShortcutsPage: View {
 private struct FolderSyncGroup: View {
     @ObservedObject var s = AppSettings.shared
     @ObservedObject var sync = FolderSync.shared
-<<<<<<< HEAD
-=======
     @State private var showLog = false
->>>>>>> origin/main
 
     var body: some View {
         SettingsGroup(title: "Two-way folder sync", symbol: "arrow.triangle.2.circlepath") {
@@ -606,12 +603,6 @@ private struct FolderSyncGroup: View {
             HStack {
                 Button("Sync now") { sync.sync(manual: true) }.disabled(!s.folderSyncEnabled)
                 Button("Show in Finder") { sync.showInFinder() }
-<<<<<<< HEAD
-            }
-            Text("Works with a free Apple ID. If two Macs edit the same note at the same moment, iCloud may keep both files, and SwiftNote adds the older one as a separate note ending in (conflict).")
-                .font(.caption).foregroundStyle(.secondary)
-        }
-=======
                 Button("Sync log…") { showLog = true }
             }
             Text("Locked notes are never written to the folder. Locking a note moves its file to the Trash.")
@@ -650,7 +641,6 @@ private struct SyncLogSheet: View {
             }
         }
         .frame(width: 560, height: 380)
->>>>>>> origin/main
     }
 }
 

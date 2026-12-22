@@ -132,21 +132,13 @@ struct ManagerNotesView: View {
     @ObservedObject private var lock = NoteLock.shared
     @State private var selected: UUID?
     @State private var search = ""
-<<<<<<< HEAD
-=======
     @State private var noteToDelete: UUID?
->>>>>>> origin/main
     @FocusState private var searchFocused: Bool
 
     private var filtered: [StickyNote] {
         let q = search.lowercased().trimmingCharacters(in: .whitespaces)
         let tagQuery = q.hasPrefix("#") ? String(q.dropFirst()) : q
         return notes.sortedNotes.filter {
-<<<<<<< HEAD
-            q.isEmpty || $0.title.lowercased().contains(q) || $0.text.lowercased().contains(q)
-                || (!tagQuery.isEmpty && $0.tags.contains { $0.lowercased().contains(tagQuery) })
-        }
-=======
             // A locked note matches on its title only, so a search can't reveal its text.
             let textMatches = !lock.isHidden($0) && $0.text.lowercased().contains(q)
             return q.isEmpty || $0.title.lowercased().contains(q) || textMatches
@@ -168,7 +160,6 @@ struct ManagerNotesView: View {
             id = notes.addNote(title: "New note")
         }
         selected = id
->>>>>>> origin/main
     }
 
     var body: some View {
@@ -179,13 +170,6 @@ struct ManagerNotesView: View {
                     TextField("Search notes or #tags", text: $search).textFieldStyle(.plain)
                         .focused($searchFocused)
                         .onExitCommand { search = ""; searchFocused = false }
-<<<<<<< HEAD
-                    Button { selected = notes.addNote(title: "New note") } label: { Image(systemName: "plus") }
-                        .buttonStyle(IconButtonStyle(size: 24))
-                }
-                .padding(8).background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.07)))
-                .background(Button("") { searchFocused = true }.keyboardShortcut("f", modifiers: .command).opacity(0).accessibilityHidden(true))
-=======
                     Menu {
                         Button("Blank note") { newNote(from: nil) }
                         Button("Today's note") { notes.openDailyNote() }
@@ -203,41 +187,34 @@ struct ManagerNotesView: View {
                 if filtered.isEmpty && !search.isEmpty {
                     ContentUnavailableView.search(text: search).frame(maxHeight: .infinity)
                 }
->>>>>>> origin/main
-                ScrollView {
-                    LazyVStack(spacing: 6) {
-                        ForEach(filtered) { n in
-                            Button { selected = n.id } label: {
-                                HStack(alignment: .top) {
-                                    Circle().fill(n.color()).frame(width: 10, height: 10).padding(.top, 5)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        HStack {
-                                            Text(n.title.isEmpty ? "Untitled" : n.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                                            if n.isPinned { Image(systemName: "pin.fill").font(.caption2).accessibilityLabel("Pinned") }
-                                        }
-                                        if lock.isHidden(n) {
-                                            Label("Locked", systemImage: "lock.fill").font(.caption).foregroundStyle(.secondary)
-                                        } else {
-                                            Text(n.text).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                                        }
-                                    }
-                                    Spacer()
-                                }
-                                .padding(8)
-                                .background(RoundedRectangle(cornerRadius: 8)
-                                    .fill(selected == n.id ? settings.accentColor.opacity(0.2) : Color.primary.opacity(0.05)))
+                List(filtered, selection: $selected) { n in
+                    HStack(alignment: .top) {
+                        Circle().fill(n.color()).frame(width: 10, height: 10).padding(.top, 5).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack {
+                                Text(n.title.isEmpty ? "Untitled" : n.title).font(.body.weight(.semibold)).lineLimit(1)
+                                if n.isPinned { Image(systemName: "pin.fill").font(.caption2).accessibilityLabel("Pinned") }
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(selected == n.id ? .isSelected : [])
-                            .contextMenu {
-                                Button(n.isPinned ? "Unpin" : "Pin") { notes.togglePin(n.id) }
-                                Button("Duplicate") { notes.duplicateNote(n.id) }
-                                Divider()
-                                Button("Delete…", role: .destructive) { noteToDelete = n.id }
+                            if lock.isHidden(n) {
+                                Label("Locked", systemImage: "lock.fill").font(.caption).foregroundStyle(.secondary)
+                            } else {
+                                Text(n.text).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                             }
                         }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 3)
+                    .tag(n.id)
+                    .contextMenu {
+                        Button(n.isPinned ? "Unpin" : "Pin") { notes.togglePin(n.id) }
+                        Button("Duplicate") { notes.duplicateNote(n.id) }
+                        Divider()
+                        Button("Delete…", role: .destructive) { noteToDelete = n.id }
                     }
                 }
+                .listStyle(.inset)
+                .scrollContentBackground(.hidden)
+                .onDeleteCommand { if let id = selected { noteToDelete = id } }
             }
             .confirmationDialog("Delete this note?", isPresented: Binding(get: { noteToDelete != nil }, set: { if !$0 { noteToDelete = nil } })) {
                 Button("Delete", role: .destructive) {
