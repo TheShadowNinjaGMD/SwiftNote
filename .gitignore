@@ -16,3 +16,4 @@ SwiftNoteWidgets.xcodeproj/
 .build/
 .swiftpm/
 Vendor/
+tests.log

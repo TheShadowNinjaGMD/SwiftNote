@@ -14,7 +14,11 @@ fi
 # The logic tests are quick. A failure is shown but never blocks a release (set SKIP_TESTS=1 to skip them).
 if [ -z "${SKIP_TESTS:-}" ] && command -v swift >/dev/null 2>&1; then
   echo "▶︎ Running the logic tests"
-  swift test 2>&1 | tail -n 6 || true
+  swift test > tests.log 2>&1 || {
+    echo "  Tests did not pass. First problems (full output is in tests.log):"
+    grep -E "error:|Fatal error|failed \(|XCTAssert" tests.log | head -n 12 | sed 's/^/    /' || true
+  }
+  grep -E "Executed [0-9]+ tests" tests.log | tail -n 1 | sed 's/^/  /' || true
   echo "  (Test failures above are a warning only. The build continues.)"
 fi
 # Start from a clean build folder: a leftover build from an older project layout can leave Sparkle half-extracted
