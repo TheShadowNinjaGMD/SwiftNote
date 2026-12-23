@@ -28,6 +28,7 @@ let package = Package(
                 "DailyBriefCore.swift",
                 "SharedSnapshot.swift",
                 "OnboardingCore.swift",
+                "DateSniffer.swift",
             ]
         ),
         .testTarget(
