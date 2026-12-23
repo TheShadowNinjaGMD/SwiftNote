@@ -12,9 +12,11 @@ import WebKit
 
 struct MarkdownPreviewView: View {
     @Binding var text: String
+    /// Sticky notes are always light, so their page must be too, whatever the Mac's appearance is.
+    var forceLight = false
 
     var body: some View {
-        MarkdownWebView(html: MarkdownHTML.body(MarkdownBlocks.parse(text))) { offset in
+        MarkdownWebView(html: MarkdownHTML.body(MarkdownBlocks.parse(text)), forceLight: forceLight) { offset in
             guard let change = MarkdownEdit.toggleTask(in: text, at: offset) else { return }
             text = (text as NSString).replacingCharacters(in: change.range, with: change.replacement)
         }
@@ -23,6 +25,7 @@ struct MarkdownPreviewView: View {
 
 struct MarkdownWebView: NSViewRepresentable {
     let html: String
+    var forceLight = false
     let onToggleTask: (Int) -> Void
 
     private static let page = """
@@ -54,6 +57,7 @@ struct MarkdownWebView: NSViewRepresentable {
     }
 
     func updateNSView(_ view: WKWebView, context: Context) {
+        view.appearance = forceLight ? NSAppearance(named: .aqua) : nil
         context.coordinator.onToggleTask = onToggleTask
         context.coordinator.show(html)
     }

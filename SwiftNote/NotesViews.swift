@@ -839,6 +839,7 @@ struct DesktopStickyView: View {
     @ObservedObject private var settings = AppSettings.shared
     @ObservedObject private var lock = NoteLock.shared
     @StateObject private var editor = EditorController()
+    @State private var rendered = AppSettings.shared.markdownRenderedOnly
 
     var body: some View {
         if let note = notes.note(noteID) {
@@ -855,6 +856,12 @@ struct DesktopStickyView: View {
                             .foregroundStyle(Color(red: 0.1, green: 0.1, blue: 0.12))
                             .lineLimit(1)
                         Spacer()
+                        Button { animated { rendered.toggle() } } label: {
+                            Image(systemName: rendered ? "pencil" : "eye").font(.system(size: 12)).foregroundStyle(.black.opacity(0.5))
+                        }
+                        .buttonStyle(.plain)
+                        .help(rendered ? "Edit the text" : "Show the rendered page")
+                        .accessibilityLabel(rendered ? "Edit the text" : "Show the rendered page")
                         Button(action: onClose) {
                             Image(systemName: "xmark.circle.fill").font(.system(size: 14)).foregroundStyle(.black.opacity(0.45))
                         }
@@ -867,6 +874,10 @@ struct DesktopStickyView: View {
                     Divider().opacity(0.4)
                     if lock.isHidden(note) {
                         LockedNoteView().foregroundStyle(.black.opacity(0.7))
+                    } else if rendered {
+                        MarkdownPreviewView(text: Binding(get: { notes.note(noteID)?.text ?? "" },
+                                                          set: { notes.updateNote(noteID, text: $0) }),
+                                            forceLight: true)
                     } else {
                         NoteTextEditor(text: Binding(get: { notes.note(noteID)?.text ?? "" },
                                                      set: { notes.updateNote(noteID, text: $0) }),

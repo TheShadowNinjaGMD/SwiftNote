@@ -57,3 +57,4 @@ SwiftNote is a macOS menu bar notes app written in Swift (SwiftUI + AppKit). Sou
 - `MarkdownMath` (LaTeX to Unicode) is no longer used by the preview, but stays for the logic tests. Update KaTeX or Mermaid by copying their `dist` files into `SwiftNote/Web`.
 - Settings: `markdownAutoFormat` (tables, typed marks, shortcodes) and `markdownRenderedOnly` (notes open rendered, formatting tools hidden until you press the pencil).
 - Tables read `:---:` alignment (`MarkdownBlock.table(align:)`). `build.sh` runs `swift test` as a warning only when Swift is installed (SKIP_TESTS=1 skips). Files deleted from the project go in `tools/retired-files.txt` so a merge with GitHub can't bring them back.
+- Rendered page only now covers desktop stickies (eye/pencil button). Git history lives in ~/.swiftnote-git (publish.sh), so deletions are recorded.

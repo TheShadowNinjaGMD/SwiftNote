@@ -51,9 +51,17 @@ EOF
 fi
 
 # 4. Git repo + commit
-if [ ! -d .git ]; then
-  say "Creating git repository"
-  git init -q -b main
+# The git history lives in ~/.swiftnote-git, outside the folder, so a fresh unzip into any folder reconnects to it.
+# That way files deleted from the package are recorded as deleted, instead of coming back from GitHub.
+GIT_STATE="$HOME/.swiftnote-git"
+if [ ! -e .git ]; then
+  if [ -f "$GIT_STATE/HEAD" ]; then
+    say "Reconnecting to the saved git history"
+    git init -q --separate-git-dir "$GIT_STATE" . || { rm -f .git; git init -q -b main; }
+  else
+    say "Creating git repository"
+    git init -q -b main --separate-git-dir "$GIT_STATE" . || { rm -f .git; git init -q -b main; }
+  fi
 fi
 git add -A
 if git diff --cached --quiet; then
