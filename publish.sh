@@ -76,25 +76,20 @@ USER_NAME="$(gh api user --jq .login)"
 TARGET="$USER_NAME/$NAME"
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 
-# A file we deleted can come back from GitHub's old copy when merging. Remove the ones listed as retired.
-drop_retired_files() {
-  [ -f tools/retired-files.txt ] || return 0
-  local removed=0 f
-  while IFS= read -r f; do
-    case "$f" in ""|\#*) continue ;; esac
-    if [ -e "$f" ]; then git rm -q -f "$f" && removed=1; fi
-  done < tools/retired-files.txt
-  if [ "$removed" = 1 ]; then git commit -q -m "Remove retired files that GitHub still had"; fi
-}
-
 # Push, merging in whatever is already on GitHub if the remote has history we don't (never force-pushes).
+# The package is the source of truth, so the merge keeps every file exactly as it is here ("-s ours").
+# That can't conflict, and a file we deleted can't come back. Only the Sparkle appcast is taken from GitHub,
+# because release.sh adds to it there and the copy in the package can be older.
 push_main() {
   if git push -u origin "$BRANCH" 2>/dev/null; then return 0; fi
-  say "GitHub already has commits for this repo. Merging them in (your local files win conflicts)…"
+  say "GitHub already has commits for this repo. Merging them in (the files in this folder win)…"
   git fetch -q origin
   if git show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
-    git pull --no-rebase --allow-unrelated-histories -X ours --no-edit origin "$BRANCH"
-    drop_retired_files
+    git merge --allow-unrelated-histories -s ours --no-edit "origin/$BRANCH"
+    if git cat-file -e "origin/$BRANCH:docs/appcast.xml" 2>/dev/null; then
+      git checkout "origin/$BRANCH" -- docs/appcast.xml
+      git diff --cached --quiet || git commit -q -m "Keep the newest appcast from GitHub"
+    fi
   fi
   git push -u origin "$BRANCH"
 }
