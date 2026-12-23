@@ -1,0 +1,3 @@
+# Files that no longer exist in SwiftNote. publish.sh deletes them after merging with GitHub,
+# so an old copy on GitHub can't come back and break the Xcode project.
+SwiftNote/MarkdownPreview.swift
