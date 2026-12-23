@@ -108,8 +108,8 @@ enum MarkdownHTML {
             return "<div class=\"code\"><div class=\"code-bar\"><span>\(label)</span><button type=\"button\" data-copy>Copy</button></div><pre><code>\(escape(text))</code></pre></div>"
         case .rule:
             return "<hr>"
-        case .table(let header, let rows):
-            return table(header: header, rows: rows)
+        case .table(let header, let rows, let align):
+            return table(header: header, rows: rows, align: align)
         case .image(let alt, let source):
             return image(alt: alt, source: source)
         case .math(let tex):
@@ -123,14 +123,18 @@ enum MarkdownHTML {
         }
     }
 
-    private static func table(header: [String], rows: [[String]]) -> String {
+    private static func table(header: [String], rows: [[String]], align: [String]) -> String {
         // A column of plain numbers is centred, like the GitHub tables people paste in.
         let numeric = (0..<header.count).map { col -> Bool in
             let cells = rows.compactMap { col < $0.count ? $0[col].trimmingCharacters(in: .whitespaces) : nil }.filter { !$0.isEmpty }
             return !cells.isEmpty && cells.allSatisfy { Double($0.replacingOccurrences(of: ",", with: "")) != nil }
         }
         func cell(_ tag: String, _ text: String, _ col: Int) -> String {
-            let style = col < numeric.count && numeric[col] ? " class=\"num\"" : ""
+            // A `:---:` row decides the alignment. Without one, a column of plain numbers is centred.
+            let chosen = col < align.count ? align[col] : ""
+            let style: String
+            if !chosen.isEmpty { style = " class=\"a-\(chosen)\"" }
+            else { style = col < numeric.count && numeric[col] ? " class=\"num\"" : "" }
             return "<\(tag)\(style)>\(inline(text))</\(tag)>"
         }
         var out = "<div class=\"table-wrap\"><table><thead><tr>"

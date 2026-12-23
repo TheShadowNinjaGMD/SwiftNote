@@ -36,7 +36,7 @@ code { font: 85% ui-monospace, "SF Mono", Menlo, monospace; padding: .2em .4em; 
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; border-spacing: 0; width: max-content; max-width: 100%; }
 th, td { padding: 6px 13px; border: 1px solid var(--border); text-align: left; vertical-align: middle; }
-th { font-weight: 600; } td.num, th.num { text-align: center; }
+th { font-weight: 600; } td.num, th.num, .a-center { text-align: center; } .a-right { text-align: right; } .a-left { text-align: left; }
 tbody tr { background: transparent; } tbody tr:nth-child(2n) { background: var(--subtle); }
 thead tr { background: transparent; }
 mark { background: color-mix(in srgb, #d4a72c 45%, transparent); color: inherit; border-radius: 3px; padding: 0 .15em; }

@@ -372,6 +372,8 @@ final class MarkdownBlocksTests: XCTestCase {
         XCTAssertTrue(MarkdownHTML.inline("`a <b> c`").contains("<code>a &lt;b&gt; c</code>"))
         let table = MarkdownHTML.body(MarkdownBlocks.parse("| a | b |\n|---|---|\n| x | 1 |"))
         XCTAssertTrue(table.contains("<table>") && table.contains("<th>a</th>") && table.contains("<td class=\"num\">1</td>"))
+        let aligned = MarkdownHTML.body(MarkdownBlocks.parse("| a | b |\n|:--|--:|\n| x | y |"))
+        XCTAssertTrue(aligned.contains("<th class=\"a-left\">a</th>") && aligned.contains("<td class=\"a-right\">y</td>"))
         let alert = MarkdownHTML.body(MarkdownBlocks.parse("> [!TIP]\n> hello"))
         XCTAssertTrue(alert.contains("alert-tip") && alert.contains("hello"))
         let diagram = MarkdownHTML.body(MarkdownBlocks.parse("```mermaid\ngraph TD\nA-->B\n```"))
@@ -407,7 +409,7 @@ final class MarkdownBlocksTests: XCTestCase {
         XCTAssertEqual(blocks[6], .rule)
         XCTAssertEqual(blocks[7], .image(alt: "pic", source: "swiftnote-attachment://a.png"))
         XCTAssertEqual(blocks[8], .code(language: "swift", text: "let x = 1"))
-        XCTAssertEqual(blocks[9], .table(header: ["a", "b"], rows: [["1", "2"]]))
+        XCTAssertEqual(blocks[9], .table(header: ["a", "b"], rows: [["1", "2"]], align: ["", ""]))
         XCTAssertEqual(blocks[10], .paragraph("plain"))
     }
 

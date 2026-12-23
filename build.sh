@@ -11,6 +11,12 @@ ensure_sparkle
 if command -v python3 >/dev/null 2>&1; then
   python3 tools/check-project.py || { echo "✖︎ The Xcode project file looks wrong (see above). Unzip the latest SwiftNote-Package over this folder and run again."; exit 1; }
 fi
+# The logic tests are quick. A failure is shown but never blocks a release (set SKIP_TESTS=1 to skip them).
+if [ -z "${SKIP_TESTS:-}" ] && command -v swift >/dev/null 2>&1; then
+  echo "▶︎ Running the logic tests"
+  swift test 2>&1 | tail -n 6 || true
+  echo "  (Test failures above are a warning only. The build continues.)"
+fi
 # Start from a clean build folder: a leftover build from an older project layout can leave Sparkle half-extracted
 # ("The file Sparkle-product couldn't be opened"). Packages are downloaded into the same folder the build uses.
 rm -rf build

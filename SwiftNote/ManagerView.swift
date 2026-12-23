@@ -222,7 +222,7 @@ struct ManagerNotesView: View {
                     noteToDelete = nil
                 }
             } message: { Text("This can't be undone.") }
-            .padding(14).frame(width: 290)
+            .padding(14).frame(minWidth: 260, idealWidth: 290, maxWidth: 360)
             Divider().opacity(0.4)
             if let id = selected, let note = notes.note(id) {
                 NoteDetail(note: note, onDelete: { selected = nil })
@@ -326,7 +326,7 @@ private struct NoteDetail: View {
                             .buttonStyle(SoftButtonStyle(tint: settings.accentColor))
                             .accessibilityLabel("Remove tag \(tag)")
                     }
-                    TextField("add tag", text: $tagDraft).textFieldStyle(.roundedBorder).frame(width: 110)
+                    TextField("add tag", text: $tagDraft).textFieldStyle(.roundedBorder).frame(minWidth: 110, maxWidth: 160)
                         .onSubmit { notes.addTag(tagDraft, to: note.id); tagDraft = "" }
                     Spacer()
                     DictationControls(getText: { notes.note(note.id)?.text ?? "" }, setText: { notes.updateNote(note.id, text: $0) })
@@ -374,7 +374,7 @@ struct ManagerHistoryView: View {
                     Text("Saved").tag(HistoryKind?.some(.saved))
                     Text("Backups").tag(HistoryKind?.some(.backup))
                 }.pickerStyle(.segmented).labelsHidden()
-                TextField("Search", text: $query).textFieldStyle(.roundedBorder).frame(width: 180)
+                TextField("Search", text: $query).textFieldStyle(.roundedBorder).frame(minWidth: 180, maxWidth: 260)
             }
             List(shown) { item in row(item) }.scrollContentBackground(.hidden)
                 .overlay { if shown.isEmpty { ContentUnavailableView("Nothing here yet", systemImage: "clock.arrow.circlepath") } }
@@ -488,7 +488,7 @@ struct SaveManagerView: View {
                     ForEach(files.prefix(25)) { f in
                         HStack {
                             VStack(alignment: .leading) {
-                                Text(f.name).font(.system(size: 12)).lineLimit(1)
+                                Text(f.name).font(.callout).lineLimit(1)
                                 Text("\(f.date.formatted()) · \(f.sizeString)").font(.caption2).foregroundStyle(.secondary)
                             }
                             Spacer()

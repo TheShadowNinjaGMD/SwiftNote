@@ -22,7 +22,8 @@ enum MarkdownBlock: Equatable {
     case alert(kind: String, text: String)
     case code(language: String, text: String)
     case rule
-    case table(header: [String], rows: [[String]])
+    /// `align` holds "left", "right", "center" or "" for each column, read from the `:---:` row.
+    case table(header: [String], rows: [[String]], align: [String])
     case image(alt: String, source: String)
     /// A `$$ … $$` formula (LaTeX source).
     case math(String)
@@ -218,6 +219,13 @@ enum MarkdownBlocks {
                 blocks.append(.quote(group(q, 1)))
             } else if line.contains("|"), i + 1 < lines.count, match(tableSeparatorRx, lines[i + 1]) != nil {
                 let header = tableCells(line)
+                let align = tableCells(lines[i + 1]).map { cell -> String in
+                    let c = cell.trimmingCharacters(in: .whitespaces)
+                    if c.hasPrefix(":") && c.hasSuffix(":") && c.count > 1 { return "center" }
+                    if c.hasSuffix(":") { return "right" }
+                    if c.hasPrefix(":") { return "left" }
+                    return ""
+                }
                 var rows: [[String]] = []
                 offset += (lines[i + 1] as NSString).length + 1
                 var j = i + 2
@@ -226,7 +234,7 @@ enum MarkdownBlocks {
                     offset += (lines[j] as NSString).length + 1
                     j += 1
                 }
-                blocks.append(.table(header: header, rows: rows))
+                blocks.append(.table(header: header, rows: rows, align: align))
                 i = j
                 continue
             } else {
