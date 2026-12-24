@@ -46,7 +46,7 @@ enum MarkdownBlocks {
     private static let quoteRx = rx("^[ \\t]*>[ \\t]?(.*)$")
     private static let ruleRx = rx("^[ \\t]*([-*_])([ \\t]*\\1){2,}[ \\t]*$")
     private static let imageRx = rx("^[ \\t]*!\\[([^\\]\\n]*)\\]\\(([^)\\n]+)\\)[ \\t]*$")
-    private static let tableSeparatorRx = rx("^[ \\t]*\\|?[ \\t]*:?-{3,}:?[ \\t]*(\\|[ \\t]*:?-{3,}:?[ \\t]*)*\\|?[ \\t]*$")
+    private static let tableSeparatorRx = rx("^[ \\t]*\\|?[ \\t]*:?-+:?[ \\t]*(\\|[ \\t]*:?-+:?[ \\t]*)*\\|?[ \\t]*$")
 
     private static func match(_ regex: NSRegularExpression, _ line: String) -> (ns: NSString, result: NSTextCheckingResult)? {
         let ns = line as NSString
@@ -167,7 +167,8 @@ enum MarkdownBlocks {
                         summary = inner.trimmingCharacters(in: .whitespaces)
                         content.removeSubrange(r)
                     }
-                    if !content.trimmingCharacters(in: .whitespaces).isEmpty || bodyStart != nil {
+                    let onlyClosing = depth == 0 && content.trimmingCharacters(in: .whitespaces).isEmpty
+                    if !onlyClosing, !content.trimmingCharacters(in: .whitespaces).isEmpty || bodyStart != nil {
                         if bodyStart == nil { bodyStart = running + (j == i || content == raw ? 0 : 0) }
                         body.append(content)
                     }
